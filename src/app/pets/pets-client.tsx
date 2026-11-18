@@ -13,7 +13,7 @@ export function Designs() {
   const [models, setModels] = useState<Record<string, Model>>({});
   return (
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-10 gap-y-14 mt-12 md:mt-16 border-t border-[#d8d0c1] pt-10 md:pt-12">
-      <style>{"@keyframes pets-swap{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}"}</style>
+      <style>{"@keyframes pets-swap{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:no-preference){.pets-swap{animation:pets-swap .45s ease}}"}</style>
       {data.designs.map((d) => {
         const m = models[d.id] ?? "alcove";
         return (
@@ -35,7 +35,7 @@ export function Designs() {
                 ))}
               </div>
               {/* Size and price follow the switch; the short fade shows that they changed. */}
-              <div key={m} style={{ animation: "pets-swap .45s ease" }} className="flex items-baseline justify-between gap-3 mt-3">
+              <div key={m} className="pets-swap flex items-baseline justify-between gap-3 mt-3">
                 <p className="text-[14px] text-[#1b1915]">{data.size[m]}</p>
                 <p className="font-display text-[17px] whitespace-nowrap">
                   {data.price[m]} <span className="font-sans text-[11px] text-[#716a5e]">per set, ex VAT</span>

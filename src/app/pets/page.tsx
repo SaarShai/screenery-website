@@ -129,7 +129,7 @@ export default function PetsPage() {
 <section id="names" className="mx-auto max-w-7xl px-4 md:px-12 py-20 md:py-28">
   <div className="grid md:grid-cols-12 gap-10 md:gap-12 items-center">
     <figure className="md:col-span-6">
-      <Image src="/pets/hotel/name-toppers-toile.jpg" alt="Toile de Jouy name toppers: a songbird above an oval space; one reads Biscuit in fabric pen, two are blank" width={1448} height={1086} sizes="(min-width: 768px) 50vw, 100vw" className="w-full aspect-[4/3] object-cover" />
+      <Image src="/pets/hotel/name-toppers-toile.jpg" alt="Toile de Jouy name toppers: a songbird above an oval space; one reads Biscuit, two are blank" width={1448} height={1086} sizes="(min-width: 768px) 50vw, 100vw" className="w-full aspect-[4/3] object-cover" />
       <figcaption className="mt-3 text-[11px] tracking-[0.12em] uppercase text-[#716a5e]">Name toppers · Toile de Jouy</figcaption>
     </figure>
     <div className="md:col-span-5 md:col-start-8">
