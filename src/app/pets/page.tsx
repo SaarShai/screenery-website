@@ -72,7 +72,7 @@ export default function PetsPage() {
 
 
 <section className="mx-auto max-w-6xl px-4 md:px-12 pt-14 md:pt-20 pb-6 md:pb-10">
-  <p className="text-center text-[11px] tracking-[0.28em] uppercase text-[#716a5e]">Trusted by</p>
+  <p className="text-center text-[11px] tracking-[0.28em] uppercase text-[#716a5e]">Screenery festive and play screens are in hotels including</p>
   <div className="mt-8 grid grid-cols-3 md:grid-cols-6 gap-x-6 md:gap-x-10 gap-y-6 md:gap-y-8 items-center justify-items-center">
     {LOGOS.map((l) => (
       <Image key={l.src} src={l.src} alt={l.alt} width={520} height={180} className={`w-auto max-w-full object-contain ${l.alt === "Mandarin Oriental" ? "h-14 md:h-[68px] -my-2 opacity-80" : "h-9 md:h-11 opacity-75"}`} />
@@ -228,7 +228,7 @@ export default function PetsPage() {
     </div>
     <dl className="md:col-span-6 md:col-start-7 divide-y divide-[#d8d0c1] border-y border-[#d8d0c1] text-[14px]">
       <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Material</dt><dd className="col-span-3">PET felt, 24 mm</dd></div>
-      <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Air</dt><dd className="col-span-3">Very low emissions: certified to ASTM D5116; M1 emission class</dd></div>
+      <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Air</dt><dd className="col-span-3">Very low emissions, certified to ASTM D5116</dd></div>
       <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Fire</dt><dd className="col-span-3">B-s1,d0, certified to EN 13501</dd></div>
       <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Print</dt><dd className="col-span-3">Very high colour fastness</dd></div>
     </dl>
@@ -338,8 +338,8 @@ export default function PetsPage() {
         <p className="pb-6 text-[15px] leading-[1.8] text-[#47423a] max-w-2xl">No. It is a rigid felt panel: not for the washing machine or dry cleaning. Vacuum it, or wipe it with a damp cloth.</p>
       </details>
       <details className="group border-b border-[#d8d0c1]">
-        <summary className="list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-6 py-6 cursor-pointer"><span className="font-display text-[19px] md:text-[22px]">What if a topper is lost?</span><span className="group-open:rotate-45 text-[22px] transition-transform">+</span></summary>
-        <p className="pb-6 text-[15px] leading-[1.8] text-[#47423a] max-w-2xl">We supply spare toppers, and name toppers in packs of 20.</p>
+        <summary className="list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-6 py-6 cursor-pointer"><span className="font-display text-[19px] md:text-[22px]">What if a topper is lost or damaged?</span><span className="group-open:rotate-45 text-[22px] transition-transform">+</span></summary>
+        <p className="pb-6 text-[15px] leading-[1.8] text-[#47423a] max-w-2xl">We supply spare toppers to replace it. Name toppers come in packs of 20.</p>
       </details>
       <details className="group border-b border-[#d8d0c1]">
         <summary className="list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-6 py-6 cursor-pointer"><span className="font-display text-[19px] md:text-[22px]">Can it show our hotel?</span><span className="group-open:rotate-45 text-[22px] transition-transform">+</span></summary>

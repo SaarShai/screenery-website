@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { enquire, loadDraft, saveDraft } from "@/lib/enquiry";
 import data from "@/data/pets-hotel.json";
@@ -106,11 +106,15 @@ export function EnquiryForm() {
     return () => removeEventListener("enquire", add);
   }, []);
 
-  // The Model field follows the chosen cards (Alcove, Suite or Both); the visitor can change it.
+  // The Model field follows the models of the chosen cards (Alcove, Suite or Both), and changes only when that set changes,
+  // so a name-topper pack keeps the visitor's own choice. With no model card left, it goes back to "Not sure yet".
+  const modelKey = [...new Set(designs.map((l) => (l.endsWith("(Suite)") ? "Suite" : l.endsWith("(Alcove)") ? "Alcove" : "")).filter(Boolean))].sort().join(",");
+  const lastKey = useRef("");
   useEffect(() => {
-    const models = new Set(designs.map((l) => (l.endsWith("(Suite)") ? "Suite" : l.endsWith("(Alcove)") ? "Alcove" : "")).filter(Boolean));
-    if (models.size) setFields((f) => ({ ...f, model: models.size > 1 ? "Both" : [...models][0] }));
-  }, [designs]);
+    if (modelKey === lastKey.current) return;
+    lastKey.current = modelKey;
+    setFields((f) => ({ ...f, model: modelKey.includes(",") ? "Both" : modelKey || "Not sure yet" }));
+  }, [modelKey]);
 
   const field = (k: string) => ({
     name: k,
@@ -211,7 +215,7 @@ export function StickyBar() {
     return () => removeEventListener("scroll", on);
   }, []);
   return (
-    <div style={hidden ? { transform: "translateY(110%)" } : undefined}
+    <div inert={hidden} style={hidden ? { transform: "translateY(110%)" } : undefined}
       className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#f5f0e7]/95 backdrop-blur border-t border-[#d8d0c1] px-4 py-3 flex items-center justify-between gap-3 transition-transform">
       <p className="font-display text-[18px]">£395 <span className="font-sans text-[11px] text-[#716a5e]">per set, ex VAT</span></p>
       <a href="#enquire" className="inline-flex items-center min-h-[44px] bg-[#1b1915] text-[#f5f0e7] text-[11px] tracking-[0.16em] uppercase px-5 py-3 whitespace-nowrap">Enquire</a>
