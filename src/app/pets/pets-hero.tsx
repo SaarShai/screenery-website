@@ -81,7 +81,7 @@ export default function PetsHero() {
 
   return (
     <figure aria-roledescription="carousel" aria-label="The five designs in hotel rooms"
-      onFocus={() => setHeld(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}>
+      onFocus={(e) => { if (e.target.matches(":focus-visible")) setHeld(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}>
       <style>{"@keyframes pets-cap{from{opacity:0}to{opacity:1}}"}</style>
       <div
         className="relative w-full aspect-[4/5] md:aspect-auto md:h-[64vh] md:min-h-[460px] md:max-h-[700px] overflow-hidden bg-[#ece5d8]"
