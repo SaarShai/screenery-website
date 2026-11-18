@@ -8,7 +8,7 @@ import logos from "@/data/hotel-logos.json";
 const LOGOS = ["JW Marriott", "The Ritz-Carlton", "Mandarin Oriental", "St. Regis", "Fairmont", "Four Seasons", "Park Hyatt", "Kempinski", "Shangri-La", "Rocco Forte Hotels", "Belmond", "The Peninsula Hotels"].map((n) => logos.find((l) => l.alt === n)!);
 
 const title = "Screenery for Pets — Pet surrounds for hotel rooms";
-const description = "Printed felt surrounds for the pet bed in hotel guest rooms. Five designs, Alcove or Suite, £395 per set ex VAT. Bespoke from £895.";
+const description = "Printed felt surrounds for the pet bed in hotel guest rooms. Five designs. Alcove £395 or Suite £475 per set ex VAT. Bespoke from £895.";
 const image = { url: "/pets/hotel/room-bespoke-alcove.jpg", width: 1672, height: 941, alt: "Toile de Jouy Alcove pet surround in a hotel bedroom" };
 
 // Own share tags, so a link does not show the site's play-screen preview.
@@ -58,7 +58,7 @@ export default function PetsPage() {
       </p>
       <div className="mt-6 border-t border-[#d8d0c1] pt-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-          <p className="font-display text-[34px] leading-none whitespace-nowrap">£395 <span className="font-sans text-[13px] text-[#716a5e]">per set, ex VAT. Delivery quoted.</span></p>
+          <p className="font-display text-[34px] leading-none whitespace-nowrap"><span className="font-sans text-[13px] text-[#716a5e]">From</span> £395 <span className="font-sans text-[13px] text-[#716a5e]">per set, ex VAT. Delivery quoted.</span></p>
           <p className="text-[11px] tracking-[0.2em] uppercase text-[#716a5e] text-right">Alcove or Suite · 5 designs</p>
         </div>
         <div className="grid grid-cols-2 gap-3 mt-5">
@@ -306,7 +306,7 @@ export default function PetsPage() {
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Care</dt><dd className="col-span-3">Vacuum or damp cloth. Not machine washable</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Assembly</dt><dd className="col-span-3">No tools</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Delivery</dt><dd className="col-span-3">From early December 2026</dd></div>
-        <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Price</dt><dd className="col-span-3">£395 per set, ex VAT. Bespoke from £895. Delivery quoted. Bed, bowls and toys not included.</dd></div>
+        <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Price</dt><dd className="col-span-3">Alcove £395, Suite £475 per set, ex VAT. Bespoke from £895. Delivery quoted. Bed, bowls and toys not included.</dd></div>
       </dl>
     </div>
   </div>
@@ -366,7 +366,7 @@ export default function PetsPage() {
       <h2 className="font-display font-light text-[34px] md:text-[52px] leading-[1.05]">Enquire</h2>
       <p className="text-[16px] leading-[1.8] text-[#f5f0e7]/75 mt-6">We reply with price and delivery date.</p>
       <div className="mt-10 border-t border-[#f5f0e7]/15 pt-6 text-[13px] text-[#f5f0e7]/65 space-y-2">
-        <p>£395 per set, ex VAT · Alcove or Suite · Bespoke from £895</p>
+        <p>Alcove £395 · Suite £475 per set, ex VAT · Bespoke from £895</p>
       </div>
     </div>
     <EnquiryForm />

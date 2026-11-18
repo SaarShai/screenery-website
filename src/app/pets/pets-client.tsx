@@ -217,7 +217,7 @@ export function StickyBar() {
   return (
     <div inert={hidden} style={hidden ? { transform: "translateY(110%)" } : undefined}
       className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#f5f0e7]/95 backdrop-blur border-t border-[#d8d0c1] px-4 py-3 flex items-center justify-between gap-3 transition-transform">
-      <p className="font-display text-[18px]">£395 <span className="font-sans text-[11px] text-[#716a5e]">per set, ex VAT</span></p>
+      <p className="font-display text-[18px]"><span className="font-sans text-[11px] text-[#716a5e]">From</span> £395 <span className="font-sans text-[11px] text-[#716a5e]">per set, ex VAT</span></p>
       <a href="#enquire" className="inline-flex items-center min-h-[44px] bg-[#1b1915] text-[#f5f0e7] text-[11px] tracking-[0.16em] uppercase px-5 py-3 whitespace-nowrap">Enquire</a>
     </div>
   );
