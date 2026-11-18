@@ -19,14 +19,14 @@ export function Designs() {
         return (
           <article key={d.id} className="flex flex-col">
             <div className="relative overflow-hidden bg-[#ece5d8]">
-              <Image src={`/pets/hotel/bespoke-${d.id}-${m}.jpg`} alt={`${d.name}, ${LABEL[m]} model`} width={1536} height={1024}
+              <Image src={`/pets/hotel/bespoke-${d.id}-${m}.jpg`} alt={`${d.name}, ${LABEL[m]} size`} width={1536} height={1024}
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="w-full aspect-[3/2] object-cover" />
             </div>
             <h3 className="font-display text-[25px] leading-[1.15] mt-5">{d.name}</h3>
             <p className="text-[14px] leading-[1.65] text-[#47423a] mt-2">{d.text}</p>
             <p className="text-[14px] leading-[1.65] text-[#47423a]">{d.suits}</p>
             <div className="mt-auto pt-5">
-              <div className="flex border border-[#d8d0c1]" role="group" aria-label={`Choose a model for ${d.name}`}>
+              <div className="flex border border-[#d8d0c1]" role="group" aria-label={`Choose a size for ${d.name}`}>
                 {(["alcove", "suite"] as const).map((k) => (
                   <button key={k} type="button" aria-pressed={m === k} onClick={() => setModels((s) => ({ ...s, [d.id]: k }))}
                     className={`flex-1 min-h-[44px] text-[11px] tracking-[0.16em] uppercase py-2.5 ${m === k ? "bg-[#1b1915] text-[#f5f0e7]" : "text-[#47423a] hover:text-[#1b1915]"}`}>
@@ -128,7 +128,7 @@ export function EnquiryForm() {
     setFailed(false);
     const f = fields;
     // The shared API mails the design labels; with none, this line marks the email as from the pets page.
-    const extra = [!designs.length && "Page: Pets", f.rooms && `Number of rooms: ${f.rooms}`, f.model && f.model !== "Not sure yet" && `Model: ${f.model}`, f.needed_by && `Needed by: ${f.needed_by}`].filter(Boolean).join("\n");
+    const extra = [!designs.length && "Page: Pets", f.rooms && `Number of rooms: ${f.rooms}`, f.model && f.model !== "Not sure yet" && `Size: ${f.model}`, f.needed_by && `Needed by: ${f.needed_by}`].filter(Boolean).join("\n");
     const body = {
       name: f.name ?? "",
       company: f.hotel ?? "",
@@ -195,7 +195,7 @@ export function EnquiryForm() {
       <p role="alert" className="text-[14px] text-red-300">
         {failed && <>Not sent. Please try again, or email <a href="mailto:alicia@wanderland.london" className="underline underline-offset-4 hover:text-[#f5f0e7]">alicia@wanderland.london</a>.</>}
       </p>
-      {done && <p role="status" className="text-[14px] text-[#c4a97d]">Thank you. Your enquiry is with the Screenery team.</p>}
+      {done && <p role="status" className="text-[14px] text-[#c4a97d]">Thank you. Your quote request is with the Screenery team.</p>}
     </form>
   );
 }

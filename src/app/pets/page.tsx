@@ -243,7 +243,7 @@ export default function PetsPage() {
     <div className="grid md:grid-cols-12 gap-8 items-end">
       <div className="md:col-span-6">
         <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">Two sizes</p>
-        <h2 className="font-display font-light text-[34px] md:text-[52px] leading-[1.05] mt-5">One for the bed. One for bed and bowls.</h2>
+        <h2 className="font-display font-light text-[34px] md:text-[52px] leading-[1.05] mt-5">Alcove for the bed. Suite for the bed and bowls.</h2>
       </div>
       <p className="md:col-span-5 md:col-start-8 text-[16px] leading-[1.8] text-[#47423a]">Every design comes in both sizes.</p>
     </div>
@@ -332,7 +332,7 @@ export default function PetsPage() {
       </details>
       <details className="group border-b border-[#d8d0c1]">
         <summary className="list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-6 py-6 cursor-pointer"><span className="font-display text-[19px] md:text-[22px]">Can we mix designs?</span><span className="group-open:rotate-45 text-[22px] transition-transform">+</span></summary>
-        <p className="pb-6 text-[15px] leading-[1.8] text-[#47423a] max-w-2xl">Yes. Any designs, either model, in one order.</p>
+        <p className="pb-6 text-[15px] leading-[1.8] text-[#47423a] max-w-2xl">Yes. Any designs, either size, in one order.</p>
       </details>
       <details className="group border-b border-[#d8d0c1]">
         <summary className="list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-6 py-6 cursor-pointer"><span className="font-display text-[19px] md:text-[22px]">Is it for cats too?</span><span className="group-open:rotate-45 text-[22px] transition-transform">+</span></summary>
@@ -348,7 +348,7 @@ export default function PetsPage() {
       </details>
       <details className="group border-b border-[#d8d0c1]">
         <summary className="list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-6 py-6 cursor-pointer"><span className="font-display text-[19px] md:text-[22px]">Can it show our hotel?</span><span className="group-open:rotate-45 text-[22px] transition-transform">+</span></summary>
-        <p className="pb-6 text-[15px] leading-[1.8] text-[#47423a] max-w-2xl">Yes. Tell us when you enquire.</p>
+        <p className="pb-6 text-[15px] leading-[1.8] text-[#47423a] max-w-2xl">Yes. Tell us in your quote request.</p>
       </details>
     </div>
   </div>
@@ -358,7 +358,7 @@ export default function PetsPage() {
 <section aria-labelledby="how" className="mx-auto max-w-7xl px-4 md:px-12 py-16 md:py-20">
   <h2 id="how" className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">How ordering works</h2>
   <ol className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-8 mt-8">
-    <li className="border-t border-[#1b1915] pt-4"><p className="font-display text-[34px] leading-none text-[#8b7355]">1</p><p className="mt-3 text-[15px] leading-[1.6]">Choose designs and models.</p></li>
+    <li className="border-t border-[#1b1915] pt-4"><p className="font-display text-[34px] leading-none text-[#8b7355]">1</p><p className="mt-3 text-[15px] leading-[1.6]">Choose designs and sizes.</p></li>
     <li className="border-t border-[#1b1915] pt-4"><p className="font-display text-[34px] leading-none text-[#8b7355]">2</p><p className="mt-3 text-[15px] leading-[1.6]">We confirm price and delivery date.</p></li>
     <li className="border-t border-[#1b1915] pt-4"><p className="font-display text-[34px] leading-none text-[#8b7355]">3</p><p className="mt-3 text-[15px] leading-[1.6]">You confirm the order.</p></li>
     <li className="border-t border-[#1b1915] pt-4"><p className="font-display text-[34px] leading-none text-[#8b7355]">4</p><p className="mt-3 text-[15px] leading-[1.6]">Your sets arrive.</p></li>
