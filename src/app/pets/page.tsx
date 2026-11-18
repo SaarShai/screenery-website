@@ -28,15 +28,16 @@ export default function PetsPage() {
     <Link href="/" className="shrink-0 py-2.5" aria-label="Screenery home">
       <Image src="/images/screenery-logo-dark.svg" alt="Screenery" width={200} height={41} className="h-6 md:h-7 w-auto" />
     </Link>
-    <nav className="hidden lg:flex items-center gap-9 text-[12px] tracking-[0.18em] uppercase text-[#47423a]">
+    <nav className="hidden lg:flex items-center gap-5 xl:gap-9 whitespace-nowrap text-[12px] tracking-[0.18em] uppercase text-[#47423a]">
       <a href="#collection" className="hover:text-[#1b1915]">Designs</a>
-      <a href="#models" className="hover:text-[#1b1915]">Models</a>
-      <a href="#object" className="hover:text-[#1b1915]">Making</a>
       <a href="#bespoke" className="hover:text-[#1b1915]">Bespoke</a>
+      <a href="#names" className="hover:text-[#1b1915]">Name toppers</a>
       <a href="#pet-safe" className="hover:text-[#1b1915]">Pet safe</a>
+      <a href="#models" className="hover:text-[#1b1915]">Sizes</a>
+      <a href="#practical" className="hover:text-[#1b1915]">Care</a>
       <a href="#questions" className="hover:text-[#1b1915]">Questions</a>
     </nav>
-    <a href="#enquire" className="inline-flex items-center min-h-[44px] text-[11px] md:text-[12px] tracking-[0.18em] uppercase border border-[#1b1915] px-4 md:px-5 py-2.5 hover:bg-[#1b1915] hover:text-[#f5f0e7] transition-colors whitespace-nowrap">Enquire</a>
+    <a href="#enquire" className="inline-flex items-center min-h-[44px] text-[11px] md:text-[12px] tracking-[0.18em] uppercase border border-[#1b1915] px-4 md:px-5 py-2.5 hover:bg-[#1b1915] hover:text-[#f5f0e7] transition-colors whitespace-nowrap">Get a quote</a>
   </div>
 </header>
 
@@ -54,7 +55,7 @@ export default function PetsPage() {
     </h1>
     <div className="md:col-span-5">
       <p className="text-[16px] leading-[1.65] text-[#47423a]">
-        A printed felt surround for the pet bed in your guest rooms.
+        A printed felt surround for the pet bed you already provide. Three toppers included. No tools.
       </p>
       <div className="mt-6 border-t border-[#d8d0c1] pt-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
@@ -62,8 +63,8 @@ export default function PetsPage() {
           <p className="text-[11px] tracking-[0.2em] uppercase text-[#716a5e] text-right">Alcove or Suite · 5 designs</p>
         </div>
         <div className="grid grid-cols-2 gap-3 mt-5">
-          <a id="hero-enquire" href="#enquire" className="text-center bg-[#1b1915] text-[#f5f0e7] text-[11px] md:text-[12px] tracking-[0.16em] uppercase px-3 py-4 hover:bg-[#2f4170] transition-colors whitespace-nowrap">Enquire</a>
-          <a href="#collection" className="text-center text-[11px] md:text-[12px] tracking-[0.16em] uppercase px-3 py-4 border border-[#1b1915]/40 hover:border-[#1b1915] transition-colors whitespace-nowrap">Designs</a>
+          <a id="hero-enquire" href="#enquire" className="text-center bg-[#1b1915] text-[#f5f0e7] text-[11px] md:text-[12px] tracking-[0.16em] uppercase px-3 py-4 hover:bg-[#2f4170] transition-colors whitespace-nowrap">Get a quote</a>
+          <a href="#collection" className="text-center text-[11px] md:text-[12px] tracking-[0.16em] uppercase px-3 py-4 border border-[#1b1915]/40 hover:border-[#1b1915] transition-colors whitespace-nowrap">See the designs</a>
         </div>
       </div>
     </div>
@@ -84,6 +85,7 @@ export default function PetsPage() {
 <section id="collection" className="mx-auto max-w-7xl px-4 md:px-12 pt-16 md:pt-24 pb-20 md:pb-28">
   <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">I · The designs</p>
   <h2 className="font-display font-light text-[34px] md:text-[56px] leading-[1.02] mt-5 tracking-[-0.01em]">Five designs.</h2>
+  <p className="mt-5 text-[15px] leading-[1.7] text-[#47423a] max-w-xl">Each comes in two sizes. The Alcove holds the bed. The Suite holds the bed, the bowls and a toy.</p>
 
   <Designs />
 
@@ -240,10 +242,10 @@ export default function PetsPage() {
   <div className="mx-auto max-w-7xl px-4 md:px-12 py-20 md:py-28">
     <div className="grid md:grid-cols-12 gap-8 items-end">
       <div className="md:col-span-6">
-        <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">Two models</p>
-        <h2 className="font-display font-light text-[34px] md:text-[52px] leading-[1.05] mt-5">Alcove, or Suite.</h2>
+        <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">Two sizes</p>
+        <h2 className="font-display font-light text-[34px] md:text-[52px] leading-[1.05] mt-5">One for the bed. One for bed and bowls.</h2>
       </div>
-      <p className="md:col-span-5 md:col-start-8 text-[16px] leading-[1.8] text-[#47423a]">Every design comes in both.</p>
+      <p className="md:col-span-5 md:col-start-8 text-[16px] leading-[1.8] text-[#47423a]">Every design comes in both sizes.</p>
     </div>
 
     <div className="grid md:grid-cols-2 gap-12 md:gap-16 mt-12 md:mt-16">
@@ -251,6 +253,7 @@ export default function PetsPage() {
         <Image src="/pets/hotel/bespoke-woodblock-alcove.jpg" alt="The Woodblock design as an Alcove around a pet bed" width={1536} height={1024} sizes="(min-width: 768px) 50vw, 100vw" className="w-full aspect-[3/2] object-cover bg-[#ece5d8]" />
         <div className="flex items-baseline justify-between gap-4 mt-6 border-b border-[#d8d0c1] pb-4">
           <h3 className="font-display text-[32px] md:text-[38px]">The Alcove</h3>
+          <p className="font-display text-[20px] whitespace-nowrap">£395 <span className="font-sans text-[11px] text-[#716a5e]">per set, ex VAT</span></p>
         </div>
         <p className="text-[15px] leading-[1.75] text-[#47423a] mt-5">For the bed alone.</p>
         <dl className="grid grid-cols-2 gap-y-3 gap-x-6 mt-6 text-[13px]">
@@ -264,12 +267,14 @@ export default function PetsPage() {
         <Image src="/pets/hotel/bespoke-woodblock-suite.jpg" alt="The Woodblock design as a Suite around a pet bed, with two bowls on a tray and a rope toy" width={1536} height={1024} sizes="(min-width: 768px) 50vw, 100vw" className="w-full aspect-[3/2] object-cover bg-[#ece5d8]" />
         <div className="flex items-baseline justify-between gap-4 mt-6 border-b border-[#d8d0c1] pb-4">
           <h3 className="font-display text-[32px] md:text-[38px]">The Suite</h3>
+          <p className="font-display text-[20px] whitespace-nowrap">£475 <span className="font-sans text-[11px] text-[#716a5e]">per set, ex VAT</span></p>
         </div>
         <p className="text-[15px] leading-[1.75] text-[#47423a] mt-5">For the bed, the bowls and a toy.</p>
         <dl className="grid grid-cols-2 gap-y-3 gap-x-6 mt-6 text-[13px]">
           <dt className="text-[#716a5e] uppercase tracking-[0.14em] text-[11px]">Width</dt><dd>approx. 163 cm</dd>
           <dt className="text-[#716a5e] uppercase tracking-[0.14em] text-[11px]">Depth</dt><dd>approx. 51 cm</dd>
           <dt className="text-[#716a5e] uppercase tracking-[0.14em] text-[11px]">Height</dt><dd>up to 75 cm</dd>
+          <dt className="text-[#716a5e] uppercase tracking-[0.14em] text-[11px]">Fits a bed</dt><dd>up to 105 × 75 cm, and a 40 × 50 cm tray</dd>
         </dl>
       </article>
     </div>
@@ -363,7 +368,7 @@ export default function PetsPage() {
 <section id="enquire" className="bg-[#1a1714] text-[#f5f0e7]">
   <div className="mx-auto max-w-7xl px-4 md:px-12 py-20 md:py-28 grid md:grid-cols-12 gap-12">
     <div className="md:col-span-5">
-      <h2 className="font-display font-light text-[34px] md:text-[52px] leading-[1.05]">Enquire</h2>
+      <h2 className="font-display font-light text-[34px] md:text-[52px] leading-[1.05]">Get a quote</h2>
       <p className="text-[16px] leading-[1.8] text-[#f5f0e7]/75 mt-6">We reply with price and delivery date.</p>
       <div className="mt-10 border-t border-[#f5f0e7]/15 pt-6 text-[13px] text-[#f5f0e7]/65 space-y-2">
         <p>Alcove £395 · Suite £475 per set, ex VAT · Bespoke from £895</p>
@@ -386,8 +391,8 @@ export default function PetsPage() {
       <ul className="md:space-y-2"><li><Link href="/" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">Screens for hotels</Link></li><li><Link href="/#standard" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">Play screens</Link></li><li><Link href="/pets" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">For pets</Link></li></ul>
     </div>
     <div className="md:col-span-2">
-      <p className="text-[11px] tracking-[0.2em] uppercase text-[#f5f0e7]/45 mb-4">This page</p>
-      <ul className="md:space-y-2"><li><a href="#collection" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">Designs</a></li><li><a href="#models" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">Models</a></li><li><a href="#enquire" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">Enquire</a></li></ul>
+      <p className="text-[11px] tracking-[0.2em] uppercase text-[#f5f0e7]/45 mb-4">On this page</p>
+      <ul className="md:space-y-2"><li><a href="#collection" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">Designs</a></li><li><a href="#models" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">Sizes</a></li><li><a href="#enquire" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">Get a quote</a></li></ul>
     </div>
     <div className="md:col-span-4">
       <p className="leading-[1.7]">Images are renders; colours can differ slightly. Prices exclude VAT and delivery.</p>

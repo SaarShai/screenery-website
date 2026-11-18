@@ -43,7 +43,7 @@ export function Designs() {
               </div>
               <button type="button" onClick={() => enquire(`Pets — ${d.name} (${LABEL[m]})`)}
                 className="mt-1 py-3.5 text-[11px] tracking-[0.16em] uppercase underline decoration-[#1b1915] decoration-1 underline-offset-[6px] hover:text-[#2f4170] hover:decoration-[#2f4170]">
-                Enquire <span aria-hidden="true">›</span>
+                Add to quote <span aria-hidden="true">›</span>
               </button>
             </div>
           </article>
@@ -68,7 +68,7 @@ export function Designs() {
 }
 
 export function BespokeLink({ className = "inline-block mt-5 py-3.5 text-[12px] tracking-[0.18em] uppercase underline decoration-[#1b1915] decoration-1 underline-offset-[6px] hover:text-[#2f4170] hover:decoration-[#2f4170]" }: { className?: string }) {
-  return <a href="#enquire" onClick={() => enquire("Pets — Bespoke")} className={className}>Enquire <span aria-hidden="true">›</span></a>;
+  return <a href="#enquire" onClick={() => enquire("Pets — Bespoke")} className={className}>Ask about bespoke <span aria-hidden="true">›</span></a>;
 }
 
 const label = "text-[11px] tracking-[0.2em] uppercase text-[#f5f0e7]/55";
@@ -169,18 +169,18 @@ export function EnquiryForm() {
       <div className="grid sm:grid-cols-2 gap-6">
         <label className="block"><span className={label}>Name</span>
           <input required autoComplete="name" maxLength={200} {...field("name")} className={input} /></label>
-        <label className="block"><span className={label}>Hotel</span>
+        <label className="block"><span className={label}>Hotel or group</span>
           <input required autoComplete="organization" maxLength={200} {...field("hotel")} className={input} /></label>
-        <label className="block"><span className={label}>Email</span>
+        <label className="block"><span className={label}>Work email</span>
           <input required type="email" autoComplete="email" maxLength={320} {...field("email")} className={input} /></label>
         <label className="block"><span className={label}>Number of rooms</span>
           <input inputMode="numeric" placeholder="e.g. 6" maxLength={20} {...field("rooms")} className={input} /></label>
-        <label className="block"><span className={label}>Model</span>
+        <label className="block"><span className={label}>Size</span>
           <select {...field("model")} value={fields.model ?? "Not sure yet"} className={`${input} [color-scheme:dark] [&>option]:text-[#1b1915]`}>
             <option>Not sure yet</option><option>Alcove</option><option>Suite</option><option>Both</option>
           </select></label>
         <label className="block"><span className={label}>Needed by <span className="normal-case tracking-normal">(optional)</span></span>
-          <input type="date" {...field("needed_by")} className={`${input} [color-scheme:dark] text-[#f5f0e7]/80`} /></label>
+          <input placeholder="e.g. March 2027" maxLength={40} {...field("needed_by")} className={input} /></label>
       </div>
       <label className="block"><span className={label}>Message <span className="normal-case tracking-normal">(optional)</span></span>
         <textarea rows={3} maxLength={1800} placeholder="Bed sizes, rooms, a bespoke idea…" {...field("message")} className={`${input} resize-none`} /></label>
@@ -188,7 +188,7 @@ export function EnquiryForm() {
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <div className="flex flex-col sm:flex-row sm:items-center gap-5 pt-2">
         <button type="submit" disabled={sending} className="bg-[#f5f0e7] text-[#1b1915] text-[12px] tracking-[0.18em] uppercase px-8 py-4 hover:bg-[#c4a97d] transition-colors disabled:opacity-50">
-          {sending ? "Sending…" : "Send enquiry"}
+          {sending ? "Sending…" : "Request a quote"}
         </button>
         <p className="text-[12px] text-[#f5f0e7]/55">We use your details only to reply.</p>
       </div>
@@ -218,11 +218,11 @@ export function StickyBar() {
     <div inert={hidden} style={hidden ? { transform: "translateY(110%)" } : undefined}
       className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#f5f0e7]/95 backdrop-blur border-t border-[#d8d0c1] px-4 py-3 flex items-center justify-between gap-3 transition-transform">
       <p className="font-display text-[18px]"><span className="font-sans text-[11px] text-[#716a5e]">From</span> £395 <span className="font-sans text-[11px] text-[#716a5e]">per set, ex VAT</span></p>
-      <a href="#enquire" className="inline-flex items-center min-h-[44px] bg-[#1b1915] text-[#f5f0e7] text-[11px] tracking-[0.16em] uppercase px-5 py-3 whitespace-nowrap">Enquire</a>
+      <a href="#enquire" className="inline-flex items-center min-h-[44px] bg-[#1b1915] text-[#f5f0e7] text-[11px] tracking-[0.16em] uppercase px-5 py-3 whitespace-nowrap">Get a quote</a>
     </div>
   );
 }
 
 export function NameToppersLink() {
-  return <a href="#enquire" onClick={() => enquire("Pets — Name toppers (pack of 20)")} className="inline-block mt-5 py-3.5 text-[12px] tracking-[0.18em] uppercase underline decoration-[#1b1915] decoration-1 underline-offset-[6px] hover:text-[#2f4170] hover:decoration-[#2f4170]">Enquire <span aria-hidden="true">›</span></a>;
+  return <a href="#enquire" onClick={() => enquire("Pets — Name toppers (pack of 20)")} className="inline-block mt-5 py-3.5 text-[12px] tracking-[0.18em] uppercase underline decoration-[#1b1915] decoration-1 underline-offset-[6px] hover:text-[#2f4170] hover:decoration-[#2f4170]">Add to quote <span aria-hidden="true">›</span></a>;
 }
