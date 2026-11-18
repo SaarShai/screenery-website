@@ -224,13 +224,13 @@ export default function PetsPage() {
   <div className="mx-auto max-w-7xl px-4 md:px-12 py-20 md:py-28 grid md:grid-cols-12 gap-10 md:gap-12">
     <div className="md:col-span-5">
       <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">VI · Pet safe</p>
-      <h2 className="font-display font-light text-[34px] md:text-[48px] leading-[1.05] mt-5">The same felt as our children&apos;s play screens.</h2>
+      <h2 className="font-display font-light text-[34px] md:text-[48px] leading-[1.05] mt-5">What it is made of.</h2>
     </div>
     <dl className="md:col-span-6 md:col-start-7 divide-y divide-[#d8d0c1] border-y border-[#d8d0c1] text-[14px]">
-      <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Material</dt><dd className="col-span-3">PET felt, 24 mm</dd></div>
-      <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Air</dt><dd className="col-span-3">Very low emissions, certified to ASTM D5116</dd></div>
-      <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Fire</dt><dd className="col-span-3">B-s1,d0, certified to EN 13501</dd></div>
-      <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Print</dt><dd className="col-span-3">Very high colour fastness</dd></div>
+      <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Material</dt><dd className="col-span-3">Two 12 mm layers of PET felt, bonded: 24 mm in all</dd></div>
+      <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Edges</dt><dd className="col-span-3">A 6 mm bevel on each layer</dd></div>
+      <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Fill</dt><dd className="col-span-3">None. A solid felt wall, with no stuffing</dd></div>
+      <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Print</dt><dd className="col-span-3">On both faces. Ask us about the inks</dd></div>
     </dl>
   </div>
 </section>
