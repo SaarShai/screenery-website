@@ -29,6 +29,7 @@ export default function PetsHero() {
   const [count, setCount] = useState(1); // slides on the page: each one is added when the one before it is loaded
   const [ready, setReady] = useState(0); // bit k is set when slide k is loaded and decoded
   const [held, setHeld] = useState(false); // pointer on the image, or the tab is hidden
+  const [focused, setFocused] = useState(false); // keyboard focus on a hero control
   const seen = useRef(new Set<number>());
   const done = useRef(new Set<number>()); // the same as `ready`, for use in callbacks
   const wanted = useRef<number | null>(null); // the slide to show as soon as it is ready
@@ -74,14 +75,14 @@ export default function PetsHero() {
   }, [cur, prev]);
 
   useEffect(() => {
-    if (still || held || !first) return;
+    if (still || held || focused || !first) return;
     const t = setTimeout(() => show((cur + 1) % SLIDES.length), moved ? HOLD : FIRST);
     return () => clearTimeout(t);
-  }, [cur, still, held, first, moved]);
+  }, [cur, still, held, focused, first, moved]);
 
   return (
     <figure aria-roledescription="carousel" aria-label="The five designs in hotel rooms"
-      onFocus={(e) => { if (e.target.matches(":focus-visible")) setHeld(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}>
+      onFocus={(e) => { if (e.target.matches(":focus-visible")) setFocused(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}>
       <style>{"@keyframes pets-cap{from{opacity:0}to{opacity:1}}"}</style>
       <div
         className="relative w-full aspect-[4/5] md:aspect-auto md:h-[64vh] md:min-h-[460px] md:max-h-[700px] overflow-hidden bg-[#ece5d8]"
