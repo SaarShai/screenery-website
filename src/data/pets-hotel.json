@@ -3,36 +3,40 @@
     {
       "id": "toile",
       "name": "Toile de Jouy",
-      "text": "Blue on cream: a garden, a spaniel, cats at play.",
-      "suits": "Suits country-house and classic rooms."
+      "text": "The romance of the country house, drawn in blue.",
+      "suits": "For country houses and classic interiors."
     },
     {
       "id": "chinoiserie",
       "name": "Chinoiserie",
-      "text": "Sage green: blossom, bamboo, a pug and a ginger cat.",
-      "suits": "Suits townhouse and eclectic rooms."
+      "text": "An imaginative escape, rich in decorative detail.",
+      "suits": "For townhouses and eclectic interiors."
     },
     {
       "id": "botanical",
       "name": "Botanical",
-      "text": "Ferns, hellebore and foxglove on cream.",
-      "suits": "Suits garden-view and nature-led rooms."
+      "text": "The easy elegance of an English garden.",
+      "suits": "For garden hotels and natural palettes."
     },
     {
       "id": "woodblock",
       "name": "Woodblock",
-      "text": "The great wave, Mount Fuji, a shiba and a cat.",
-      "suits": "Suits Japandi and pale timber rooms."
+      "text": "The expressive rhythm of Japanese print, reimagined for the room.",
+      "suits": "For minimal interiors and pale timber."
     },
     {
       "id": "travelposter",
       "name": "Grand Tour",
-      "text": "A grand hotel on a lake, a terrier and a cat.",
-      "suits": "Suits heritage hotels and resorts."
+      "text": "A sense of occasion, from travel's golden age.",
+      "suits": "For grand hotels and destination resorts."
     }
   ],
   "size": {
     "alcove": "approx. 115 × 64 cm",
     "suite": "approx. 163 × 51 cm"
+  },
+  "price": {
+    "alcove": "£395",
+    "suite": "£395"
   }
 }

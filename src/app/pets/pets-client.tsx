@@ -13,6 +13,7 @@ export function Designs() {
   const [models, setModels] = useState<Record<string, Model>>({});
   return (
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-10 gap-y-14 mt-12 md:mt-16 border-t border-[#d8d0c1] pt-10 md:pt-12">
+      <style>{"@keyframes pets-swap{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}"}</style>
       {data.designs.map((d) => {
         const m = models[d.id] ?? "alcove";
         return (
@@ -33,10 +34,11 @@ export function Designs() {
                   </button>
                 ))}
               </div>
-              <div className="flex items-baseline justify-between gap-3 mt-3">
-                <p className="text-[12px] text-[#716a5e]">{data.size[m]}</p>
+              {/* Size and price follow the switch; the short fade shows that they changed. */}
+              <div key={m} style={{ animation: "pets-swap .45s ease" }} className="flex items-baseline justify-between gap-3 mt-3">
+                <p className="text-[14px] text-[#1b1915]">{data.size[m]}</p>
                 <p className="font-display text-[17px] whitespace-nowrap">
-                  £395 <span className="font-sans text-[11px] text-[#716a5e]">ex VAT</span>
+                  {data.price[m]} <span className="font-sans text-[11px] text-[#716a5e]">per set, ex VAT</span>
                 </p>
               </div>
               <button type="button" onClick={() => enquire(`Pets — ${d.name} (${LABEL[m]})`)}
@@ -53,7 +55,7 @@ export function Designs() {
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="w-full h-full object-cover scale-[1.75] origin-[52%_26%]" />
         </div>
         <h3 className="font-display text-[25px] leading-[1.15] mt-5">Your hotel in the art</h3>
-        <p className="text-[14px] leading-[1.65] text-[#47423a] mt-2">Bespoke. Your building, your colours, your hotel&apos;s name.</p>
+        <p className="text-[14px] leading-[1.65] text-[#47423a] mt-2">Bespoke artwork that makes your hotel part of the welcome.</p>
         <div className="mt-auto pt-5">
           <div className="flex items-baseline justify-end gap-3 mt-3">
             <p className="font-display text-[17px] whitespace-nowrap"><span className="font-sans text-[11px] text-[#716a5e]">from</span> £895</p>
@@ -215,4 +217,8 @@ export function StickyBar() {
       <a href="#enquire" className="inline-flex items-center min-h-[44px] bg-[#1b1915] text-[#f5f0e7] text-[11px] tracking-[0.16em] uppercase px-5 py-3 whitespace-nowrap">Enquire</a>
     </div>
   );
+}
+
+export function NameToppersLink() {
+  return <a href="#enquire" onClick={() => enquire("Pets — Name toppers (pack of 20)")} className="inline-block mt-5 py-3.5 text-[12px] tracking-[0.18em] uppercase underline decoration-[#1b1915] decoration-1 underline-offset-[6px] hover:text-[#2f4170] hover:decoration-[#2f4170]">Enquire <span aria-hidden="true">›</span></a>;
 }

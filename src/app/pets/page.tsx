@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { BespokeLink, Designs, EnquiryForm, StickyBar } from "./pets-client";
+import { BespokeLink, Designs, EnquiryForm, NameToppersLink, StickyBar } from "./pets-client";
 import PetsHero from "./pets-hero";
 import logos from "@/data/hotel-logos.json";
 
@@ -33,6 +33,7 @@ export default function PetsPage() {
       <a href="#models" className="hover:text-[#1b1915]">Models</a>
       <a href="#object" className="hover:text-[#1b1915]">Making</a>
       <a href="#bespoke" className="hover:text-[#1b1915]">Bespoke</a>
+      <a href="#pet-safe" className="hover:text-[#1b1915]">Pet safe</a>
       <a href="#questions" className="hover:text-[#1b1915]">Questions</a>
     </nav>
     <a href="#enquire" className="inline-flex items-center min-h-[44px] text-[11px] md:text-[12px] tracking-[0.18em] uppercase border border-[#1b1915] px-4 md:px-5 py-2.5 hover:bg-[#1b1915] hover:text-[#f5f0e7] transition-colors whitespace-nowrap">Enquire</a>
@@ -89,12 +90,65 @@ export default function PetsPage() {
 </section>
 
 
+<section id="bespoke" className="bg-[#ece5d8]">
+  <div className="mx-auto max-w-7xl px-4 md:px-12 py-20 md:py-28">
+    <div className="grid md:grid-cols-12 gap-10 md:gap-12 items-end">
+      <div className="md:col-span-7">
+        <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">II · Bespoke</p>
+        <h2 className="font-display font-light text-[38px] md:text-[64px] leading-[1.02] mt-5 tracking-[-0.01em]">Your hotel,<br /><em className="italic text-[#2f4170]">drawn into the art.</em></h2>
+      </div>
+      <p className="md:col-span-4 md:col-start-9 text-[16px] md:text-[17px] leading-[1.8] text-[#47423a]">Commission a pet surround that tells your hotel&apos;s story. From £895 for the first set, then £395 per set, ex VAT.</p>
+    </div>
+    <figure className="mt-12 md:mt-16">
+      <div className="overflow-hidden aspect-[4/3] md:aspect-[21/9]"><Image src="/pets/hotel/bespoke-travelposter-alcove.jpg" alt="Detail of the Grand Tour design: a grand hotel on a lake, with a terrier and a cat on the terrace" width={1536} height={1024} sizes="100vw" className="w-full h-full object-cover scale-[1.6] md:scale-[1.35] origin-[52%_30%]" /></div>
+      <figcaption className="mt-3 text-[11px] tracking-[0.12em] uppercase text-[#716a5e]">Grand Tour · detail</figcaption>
+    </figure>
+    <div className="grid md:grid-cols-12 gap-10 md:gap-12 mt-12 md:mt-16">
+      <div className="md:col-span-5">
+        <h3 className="text-[11px] tracking-[0.28em] uppercase text-[#716a5e]">In the art</h3>
+        <ul className="mt-4 border-t border-[#d8d0c1] text-[15px] text-[#47423a]">
+          {["Your façade", "Your gardens", "Your setting or view", "Your signature colours", "Your hotel\u2019s name"].map((t, i) => (
+            <li key={t} className="flex gap-4 py-3 border-b border-[#d8d0c1]"><span className="font-display text-[#2f4170] w-6 shrink-0">{["i", "ii", "iii", "iv", "v"][i]}</span>{t}</li>
+          ))}
+        </ul>
+      </div>
+      <div className="md:col-span-6 md:col-start-7">
+        <h3 className="text-[11px] tracking-[0.28em] uppercase text-[#716a5e]">How it works</h3>
+        <ol className="grid grid-cols-2 gap-x-8 gap-y-8 mt-4">
+          {["Share your hotel\u2019s character and references.", "Agree the design brief.", "Review and approve the artwork.", "We make your sets to order."].map((t, i) => (
+            <li key={t} className="border-t border-[#1b1915] pt-4"><p className="font-display text-[30px] leading-none text-[#8b7355]">{i + 1}</p><p className="mt-3 text-[15px] leading-[1.6]">{t}</p></li>
+          ))}
+        </ol>
+        <BespokeLink />
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section id="names" className="mx-auto max-w-7xl px-4 md:px-12 py-20 md:py-28">
+  <div className="grid md:grid-cols-12 gap-10 md:gap-12 items-center">
+    <figure className="md:col-span-6">
+      <Image src="/pets/hotel/name-toppers-toile.jpg" alt="Toile de Jouy name toppers: a songbird above an oval space; one reads Biscuit in fabric pen, two are blank" width={1448} height={1086} sizes="(min-width: 768px) 50vw, 100vw" className="w-full aspect-[4/3] object-cover" />
+      <figcaption className="mt-3 text-[11px] tracking-[0.12em] uppercase text-[#716a5e]">Name toppers · Toile de Jouy</figcaption>
+    </figure>
+    <div className="md:col-span-5 md:col-start-8">
+      <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">III · Name toppers</p>
+      <h2 className="font-display font-light text-[34px] md:text-[48px] leading-[1.05] mt-5">Welcome by name.</h2>
+      <p className="text-[16px] leading-[1.8] text-[#47423a] mt-6">A pack of 20 toppers to match your design, each with a blank space for a guest pet&apos;s name. Add the name for a personal welcome.</p>
+      <p className="text-[14px] text-[#716a5e] mt-4">Pack of 20 · Price on request</p>
+      <NameToppersLink />
+    </div>
+  </div>
+</section>
+
+
 <section id="welcome" className="bg-[#ece5d8]">
   <div className="mx-auto max-w-7xl px-4 md:px-12 pt-20 md:pt-28">
     <div className="grid md:grid-cols-12 gap-8 md:gap-12 items-end">
       <div className="md:col-span-7">
-        <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">II · The Welcome</p>
-        <h2 className="font-display font-light text-[34px] md:text-[52px] leading-[1.05] mt-5 tracking-[-0.01em]">A room that was expecting them both.</h2>
+        <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">IV · The welcome</p>
+        <h2 className="font-display font-light text-[34px] md:text-[52px] leading-[1.05] mt-5 tracking-[-0.01em]">Part of the room. Part of the welcome.</h2>
       </div>
       <p className="md:col-span-4 md:col-start-9 text-[16px] md:text-[17px] leading-[1.8] text-[#47423a]">It goes around the bed and bowls you already provide.</p>
     </div>
@@ -121,7 +175,7 @@ export default function PetsPage() {
 <section id="object" className="mx-auto max-w-7xl px-4 md:px-12 py-20 md:py-28">
   <div className="grid md:grid-cols-12 gap-8 md:gap-12 items-end">
     <div className="md:col-span-7">
-      <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">III · The Object</p>
+      <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">V · The object</p>
       <h2 className="font-display font-light text-[34px] md:text-[52px] leading-[1.05] mt-5 tracking-[-0.01em]">Two layers of printed felt, hinged at two corners.</h2>
     </div>
   </div>
@@ -163,6 +217,22 @@ export default function PetsPage() {
       <p className="text-[14px] leading-[1.75] text-[#47423a] mt-3">6 mm, on each layer.</p>
     </li>
   </ol>
+</section>
+
+
+<section id="pet-safe" className="bg-[#ece5d8]">
+  <div className="mx-auto max-w-7xl px-4 md:px-12 py-20 md:py-28 grid md:grid-cols-12 gap-10 md:gap-12">
+    <div className="md:col-span-5">
+      <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">VI · Pet safe</p>
+      <h2 className="font-display font-light text-[34px] md:text-[48px] leading-[1.05] mt-5">The same felt as our children&apos;s play screens.</h2>
+    </div>
+    <dl className="md:col-span-6 md:col-start-7 divide-y divide-[#d8d0c1] border-y border-[#d8d0c1] text-[14px]">
+      <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Material</dt><dd className="col-span-3">PET felt, 24 mm</dd></div>
+      <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Air</dt><dd className="col-span-3">Very low emissions: certified to ASTM D5116; M1 emission class</dd></div>
+      <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Fire</dt><dd className="col-span-3">B-s1,d0, certified to EN 13501</dd></div>
+      <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Print</dt><dd className="col-span-3">Very high colour fastness</dd></div>
+    </dl>
+  </div>
 </section>
 
 
@@ -208,37 +278,17 @@ export default function PetsPage() {
 </section>
 
 
-<section id="bespoke" className="bg-[#ece5d8]">
-  <div className="mx-auto max-w-7xl px-4 md:px-12 py-20 md:py-28">
-    <div className="grid md:grid-cols-12 gap-10 md:gap-12 items-center">
-      <figure className="md:col-span-6 order-2 md:order-1">
-        <div className="overflow-hidden aspect-[4/3]"><Image src="/pets/hotel/bespoke-travelposter-alcove.jpg" alt="Detail of the Grand Tour design: a grand hotel on a lake, with a terrier and a cat on the terrace" width={1536} height={1024} sizes="(min-width: 768px) 50vw, 100vw" className="w-full h-full object-cover scale-[1.75] origin-[52%_26%]" /></div>
-        <figcaption className="mt-3 text-[11px] tracking-[0.12em] uppercase text-[#716a5e] flex justify-between gap-4"><span>Grand Tour · detail</span></figcaption>
-      </figure>
-      <div className="md:col-span-5 md:col-start-8 order-1 md:order-2">
-        <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">IV · Made for your house</p>
-        <h2 className="font-display font-light text-[34px] md:text-[48px] leading-[1.05] mt-5">Your building,<br />drawn into the art.</h2>
-        <ul className="mt-6 border-t border-[#d8d0c1] text-[15px] text-[#47423a]">
-          <li className="flex gap-4 py-3 border-b border-[#d8d0c1]"><span className="font-display text-[#2f4170] w-6 shrink-0">i</span>Your façade, garden, street or view</li>
-          <li className="flex gap-4 py-3 border-b border-[#d8d0c1]"><span className="font-display text-[#2f4170] w-6 shrink-0">ii</span>Your colours</li>
-          <li className="flex gap-4 py-3 border-b border-[#d8d0c1]"><span className="font-display text-[#2f4170] w-6 shrink-0">iii</span>Your hotel&apos;s name</li>
-        </ul>
-        <p className="text-[14px] leading-[1.7] text-[#47423a] mt-5">Bespoke from £895 for the first set, then £395 per set. Ex VAT.</p>
-        <BespokeLink />
-      </div>
-    </div>
-  </div>
-</section>
 
 
 <section id="practical">
   <div className="mx-auto max-w-7xl px-4 md:px-12 py-20 md:py-28 grid md:grid-cols-12 gap-12">
     <div className="md:col-span-4">
       <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">For housekeeping</p>
-      <h2 className="font-display font-light text-[30px] md:text-[44px] leading-[1.08] mt-4">Simple to live with.</h2>
+      <h2 className="font-display font-light text-[30px] md:text-[44px] leading-[1.08] mt-4">Care.</h2>
       <ul className="mt-8 space-y-5 text-[15px] leading-[1.7] text-[#47423a]">
-        <li className="flex gap-4"><span className="font-display text-[#2f4170]">—</span>Stand it in place. No tools.</li>
-        <li className="flex gap-4"><span className="font-display text-[#2f4170]">—</span>Lift it away to clean beneath.</li>
+        {["Vacuum, or wipe with a damp cloth.", "Spray disinfectant is fine.", "Isopropyl alcohol lifts marks without harming the print.", "Not for the washing machine or dry cleaning: it is a rigid felt panel.", "Lift it away to clean beneath."].map((t) => (
+          <li key={t} className="flex gap-4"><span className="font-display text-[#2f4170]">—</span>{t}</li>
+        ))}
       </ul>
     </div>
 
@@ -252,7 +302,8 @@ export default function PetsPage() {
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Height</dt><dd className="col-span-3">Up to 75 cm</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Alcove</dt><dd className="col-span-3">approx. 115 × 64 cm; bed up to 105 × 75 cm</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Suite</dt><dd className="col-span-3">approx. 163 × 51 cm; bed, bowls and a toy</dd></div>
-        <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Toppers</dt><dd className="col-span-3">3 per set</dd></div>
+        <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Toppers</dt><dd className="col-span-3">3 per set. Name toppers in packs of 20</dd></div>
+        <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Care</dt><dd className="col-span-3">Vacuum or damp cloth. Not machine washable</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Assembly</dt><dd className="col-span-3">No tools</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Delivery</dt><dd className="col-span-3">From early December 2026</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Price</dt><dd className="col-span-3">£395 per set, ex VAT. Bespoke from £895. Delivery quoted. Bed, bowls and toys not included.</dd></div>
@@ -281,6 +332,14 @@ export default function PetsPage() {
       <details className="group border-b border-[#d8d0c1]">
         <summary className="list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-6 py-6 cursor-pointer"><span className="font-display text-[19px] md:text-[22px]">Is it for cats too?</span><span className="group-open:rotate-45 text-[22px] transition-transform">+</span></summary>
         <p className="pb-6 text-[15px] leading-[1.8] text-[#47423a] max-w-2xl">Yes. It goes around a dog bed or a cat bed.</p>
+      </details>
+      <details className="group border-b border-[#d8d0c1]">
+        <summary className="list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-6 py-6 cursor-pointer"><span className="font-display text-[19px] md:text-[22px]">Can it go in the wash?</span><span className="group-open:rotate-45 text-[22px] transition-transform">+</span></summary>
+        <p className="pb-6 text-[15px] leading-[1.8] text-[#47423a] max-w-2xl">No. It is a rigid felt panel: not for the washing machine or dry cleaning. Vacuum it, or wipe it with a damp cloth.</p>
+      </details>
+      <details className="group border-b border-[#d8d0c1]">
+        <summary className="list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-6 py-6 cursor-pointer"><span className="font-display text-[19px] md:text-[22px]">What if a topper is lost?</span><span className="group-open:rotate-45 text-[22px] transition-transform">+</span></summary>
+        <p className="pb-6 text-[15px] leading-[1.8] text-[#47423a] max-w-2xl">We supply spare toppers, and name toppers in packs of 20.</p>
       </details>
       <details className="group border-b border-[#d8d0c1]">
         <summary className="list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-6 py-6 cursor-pointer"><span className="font-display text-[19px] md:text-[22px]">Can it show our hotel?</span><span className="group-open:rotate-45 text-[22px] transition-transform">+</span></summary>
