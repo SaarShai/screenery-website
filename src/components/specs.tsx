@@ -10,7 +10,7 @@ import { certs } from "@/data/details";
 const brief = [
   { h: "Installation", p: ["5 to 15 minutes to set up or take apart. No tools needed. Modular, so it stores easily."] },
   { h: "Product properties", p: ["Lightweight, below tipping-risk thresholds, soft to the touch and safe for children."] },
-  { h: "Material properties", p: ["Robust and shockproof, as used in nurseries, hospitals and pools. Flame proof B-s1,d0 (EN 13501)."] },
+  { h: "Material properties", p: ["Robust and shockproof, as used in nurseries, hospitals and pools. Fire test reports for the felt on request."] },
   { h: "Environment", p: ["100% recyclable PET, over 80% recycled content. eco-1 rated and Cradle to Cradle Bronze certified."] },
   { h: "Cleaning & care", p: ["Damp cloth, spray disinfectant or vacuum. Isopropyl alcohol lifts stains without harming the print; an iron at about 160 °C smooths dents."] },
   { h: "Durability & re-usability", p: ["Lasts for years, unlike cardboard or foam. Weatherproof and waterproof; the print does not fade."] },
@@ -37,7 +37,7 @@ function UnionJack({ className }: { className?: string }) {
   );
 }
 
-const OFFICIAL = ["cert-fire-bs-en-13501", "cert-m1", "cert-cradle-to-cradle", "cert-eco-1"];
+const OFFICIAL = ["cert-cradle-to-cradle", "cert-eco-1"];
 const PROMISES = [
   { Icon: Hand, label: "Hand-made" },
   { Icon: UnionJack, label: "Made in Britain" },
@@ -181,18 +181,17 @@ export default function Specs() {
           <div className="mt-12 md:mt-16 grid gap-px border border-[#e5e2dc] bg-[#e5e2dc] md:grid-cols-12">
             <div className="bg-[#f6f1e8] p-6 md:col-span-7 md:p-8">
               <p className="text-center text-[12px] uppercase tracking-[0.14em] text-[#6f5a41] lg:text-left">Certified</p>
-              {/* Narrow: the wide fire mark centred on its own row, the three round marks centred below. Wide: one row. */}
-              <div className="mt-6 grid grid-cols-3 place-items-center gap-x-6 gap-y-6 lg:flex lg:items-center lg:gap-x-8">
+              <div className="mt-6 flex items-center justify-center gap-x-8 lg:justify-start">
                 {certs
                   .filter(([f]) => OFFICIAL.includes(f))
-                  .map(([f, alt], i) => (
+                  .map(([f, alt]) => (
                     <Image
                       key={f}
                       src={`/festive/${f}.png`}
                       alt={alt}
                       width={140}
                       height={140}
-                      className={i === 0 ? "col-span-3 h-12 w-auto md:h-14" : "h-14 w-auto md:h-16 lg:h-14"}
+                      className="h-14 w-auto md:h-16 lg:h-14"
                     />
                   ))}
               </div>

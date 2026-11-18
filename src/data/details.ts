@@ -9,7 +9,7 @@ export const details: { h: string; p: string[] }[] = [
     h: "Material properties",
     p: [
       "Extremely robust and shockproof. Material used in nurseries, hospitals and swimming pool environments. Very high colour fastness of the all-round textile surface.",
-      "Flame proof B-s1,d0 (certified to EN 13501). Extremely low volatile organic compounds (certified to ASTM D5116).",
+      "Ask us for the felt suppliers' fire test reports.",
     ],
   },
   {
@@ -31,8 +31,6 @@ export const details: { h: string; p: string[] }[] = [
 ];
 
 export const certs = [
-  ["cert-fire-bs-en-13501", "Fire rated BS EN 13501"],
-  ["cert-m1", "M1 emission class"],
   ["cert-cradle-to-cradle", "Cradle to Cradle certified"],
   ["cert-eco-1", "eco-1"],
   ["cert-sustainable", "Sustainable"],
