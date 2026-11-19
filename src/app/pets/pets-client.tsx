@@ -19,7 +19,7 @@ export function Designs() {
         return (
           <article key={d.id} className="flex flex-col">
             <div className="relative overflow-hidden bg-[#ece5d8]">
-              <Image src={`/pets/hotel/bespoke-${d.id}-${m}.jpg`} alt={`${d.name}, ${LABEL[m]} size`} width={1536} height={1024}
+              <Image src={`/pets/hotel/bespoke-${d.id}-${m}.jpg`} alt={`${d.name} ${LABEL[m]} pet surround`} width={1536} height={1024}
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="w-full aspect-[3/2] object-cover" />
             </div>
             <h3 className="font-display text-[25px] leading-[1.15] mt-5">{d.name}</h3>
@@ -51,11 +51,11 @@ export function Designs() {
       })}
       <article className="flex flex-col">
         <div className="relative overflow-hidden bg-[#ece5d8] aspect-[3/2]">
-          <Image src="/pets/hotel/bespoke-travelposter-alcove.jpg" alt="Detail of the Grand Tour design: a grand hotel on a lake, with a terrier and a cat on the terrace" width={1536} height={1024}
+          <Image src="/pets/hotel/bespoke-travelposter-alcove.jpg" alt="Grand Tour detail: a lakeside grand hotel with a terrier and a cat on the terrace" width={1536} height={1024}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="w-full h-full object-cover scale-[1.75] origin-[52%_26%]" />
         </div>
-        <h3 className="font-display text-[25px] leading-[1.15] mt-5">Your hotel in the art</h3>
-        <p className="text-[14px] leading-[1.65] text-[#47423a] mt-2">Bespoke artwork that makes your hotel part of the welcome.</p>
+        <h3 className="font-display text-[25px] leading-[1.15] mt-5">Bespoke: your hotel in the art</h3>
+        <p className="text-[14px] leading-[1.65] text-[#47423a] mt-2">Custom artwork of your hotel.</p>
         <div className="mt-auto pt-5">
           <div className="flex items-baseline justify-end gap-3 mt-3">
             <p className="font-display text-[17px] whitespace-nowrap"><span className="font-sans text-[11px] text-[#716a5e]">from</span> £895</p>
@@ -154,9 +154,9 @@ export function EnquiryForm() {
     <form onSubmit={submit} className="md:col-span-6 md:col-start-7 space-y-6">
       <style>{"@keyframes pets-flash{0%,100%{background-color:transparent}20%{background-color:rgba(196,169,125,.22)}}"}</style>
       <div>
-        <p className={`${label} mb-3`}>Your selection</p>
+        <p className={`${label} mb-3`}>Selected for your quote</p>
         <div key={flash} style={flash ? { animation: "pets-flash 1.6s ease" } : undefined} className="flex flex-wrap gap-2 min-h-[40px] items-center">
-          {designs.length === 0 && <span className="text-[14px] text-[#f5f0e7]/55">None yet.</span>}
+          {designs.length === 0 && <span className="text-[14px] text-[#f5f0e7]/55">Nothing selected. Choose a design, bespoke artwork or name toppers above.</span>}
           {designs.map((d) => (
             <span key={d} className="inline-flex items-center gap-2 border border-[#f5f0e7]/30 px-3 py-2 text-[13px]">
               {d}
@@ -167,9 +167,9 @@ export function EnquiryForm() {
         </div>
       </div>
       <div className="grid sm:grid-cols-2 gap-6">
-        <label className="block"><span className={label}>Name</span>
+        <label className="block"><span className={label}>Your name</span>
           <input required autoComplete="name" maxLength={200} {...field("name")} className={input} /></label>
-        <label className="block"><span className={label}>Hotel or group</span>
+        <label className="block"><span className={label}>Hotel or group name</span>
           <input required autoComplete="organization" maxLength={200} {...field("hotel")} className={input} /></label>
         <label className="block"><span className={label}>Work email</span>
           <input required type="email" autoComplete="email" maxLength={320} {...field("email")} className={input} /></label>
@@ -179,11 +179,11 @@ export function EnquiryForm() {
           <select {...field("model")} value={fields.model ?? "Not sure yet"} className={`${input} [color-scheme:dark] [&>option]:text-[#1b1915]`}>
             <option>Not sure yet</option><option>Alcove</option><option>Suite</option><option>Both</option>
           </select></label>
-        <label className="block"><span className={label}>Needed by <span className="normal-case tracking-normal">(optional)</span></span>
+        <label className="block"><span className={label}>Target delivery month <span className="normal-case tracking-normal">(optional)</span></span>
           <input placeholder="e.g. March 2027" maxLength={40} {...field("needed_by")} className={input} /></label>
       </div>
-      <label className="block"><span className={label}>Message <span className="normal-case tracking-normal">(optional)</span></span>
-        <textarea rows={3} maxLength={1800} placeholder="Bed sizes, rooms, a bespoke idea…" {...field("message")} className={`${input} resize-none`} /></label>
+      <label className="block"><span className={label}>Notes or bed dimensions <span className="normal-case tracking-normal">(optional)</span></span>
+        <textarea rows={3} maxLength={1800} placeholder="Pet bed dimensions, designs of interest or a bespoke idea" {...field("message")} className={`${input} resize-none`} /></label>
       {/* Honeypot for bots; hidden from people and screen readers */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <div className="flex flex-col sm:flex-row sm:items-center gap-5 pt-2">

@@ -6,11 +6,11 @@ import { usePrefersStill } from "@/lib/use-prefers-still";
 
 // One slide for each design. `pos` is the object-position of the wide file on desktop, where the hero crops to about 2.25:1.
 const SLIDES = [
-  { file: "room-bespoke-alcove", name: "Toile de Jouy · Alcove", pos: "50% 58%", alt: "A black labrador asleep in a Toile de Jouy Alcove, blue on cream, with songbird and urn toppers, in a panelled hotel bedroom" },
-  { file: "room-chinoiserie-suite", name: "Chinoiserie · Suite", pos: "50% 62%", alt: "A pug in a Chinoiserie Suite, sage green with blossom, with two bowls inside, in a city hotel bedroom" },
-  { file: "room-travelposter-lobby", name: "Grand Tour · Alcove", pos: "50% 75%", alt: "A fox terrier with its lead in a Grand Tour Alcove, in a hotel lobby corner" },
-  { file: "room-woodblock-suite", name: "Woodblock · Suite", pos: "50% 60%", alt: "A shiba inu in a Woodblock Suite, with two bowls inside, in a hotel room with pale timber" },
-  { file: "room-botanical-alcove", name: "Botanical · Alcove", pos: "50% 60%", alt: "A tabby cat in a Botanical Alcove, in a garden-view hotel room" },
+  { file: "room-bespoke-alcove", name: "Toile de Jouy · Alcove", pos: "50% 58%", alt: "Black Labrador asleep in a blue-and-cream Toile de Jouy Alcove with songbird and urn toppers in a panelled hotel bedroom" },
+  { file: "room-chinoiserie-suite", name: "Chinoiserie · Suite", pos: "50% 62%", alt: "Pug in a sage-green Chinoiserie Suite with blossom and two bowls in a city hotel bedroom" },
+  { file: "room-travelposter-lobby", name: "Grand Tour · Alcove", pos: "50% 75%", alt: "Fox terrier with its lead in a Grand Tour Alcove in a hotel lobby corner" },
+  { file: "room-woodblock-suite", name: "Woodblock · Suite", pos: "50% 60%", alt: "Shiba Inu in a Woodblock Suite with two bowls in a hotel room with pale timber" },
+  { file: "room-botanical-alcove", name: "Botanical · Alcove", pos: "50% 60%", alt: "Tabby cat in a Botanical Alcove in a hotel room with a garden view" },
 ].map((s) => {
   const common = { alt: s.alt, sizes: "100vw", quality: 90 };
   return {
@@ -121,7 +121,7 @@ export default function PetsHero() {
         </span>
         <span className="flex -mr-2">
           {SLIDES.map((s, k) => (
-            <button key={s.file} type="button" onClick={() => go(k)} aria-label={`Show ${s.name}`} aria-current={k === cur || undefined}
+            <button key={s.file} type="button" onClick={() => go(k)} aria-label={`Show slide ${k + 1}: ${s.name}`} aria-current={k === cur || undefined}
               className="h-11 w-7 flex items-center justify-center">
               <span className={`block w-4 transition-colors ${k === cur ? "h-[2px] bg-[#1b1915]" : "h-px bg-[#716a5e]/50"}`} />
             </button>
