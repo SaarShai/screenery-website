@@ -1,0 +1,81 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowRight, Check } from "lucide-react";
+import { PETS_SIZES, SIZE_ORDER, type SizeSpec } from "@/data/pets-shop";
+import { field, heading, PriceNotes, shell, smallLabel } from "./shop-details";
+
+function fits(size: SizeSpec, width: number, depth: number) {
+  return width <= size.maxBedWidthCm && depth <= size.maxBedDepthCm;
+}
+
+export default function BedFitHelper() {
+  const [width, setWidth] = useState("");
+  const [depth, setDepth] = useState("");
+  const [includeBowls, setIncludeBowls] = useState(false);
+  const bedWidth = Number(width);
+  const bedDepth = Number(depth);
+  const measured = bedWidth > 0 && bedDepth > 0;
+  const standardFit = measured
+    ? (["compact", "alcove"] as const).find((size) => fits(PETS_SIZES[size], bedWidth, bedDepth))
+    : undefined;
+  const recommendation = standardFit && includeBowls ? "suite" : standardFit;
+
+  return (
+    <section id="sizes" className="scroll-mt-12 bg-[#faf7f1] py-16 md:scroll-mt-0 md:py-24">
+      <div className={shell}>
+        <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-20">
+          <div>
+            <h2 className={heading}>Start with <em className="text-[#2f4170]">their bed.</em></h2>
+            <p className="mt-4 max-w-lg leading-relaxed text-[#5f5448]">Measure the bed you already have at its widest and deepest points, including any bolsters. Enter those dimensions to find your fit.</p>
+          </div>
+          <div className="border-y border-[#d8d0c1] py-4">
+            <div className="grid grid-cols-2 gap-4">
+              <label className="space-y-2 text-sm font-medium">
+                <span>Bed width (cm)</span>
+                <input className={field} type="number" inputMode="decimal" min="0.1" step="any" placeholder="e.g. 90" value={width} onChange={(event) => setWidth(event.target.value)} />
+              </label>
+              <label className="space-y-2 text-sm font-medium">
+                <span>Bed depth (cm)</span>
+                <input className={field} type="number" inputMode="decimal" min="0.1" step="any" placeholder="e.g. 65" value={depth} onChange={(event) => setDepth(event.target.value)} />
+              </label>
+            </div>
+            <label className="mt-3 flex min-h-9 items-center gap-2 text-sm">
+              <input type="checkbox" checked={includeBowls} onChange={(event) => setIncludeBowls(event.target.checked)} className="size-4 accent-[#2f4170]" />
+              I’d like space for bowls
+            </label>
+            <p role="status" className="mt-3 min-h-5 text-sm font-medium text-[#2f4170]">
+              {!measured && "Enter both measurements to compare sizes."}
+              {recommendation && `${PETS_SIZES[recommendation].name} fits ${includeBowls ? "your bed and leaves space for the bowl tray" : "your bed with the smallest footprint"}.`}
+              {measured && !recommendation && <>Your bed exceeds our standard sizes. <a href="#bespoke" className="underline underline-offset-4">Enquire about bespoke.</a></>}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-9 grid gap-4 sm:grid-cols-3">
+          {SIZE_ORDER.map((id) => {
+            const size = PETS_SIZES[id];
+            const best = recommendation === id;
+            const willFit = measured && fits(size, bedWidth, bedDepth);
+            return (
+              <article key={id} className={`border p-4 sm:p-5 ${best ? "border-[#2f4170] bg-[#eeedf1]" : "border-[#d8d0c1] bg-[#f5f0e7]"}`}>
+                <div className="flex min-h-7 items-center gap-2 text-[#2f4170]">
+                  {willFit && <Check size={15} aria-hidden="true" />}
+                  <span className={smallLabel}>{best ? "Best fit" : measured ? (willFit ? "Also fits" : "Exceeds bed limit") : size.tagline}</span>
+                </div>
+                <h3 className="mt-2 font-display text-3xl font-light">{size.name}</h3>
+                <p className="mt-2 text-sm font-medium">{size.fitsBed}</p>
+                <p className="mt-2 text-xs leading-relaxed text-[#5f5448]">{size.widthCm} W · {size.depthCm} D · {size.heightCm} H</p>
+                <p className="mt-4 font-display text-2xl">{size.priceDisplay}</p>
+                <PriceNotes />
+              </article>
+            );
+          })}
+        </div>
+        <a href="#personalise" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#2f4170] underline underline-offset-4">
+          Choose your size in the studio <ArrowRight size={15} aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+  );
+}

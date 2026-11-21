@@ -1,0 +1,305 @@
+"use client";
+
+import { type FormEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Minus, Plus, ShoppingBag } from "lucide-react";
+import {
+  DOG_BREEDS,
+  MAX_PET_NAME_LENGTH,
+  PETS_SIZES,
+  SHIPPING_CONFIG,
+  SHOP_COPY,
+  SIZE_ORDER,
+  formatGbp,
+  getDesignById,
+  sanitizePetName,
+  type CheckoutItemInput,
+  type CreateCheckoutRequest,
+  type CreateCheckoutResponse,
+} from "@/data/pets-shop";
+import ShopDrawer from "./shop-drawer";
+import { field, personalisationTerms, primaryButton, shippingPrice, smallLabel } from "./shop-details";
+
+const bagKey = "screenery-pets-bag-v1";
+const bagEvent = "screenery-pets-bag-change";
+const maxQuantity = 10;
+const maxCheckoutQuantity = 20;
+
+interface BagLine extends CheckoutItemInput {
+  id: string;
+}
+
+let memoryBag: string | null = null;
+let useMemory = false;
+
+function getBagSnapshot() {
+  if (useMemory) return memoryBag;
+  try {
+    return window.localStorage.getItem(bagKey);
+  } catch {
+    return memoryBag;
+  }
+}
+
+function readBag(snapshot: string | null): BagLine[] {
+  if (snapshot === null) return [];
+  try {
+    const saved: unknown = JSON.parse(snapshot);
+    if (!Array.isArray(saved)) return [];
+    return saved.flatMap((line: Partial<BagLine> | null, index) => {
+      if (!line || typeof line.designId !== "string" || !line.sizeId || !SIZE_ORDER.includes(line.sizeId)) return [];
+      const design = getDesignById(line.designId);
+      const { quantity } = line;
+      if (!design || typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > maxQuantity) return [];
+      const breed = DOG_BREEDS.find((option) => option === line.breed);
+      if (design.requiresBreed && !breed) return [];
+      return [{
+        id: typeof line.id === "string" ? line.id : `stored-${index}`,
+        designId: design.id,
+        sizeId: line.sizeId,
+        quantity,
+        petName: sanitizePetName(line.petName),
+        ...(design.requiresBreed && breed && { breed }),
+        ...(typeof line.note === "string" && line.note.trim() && { note: line.note.trim().slice(0, 160) }),
+      }];
+    });
+  } catch {
+    return [];
+  }
+}
+
+function writeBag(items: BagLine[]) {
+  memoryBag = items.length ? JSON.stringify(items) : null;
+  try {
+    if (memoryBag === null) window.localStorage.removeItem(bagKey);
+    else window.localStorage.setItem(bagKey, memoryBag);
+    useMemory = false;
+  } catch {
+    useMemory = true;
+  }
+  window.dispatchEvent(new Event(bagEvent));
+}
+
+export function clearBag() {
+  writeBag([]);
+}
+
+export function addBagItem(item: CheckoutItemInput) {
+  const items = readBag(getBagSnapshot());
+  const matching = items.findIndex((line) =>
+    line.designId === item.designId && line.sizeId === item.sizeId &&
+    line.petName === item.petName && line.breed === item.breed && line.note === item.note &&
+    line.quantity < maxQuantity,
+  );
+  writeBag(matching === -1
+    ? [...items, { ...item, id: crypto.randomUUID() }]
+    : items.map((line, index) => index === matching ? { ...line, quantity: line.quantity + item.quantity } : line));
+}
+
+function subscribeToBag(onChange: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === bagKey || event.key === null) onChange();
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener(bagEvent, onChange);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener(bagEvent, onChange);
+  };
+}
+
+export function useBag() {
+  const snapshot = useSyncExternalStore(subscribeToBag, getBagSnapshot, () => null);
+  return useMemo(() => readBag(snapshot), [snapshot]);
+}
+
+function updateBagLine(id: string, update: Partial<Pick<BagLine, "quantity" | "petName">> | null) {
+  const items = readBag(getBagSnapshot());
+  writeBag(items.flatMap((line) => line.id !== id ? [line] : update ? [{ ...line, ...update }] : []));
+}
+
+export default function CartDrawer({ open, onClose, items }: {
+  open: boolean;
+  onClose: () => void;
+  items: BagLine[];
+}) {
+  const [editing, setEditing] = useState<{ id: string; value: string } | null>(null);
+  const [orderNote, setOrderNote] = useState("");
+  const [acceptedTermsFor, setAcceptedTermsFor] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const submitting = useRef(false);
+  const subtotal = items.reduce((total, item) => total + PETS_SIZES[item.sizeId].pricePence * item.quantity, 0);
+  const total = subtotal + SHIPPING_CONFIG.defaultGbShippingPence;
+  const overLimit = items.reduce((count, item) => count + item.quantity, 0) > maxCheckoutQuantity;
+  const personalised = items.filter((item) => item.petName || item.breed);
+  const consentKey = JSON.stringify(personalised.map(({ id, petName, breed, note }) => [id, petName, breed, note]));
+  const accepted = consentKey === acceptedTermsFor;
+  const isEditing = editing && items.some(({ id }) => id === editing.id);
+
+  async function checkout(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting.current || !items.length || overLimit || isEditing || (personalised.length && !accepted)) return;
+    submitting.current = true;
+    setLoading(true);
+    setError("");
+    const request: CreateCheckoutRequest = {
+      items: items.map(({ designId, sizeId, quantity, petName, breed, note }) => ({
+        designId, sizeId, quantity, petName, breed, note,
+      })),
+      acceptedPersonalisedTerms: accepted,
+      ...(orderNote.trim() && { orderNote: orderNote.trim() }),
+    };
+
+    try {
+      const response = await fetch("/api/pets-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      });
+      const result: Partial<CreateCheckoutResponse> & { error?: string } = await response.json();
+      if (!response.ok) {
+        setError(typeof result?.error === "string" && result.error.trim()
+          ? result.error
+          : "We couldn’t open checkout. Please try again in a moment.");
+        return;
+      }
+      if (!result?.url?.trim()) throw new Error("Missing checkout URL");
+      const destination = new URL(result.url, window.location.origin);
+      if (destination.protocol !== "https:" && destination.origin !== window.location.origin) throw new Error("Invalid checkout URL");
+      window.location.assign(result.url);
+    } catch {
+      setError("We couldn’t open checkout. Please try again in a moment.");
+    } finally {
+      submitting.current = false;
+      setLoading(false);
+    }
+  }
+
+  return (
+    <ShopDrawer title="Your shopping bag" open={open} onClose={onClose}>
+      {!items.length ? (
+        <div className="grid flex-1 place-content-center justify-items-center gap-4 px-5 text-center">
+          <ShoppingBag aria-hidden="true" size={34} strokeWidth={1.2} className="text-[#2f4170]" />
+          <p className="font-display text-2xl font-light">Your bag is empty.</p>
+          <a className={primaryButton} href="#collection" onClick={onClose}>Browse the collection <ArrowRight size={16} aria-hidden="true" /></a>
+        </div>
+      ) : (
+        <form className="flex min-h-0 flex-1 flex-col" onSubmit={checkout}>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 sm:px-8">
+            <ul className="divide-y divide-[#d8d0c1]">
+              {items.map((item) => {
+                const design = getDesignById(item.designId);
+                if (!design) return null;
+                const size = PETS_SIZES[item.sizeId];
+                const isEditingName = editing?.id === item.id;
+                return (
+                  <li key={item.id} className="grid grid-cols-[4.25rem_1fr] gap-3 py-5 sm:grid-cols-[6rem_1fr] sm:gap-4">
+                    <Image
+                      src={design.images[item.sizeId] ?? design.images.alcove}
+                      alt=""
+                      width={120}
+                      height={100}
+                      className="aspect-[5/4] w-full object-cover"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                        <h3 className="font-display text-[22px] leading-tight font-light">{design.name}</h3>
+                        <p className="text-sm font-medium tabular-nums">{formatGbp(size.pricePence * item.quantity)}</p>
+                      </div>
+                      <p className="mt-1 text-sm text-[#5f5448]">{size.name} · {item.petName ? `Printed name: ${item.petName}` : "Blank plaque"}</p>
+                      {item.breed && <p className="mt-1 text-sm break-words text-[#5f5448]">{item.breed === DOG_BREEDS.at(-1) ? "Other breed" : item.breed}{item.note ? ` · ${item.note}` : ""}</p>}
+
+                      {isEditingName ? (
+                        <div className="mt-3 space-y-2">
+                          <label className="block space-y-1 text-sm font-medium">
+                            <span>Pet’s name <span className="font-normal">(leave empty for a blank plaque)</span></span>
+                            <input className={field} value={editing.value} onChange={(event) => setEditing({ id: item.id, value: event.target.value })} maxLength={MAX_PET_NAME_LENGTH} autoComplete="off" />
+                          </label>
+                          <div className="flex flex-wrap gap-3">
+                            <button type="button" className="min-h-10 text-sm font-medium text-[#2f4170] underline underline-offset-4" onClick={() => {
+                              setAcceptedTermsFor(null);
+                              updateBagLine(item.id, { petName: sanitizePetName(editing.value) });
+                              setEditing(null);
+                            }}>Save name</button>
+                            <button type="button" className="min-h-10 text-sm text-[#5f5448]" onClick={() => setEditing(null)}>Cancel edit</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button type="button" disabled={loading} className="min-h-9 text-xs font-medium text-[#2f4170] underline underline-offset-4" onClick={() => setEditing({ id: item.id, value: item.petName })}>
+                          Edit pet name
+                        </button>
+                      )}
+
+                      <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                        <div className="inline-flex items-center border border-[#d8d0c1]" role="group" aria-label={`${design.name} quantity`}>
+                          <button type="button" aria-label="Decrease quantity" disabled={item.quantity <= 1 || loading} onClick={() => updateBagLine(item.id, { quantity: item.quantity - 1 })} className="grid size-10 place-items-center hover:bg-[#ece5d8] disabled:opacity-40">
+                            <Minus size={15} aria-hidden="true" />
+                          </button>
+                          <span className="w-6 text-center text-sm tabular-nums" aria-live="polite">{item.quantity}</span>
+                          <button type="button" aria-label="Increase quantity" disabled={item.quantity >= maxQuantity || loading} onClick={() => updateBagLine(item.id, { quantity: item.quantity + 1 })} className="grid size-10 place-items-center hover:bg-[#ece5d8] disabled:opacity-40">
+                            <Plus size={15} aria-hidden="true" />
+                          </button>
+                        </div>
+                        <button type="button" disabled={loading} aria-label={`Remove ${design.name}`} onClick={() => {
+                          if (isEditingName) setEditing(null);
+                          updateBagLine(item.id, null);
+                        }} className="min-h-10 text-xs text-[#5f5448] underline underline-offset-4">Remove</button>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="border-t border-[#d8d0c1] py-5">
+              <label className="block space-y-2 text-sm font-medium">
+                <span>Order or delivery note <span className="font-normal">(optional)</span></span>
+                <textarea className={field} rows={2} maxLength={490} disabled={loading} value={orderNote} onChange={(event) => setOrderNote(event.target.value)} />
+              </label>
+              <dl className="mt-5 space-y-2 text-sm tabular-nums">
+                <div className="flex justify-between gap-4"><dt>Items subtotal (inc. 20% UK VAT)</dt><dd>{formatGbp(subtotal)}</dd></div>
+                <div className="flex justify-between gap-4"><dt>{SHIPPING_CONFIG.displayLabel}</dt><dd>{shippingPrice}</dd></div>
+              </dl>
+              <p className="mt-2 text-xs leading-relaxed text-[#5f5448]">{SHOP_COPY.leadTimeNote} {SHOP_COPY.notIncludedNote}</p>
+
+              <div className="mt-5 border border-[#d8d0c1] bg-[#f5f0e7] p-3.5">
+                <p className={`${smallLabel} text-[#2f4170]`}>Personalisation &amp; returns</p>
+                <p className="mt-2 text-xs leading-relaxed text-[#5f5448]">{personalisationTerms} <Link href="/pets/delivery-returns" className="font-medium underline underline-offset-2">Delivery &amp; returns</Link></p>
+                {personalised.length > 0 && (
+                  <label className="mt-3 flex items-start gap-2.5 border-t border-[#d8d0c1] pt-3 text-sm leading-relaxed">
+                    <input id="bag-personalised-terms" type="checkbox" required checked={accepted} disabled={loading} onChange={(event) => setAcceptedTermsFor(event.target.checked ? consentKey : null)} className="mt-1 size-4 shrink-0 accent-[#2f4170]" />
+                    <span>I understand that surrounds printed with a pet’s name or customised for a breed are made to order and cannot be cancelled or returned for a change of mind.</span>
+                  </label>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="shrink-0 border-t border-[#d8d0c1] px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
+            <dl className="flex items-baseline justify-between gap-4 text-sm font-medium tabular-nums">
+              <dt>Total (inc. VAT)</dt>
+              <dd className="font-display text-3xl leading-none">{formatGbp(total)}</dd>
+            </dl>
+            {error && <p role="alert" className="mt-2 text-sm font-medium text-[#8a3027]">{error}</p>}
+            {overLimit && <p className="mt-2 text-xs font-medium text-[#8a3027]">Please reduce your bag to {maxCheckoutQuantity} surrounds or fewer for checkout.</p>}
+            {isEditing && <p className="mt-2 text-xs text-[#5f5448]">Save or cancel your name edit to continue.</p>}
+            {personalised.length > 0 && !accepted && !isEditing && (
+              <button
+                type="button"
+                onClick={() => document.getElementById("bag-personalised-terms")?.focus()}
+                className="mt-1.5 min-h-8 text-left text-xs font-medium text-[#2f4170] underline underline-offset-4"
+              >
+                Review personalised terms to continue
+              </button>
+            )}
+            <button disabled={loading || overLimit || Boolean(isEditing) || (personalised.length > 0 && !accepted)} className={`${primaryButton} mt-2.5 w-full`} type="submit">
+              {loading ? "Opening secure checkout…" : "Proceed to secure checkout"} <ArrowRight size={17} aria-hidden="true" />
+            </button>
+            <p className="mt-2 text-center text-xs leading-relaxed text-[#5f5448]">Apple Pay, Google Pay &amp; all major cards via Stripe · Mainland Great Britain delivery</p>
+          </div>
+        </form>
+      )}
+    </ShopDrawer>
+  );
+}
