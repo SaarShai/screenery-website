@@ -49,3 +49,6 @@ next-env.d.ts
 /configurator/local/
 /data/
 /configurator/export/node_modules/
+
+# local sign-up stub (pets/home)
+/.data/
