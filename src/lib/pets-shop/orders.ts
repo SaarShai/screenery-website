@@ -131,7 +131,7 @@ export async function fulfillOrder(order: OrderSummaryResponse, rawEventId?: str
       return;
     }
     if (order.mode === "stripe" && order.paymentStatus !== "paid") return;
-    if (order.mode === "stripe" && !sessionId.startsWith("cs_test_")) {
+    if (order.mode === "stripe") {
       await sendOrderEmails(order, details);
       await logToSheet(order);
     }
