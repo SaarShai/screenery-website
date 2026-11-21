@@ -2,27 +2,30 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { enquire, loadDraft, saveDraft } from "@/lib/enquiry";
+import { BED_SIZE_EVENT, BED_SIZE_PREFIX, enquire, loadDraft, saveDraft } from "@/lib/enquiry";
 import data from "@/data/pets-hotel.json";
 
 type Model = "alcove" | "suite";
+type Design = { id: string; name: string; text: string; suits: string; images?: Partial<Record<Model, string>>; badge?: string };
 const LABEL = { alcove: "Alcove", suite: "Suite" } as const;
+const designs: Design[] = data.designs;
 
-/** The five design cards and the bespoke card. Each card has its own Alcove / Suite switch; "Enquire" puts "Pets — <Design> (<Model>)" in the enquiry form, so the email shows the page. */
+/** Each design card has its own size switch and adds the selected design and size to the quote. */
 export function Designs() {
   const [models, setModels] = useState<Record<string, Model>>({});
   return (
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-10 gap-y-14 mt-12 md:mt-16 border-t border-[#d8d0c1] pt-10 md:pt-12">
       <style>{"@keyframes pets-swap{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:no-preference){.pets-swap{animation:pets-swap .45s ease}}"}</style>
-      {data.designs.map((d) => {
+      {designs.map((d) => {
         const m = models[d.id] ?? "alcove";
         return (
           <article key={d.id} className="flex flex-col">
             <div className="relative overflow-hidden bg-[#ece5d8]">
-              <Image src={`/pets/hotel/bespoke-${d.id}-${m}.jpg`} alt={`${d.name} ${LABEL[m]} pet surround`} width={1536} height={1024}
+              <Image src={d.images?.[m] ?? `/pets/hotel/bespoke-${d.id}-${m}.jpg`} alt={`${d.name} ${LABEL[m]} pet surround`} width={1536} height={1024}
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="w-full aspect-[3/2] object-cover" />
             </div>
             <h3 className="font-display text-[25px] leading-[1.15] mt-5">{d.name}</h3>
+            {d.badge && <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-[#2f4170]">{d.badge}</p>}
             <p className="text-[14px] leading-[1.65] text-[#47423a] mt-2">{d.text}</p>
             <p className="text-[14px] leading-[1.65] text-[#47423a]">{d.suits}</p>
             <div className="mt-auto pt-5">
@@ -42,7 +45,7 @@ export function Designs() {
                 </p>
               </div>
               <button type="button" onClick={() => enquire(`Pets — ${d.name} (${LABEL[m]})`)}
-                className="mt-1 py-3.5 text-[11px] tracking-[0.16em] uppercase underline decoration-[#1b1915] decoration-1 underline-offset-[6px] hover:text-[#2f4170] hover:decoration-[#2f4170]">
+                className="mt-1 min-h-11 py-3.5 text-[11px] tracking-[0.16em] uppercase underline decoration-[#1b1915] decoration-1 underline-offset-[6px] hover:text-[#2f4170] hover:decoration-[#2f4170]">
                 Add to quote <span aria-hidden="true">›</span>
               </button>
             </div>
@@ -60,19 +63,19 @@ export function Designs() {
           <div className="flex items-baseline justify-end gap-3 mt-3">
             <p className="font-display text-[17px] whitespace-nowrap"><span className="font-sans text-[11px] text-[#716a5e]">from</span> £895</p>
           </div>
-          <BespokeLink className="inline-block mt-1 py-3.5 text-[11px] tracking-[0.16em] uppercase underline decoration-[#1b1915] decoration-1 underline-offset-[6px] hover:text-[#2f4170] hover:decoration-[#2f4170]" />
+          <BespokeLink className="mt-1 py-3.5 text-[11px] tracking-[0.16em] uppercase underline decoration-[#1b1915] decoration-1 underline-offset-[6px] hover:text-[#2f4170] hover:decoration-[#2f4170]" />
         </div>
       </article>
     </div>
   );
 }
 
-export function BespokeLink({ className = "inline-block mt-5 py-3.5 text-[12px] tracking-[0.18em] uppercase underline decoration-[#1b1915] decoration-1 underline-offset-[6px] hover:text-[#2f4170] hover:decoration-[#2f4170]" }: { className?: string }) {
-  return <a href="#enquire" onClick={() => enquire("Pets — Bespoke")} className={className}>Ask about bespoke <span aria-hidden="true">›</span></a>;
+export function BespokeLink({ className = "mt-5 py-3.5 text-[12px] tracking-[0.18em] uppercase underline decoration-[#1b1915] decoration-1 underline-offset-[6px] hover:text-[#2f4170] hover:decoration-[#2f4170]" }: { className?: string }) {
+  return <a href="#enquire" onClick={() => enquire("Pets — Bespoke")} className={`inline-flex min-h-11 items-center gap-1 ${className}`}>Ask about bespoke <span aria-hidden="true">›</span></a>;
 }
 
 const label = "text-[11px] tracking-[0.2em] uppercase text-[#f5f0e7]/55";
-const input = "mt-2 w-full bg-transparent border-b border-[#f5f0e7]/30 focus:border-[#f5f0e7] outline-none py-3 text-[16px] placeholder:text-[#f5f0e7]/45";
+const input = "mt-2 min-h-11 w-full bg-transparent border-b border-[#f5f0e7]/30 focus:border-[#f5f0e7] outline-none py-3 text-[16px] placeholder:text-[#f5f0e7]/45";
 
 /** The enquiry form. It sends to /api/contact, as the home page form does. The API has no fields for rooms, model and date, so they go at the top of the message. */
 export function EnquiryForm() {
@@ -100,10 +103,27 @@ export function EnquiryForm() {
       setDesigns((d) => (d.includes(name) ? d : [...d, name]));
       setDone(false);
       setFlash((n) => n + 1);
-      document.getElementById("enquire")?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById("enquire")?.scrollIntoView();
+    };
+    const addBedSize = (e: Event) => {
+      const note = (e as CustomEvent<string>).detail;
+      setFields((f) => {
+        const lines = f.message ? f.message.split("\n") : [];
+        const previous = lines.findIndex((line) => line.startsWith(BED_SIZE_PREFIX));
+        lines[previous === -1 ? lines.length : previous] = note;
+        return { ...f, message: lines.join("\n") };
+      });
+      setDone(false);
+      setFailed(false);
+      document.getElementById("enquire-heading")?.focus({ preventScroll: true });
+      document.getElementById("enquire")?.scrollIntoView();
     };
     addEventListener("enquire", add);
-    return () => removeEventListener("enquire", add);
+    addEventListener(BED_SIZE_EVENT, addBedSize);
+    return () => {
+      removeEventListener("enquire", add);
+      removeEventListener(BED_SIZE_EVENT, addBedSize);
+    };
   }, []);
 
   // The Model field follows the models of the chosen cards (Alcove, Suite or Both), and changes only when that set changes,
@@ -187,7 +207,7 @@ export function EnquiryForm() {
       {/* Honeypot for bots; hidden from people and screen readers */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <div className="flex flex-col sm:flex-row sm:items-center gap-5 pt-2">
-        <button type="submit" disabled={sending} className="bg-[#f5f0e7] text-[#1b1915] text-[12px] tracking-[0.18em] uppercase px-8 py-4 hover:bg-[#c4a97d] transition-colors disabled:opacity-50">
+        <button type="submit" disabled={sending} className="min-h-11 bg-[#f5f0e7] text-[#1b1915] text-[12px] tracking-[0.18em] uppercase px-8 py-4 hover:bg-[#c4a97d] transition-colors disabled:opacity-50">
           {sending ? "Sending…" : "Request a quote"}
         </button>
         <p className="text-[12px] text-[#f5f0e7]/55">We use your details only to reply.</p>
@@ -209,14 +229,19 @@ export function StickyBar() {
     // A scroll check, not an observer: an anchor jump moves the button from below to above the screen with no intersection change.
     const on = () => {
       const f = el.getBoundingClientRect();
-      setHidden(btn.getBoundingClientRect().bottom > 0 || (f.top < innerHeight * 0.85 && f.bottom > 0));
+      setHidden(btn.getBoundingClientRect().bottom > 0 || (f.top < innerHeight && f.bottom > 0));
     };
+    on();
     addEventListener("scroll", on, { passive: true });
-    return () => removeEventListener("scroll", on);
+    addEventListener("resize", on);
+    return () => {
+      removeEventListener("scroll", on);
+      removeEventListener("resize", on);
+    };
   }, []);
   return (
     <div inert={hidden} style={hidden ? { transform: "translateY(110%)" } : undefined}
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#f5f0e7]/95 backdrop-blur border-t border-[#d8d0c1] px-4 py-3 flex items-center justify-between gap-3 transition-transform">
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#f5f0e7]/95 backdrop-blur border-t border-[#d8d0c1] px-4 py-3 flex items-center justify-between gap-3 transition-transform motion-reduce:transition-none">
       <p className="font-display text-[18px]"><span className="font-sans text-[11px] text-[#716a5e]">From</span> £395 <span className="font-sans text-[11px] text-[#716a5e]">per set, ex VAT</span></p>
       <a href="#enquire" className="inline-flex items-center min-h-[44px] bg-[#1b1915] text-[#f5f0e7] text-[11px] tracking-[0.16em] uppercase px-5 py-3 whitespace-nowrap">Get a quote</a>
     </div>
@@ -224,5 +249,5 @@ export function StickyBar() {
 }
 
 export function NameToppersLink() {
-  return <a href="#enquire" onClick={() => enquire("Pets — Name toppers (pack of 20)")} className="inline-block mt-5 py-3.5 text-[12px] tracking-[0.18em] uppercase underline decoration-[#1b1915] decoration-1 underline-offset-[6px] hover:text-[#2f4170] hover:decoration-[#2f4170]">Add to quote <span aria-hidden="true">›</span></a>;
+  return <a href="#enquire" onClick={() => enquire("Pets — Name toppers (pack of 20)")} className="mt-2 inline-flex min-h-11 items-center gap-1 text-[12px] tracking-[0.18em] uppercase underline decoration-[#1b1915] decoration-1 underline-offset-[6px] hover:text-[#2f4170] hover:decoration-[#2f4170]">Add to quote <span aria-hidden="true">›</span></a>;
 }

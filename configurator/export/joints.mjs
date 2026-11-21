@@ -1,6 +1,6 @@
 // Rigid wall joints measured from mesh cap edges, in millimetres.
 export const identity = () => [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
-export const multiply = (a,b) => a.map((r,i)=>r.map((_,j)=>r.reduce((s,v,k)=>s+v*b[k][j],0)));
+export const multiply = (a,b) => a.map(r=>r.map((_,j)=>r.reduce((s,v,k)=>s+v*b[k][j],0)));
 export const point = (m,p) => m.slice(0,3).map(r=>r[0]*p[0]+r[1]*p[1]+r[2]*p[2]+r[3]);
 export function rotate(deg,p=[0,0,0]) {const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [[c,0,s,p[0]-c*p[0]-s*p[2]],[0,1,0,0],[-s,0,c,p[2]+s*p[0]-c*p[2]],[0,0,0,1]];}
 export function move(rows,m) {for(const r of rows) r.vertices_mm=r.vertices_mm.map(p=>point(m,p));}

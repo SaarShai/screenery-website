@@ -2,40 +2,33 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getImageProps } from "next/image";
+import data from "@/data/pets-hotel.json";
 import { usePrefersStill } from "@/lib/use-prefers-still";
 
-// One slide for each design. `pos` is the object-position of the wide file on desktop, where the hero crops to about 2.25:1.
-const SLIDES = [
-  { file: "room-bespoke-alcove", name: "Toile de Jouy · Alcove", pos: "50% 58%", alt: "Black Labrador asleep in a blue-and-cream Toile de Jouy Alcove with songbird and urn toppers in a panelled hotel bedroom" },
-  { file: "room-chinoiserie-suite", name: "Chinoiserie · Suite", pos: "50% 62%", alt: "Pug in a sage-green Chinoiserie Suite with blossom and two bowls in a city hotel bedroom" },
-  { file: "room-travelposter-lobby", name: "Grand Tour · Alcove", pos: "50% 75%", alt: "Fox terrier with its lead in a Grand Tour Alcove in a hotel lobby corner" },
-  { file: "room-woodblock-suite", name: "Woodblock · Suite", pos: "50% 60%", alt: "Shiba Inu in a Woodblock Suite with two bowls in a hotel room with pale timber" },
-  { file: "room-botanical-alcove", name: "Botanical · Alcove", pos: "50% 60%", alt: "Tabby cat in a Botanical Alcove in a hotel room with a garden view" },
-].map((s) => {
+const SLIDES = data.heroSlides.map((s) => {
   const common = { alt: s.alt, sizes: "100vw", quality: 90 };
   return {
     ...s,
-    wide: getImageProps({ ...common, src: `/pets/hotel/${s.file}.jpg`, width: 1672, height: 941 }).props,
-    tall: getImageProps({ ...common, src: `/pets/hotel/${s.file}-portrait.jpg`, width: 1122, height: 1402 }).props,
+    wide: getImageProps({ ...common, ...s.wide }).props,
+    tall: getImageProps({ ...common, ...s.tall }).props,
   };
 });
 const FIRST = 3000, HOLD = 4000; // ms: the first slide stays 3 s after it shows, each later slide 4 s
 const FADE = "opacity 1.2s ease-in-out, transform 1.8s ease-out";
 
-/** The hero: five room images in turn, a slow cross-fade, and the caption below changes with the image. */
+/** Room scenes cross-fade in catalogue order, with a caption for the current scene. */
 export default function PetsHero() {
   const still = usePrefersStill();
   const [[cur, prev], setPair] = useState<[number, number | null]>([0, null]);
   const [count, setCount] = useState(1); // slides on the page: each one is added when the one before it is loaded
-  const [ready, setReady] = useState(0); // bit k is set when slide k is loaded and decoded
+  const [first, setFirst] = useState(false);
   const [held, setHeld] = useState(false); // pointer on the image, or the tab is hidden
   const [focused, setFocused] = useState(false); // keyboard focus on a hero control
   const seen = useRef(new Set<number>());
-  const done = useRef(new Set<number>()); // the same as `ready`, for use in callbacks
+  const done = useRef(new Set<number>()); // loaded and decoded slides
   const wanted = useRef<number | null>(null); // the slide to show as soon as it is ready
   const [moved, setMoved] = useState(false); // false until the first change
   const touch = useRef(0);
-  const first = (ready & 1) === 1; // the first image is on screen
 
   // A change starts only when its image is decoded.
   const show = (k: number) => {
@@ -50,7 +43,7 @@ export default function PetsHero() {
     seen.current.add(k);
     img.decode().catch(() => {}).finally(() => {
       done.current.add(k);
-      setReady((r) => r | (1 << k));
+      if (k === 0) setFirst(true);
       setCount((n) => Math.max(n, k + 2));
       if (wanted.current === k) show(k);
     });
@@ -75,13 +68,15 @@ export default function PetsHero() {
   }, [cur, prev]);
 
   useEffect(() => {
-    if (still || held || focused || !first) return;
+    if (SLIDES.length < 2 || still || held || focused || !first) return;
     const t = setTimeout(() => show((cur + 1) % SLIDES.length), moved ? HOLD : FIRST);
     return () => clearTimeout(t);
   }, [cur, still, held, focused, first, moved]);
 
+  if (!SLIDES.length) return null;
+
   return (
-    <figure aria-roledescription="carousel" aria-label="The five designs in hotel rooms"
+    <figure aria-roledescription="carousel" aria-label="Pet surrounds in hotel rooms"
       onFocus={(e) => { if (e.target.matches(":focus-visible")) setFocused(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}>
       <style>{"@keyframes pets-cap{from{opacity:0}to{opacity:1}}"}</style>
       <div
@@ -98,14 +93,14 @@ export default function PetsHero() {
           if (k >= count) return null;
           const on = k === cur, under = k === prev;
           return (
-            <picture key={s.file} className="absolute inset-0"
+            <picture key={s.wide.src} className="absolute inset-0"
               style={{
                 zIndex: on ? 2 : under ? 1 : 0,
                 opacity: on || under ? 1 : 0,
                 transform: on || under ? "none" : "scale(1.03)",
                 transition: on && !still ? FADE : "none",
               }}>
-              <source media="(max-width: 767px)" srcSet={s.tall.srcSet} />
+              <source media="(max-width: 767px)" srcSet={s.tall.srcSet ?? s.tall.src} sizes="100vw" />
               {/* A wide file on desktop, an upright file on a phone. */}
               <img src={s.wide.src} srcSet={s.wide.srcSet} sizes="100vw" alt={on ? s.alt : ""} decoding="async"
                 fetchPriority={k === 0 ? "high" : undefined} ref={(el) => loaded(k, el)} onLoad={(e) => loaded(k, e.currentTarget)}
@@ -115,18 +110,18 @@ export default function PetsHero() {
           );
         })}
       </div>
-      <figcaption className="mx-auto max-w-7xl px-4 md:px-12 h-11 flex items-center justify-between gap-4">
-        <span key={cur} aria-live="polite" style={still ? undefined : { animation: "pets-cap .5s ease" }} className="text-[11px] tracking-[0.12em] uppercase text-[#716a5e]">
-          {SLIDES[cur].name}
+      <figcaption className="mx-auto flex min-h-11 max-w-7xl flex-col items-start gap-x-4 px-4 md:flex-row md:flex-wrap md:items-center md:justify-between md:px-12">
+        <span aria-live="polite" className="pt-3 text-[11px] tracking-[0.12em] uppercase text-[#716a5e] md:py-2">
+          <span key={cur} style={still ? undefined : { animation: "pets-cap .5s ease" }}>{SLIDES[cur].name}</span>
         </span>
-        <span className="flex -mr-2">
+        {SLIDES.length > 1 && <span className="-ml-3 flex max-w-full flex-wrap md:ml-0">
           {SLIDES.map((s, k) => (
-            <button key={s.file} type="button" onClick={() => go(k)} aria-label={`Show slide ${k + 1}: ${s.name}`} aria-current={k === cur || undefined}
-              className="h-11 w-7 flex items-center justify-center">
-              <span className={`block w-4 transition-colors ${k === cur ? "h-[2px] bg-[#1b1915]" : "h-px bg-[#716a5e]/50"}`} />
+            <button key={s.wide.src} type="button" onClick={() => go(k)} aria-label={`Show slide ${k + 1}: ${s.name}`} aria-current={k === cur || undefined}
+              className="size-11 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#2f4170]">
+              <span className={`block w-4 ${k === cur ? "h-[2px] bg-[#1b1915]" : "h-px bg-[#716a5e]/60"}`} />
             </button>
           ))}
-        </span>
+        </span>}
       </figcaption>
     </figure>
   );

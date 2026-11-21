@@ -1,22 +1,30 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { BespokeLink, Designs, EnquiryForm, NameToppersLink, StickyBar } from "./pets-client";
+import BedFitChecker from "./bed-fit-checker";
+import ConstructionDiagram from "./construction-diagram";
+import NameTopperPreview from "./name-topper-preview";
+import { BespokeLink, Designs, EnquiryForm, StickyBar } from "./pets-client";
 import PetsHero from "./pets-hero";
 import logos from "@/data/hotel-logos.json";
+import data from "@/data/pets-hotel.json";
 
 const LOGOS = ["JW Marriott", "The Ritz-Carlton", "Mandarin Oriental", "St. Regis", "Fairmont", "Four Seasons", "Park Hyatt", "Kempinski", "Shangri-La", "Rocco Forte Hotels", "Belmond", "The Peninsula Hotels"].map((n) => logos.find((l) => l.alt === n)!);
 
 const title = "Screenery for Pets — Printed felt pet-bed surrounds for hotels";
-const description = "Printed felt surrounds for the pet bed in hotel guest rooms. Five designs. Alcove £395 or Suite £475 per set ex VAT. Bespoke from £895.";
-const image = { url: "/pets/hotel/room-bespoke-alcove.jpg", width: 1672, height: 941, alt: "Black Labrador asleep in a blue-and-cream Toile de Jouy Alcove surround in a panelled hotel bedroom" };
+const designCount = data.designs.length;
+const houseStyles = `${designCount} house ${designCount === 1 ? "style" : "styles"}`;
+const description = `Printed felt surrounds for pet beds in hotel guest rooms. ${houseStyles}, or bespoke. Alcove £395 or Suite £475 per set ex VAT. Bespoke from £895.`;
+const images = data.heroSlides.slice(0, 1).map(({ wide, alt }) => ({
+  url: wide.src, width: wide.width, height: wide.height, alt,
+}));
 
 // Own share tags, so a link does not show the site's play-screen preview.
 export const metadata: Metadata = {
   title,
   description,
-  openGraph: { type: "website", siteName: "Screenery", url: "/pets", title, description, images: [image] },
-  twitter: { card: "summary_large_image", title, description, images: [image] },
+  openGraph: { type: "website", siteName: "Screenery", url: "/pets", title, description, images },
+  twitter: { card: "summary_large_image", title, description, images },
   alternates: { canonical: "/pets" },
 };
 
@@ -60,7 +68,7 @@ export default function PetsPage() {
       <div className="mt-6 border-t border-[#d8d0c1] pt-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
           <p className="font-display text-[34px] leading-none whitespace-nowrap"><span className="font-sans text-[13px] text-[#716a5e]">From</span> £395 <span className="font-sans text-[13px] text-[#716a5e]">per set, ex VAT. Delivery quoted.</span></p>
-          <p className="text-[11px] tracking-[0.2em] uppercase text-[#716a5e] text-right">Two sizes · Five designs or bespoke</p>
+          <p className="text-[11px] tracking-[0.2em] uppercase text-[#716a5e] text-right">Two sizes · {houseStyles} or bespoke</p>
         </div>
         <div className="grid grid-cols-2 gap-3 mt-5">
           <a id="hero-enquire" href="#enquire" className="text-center bg-[#1b1915] text-[#f5f0e7] text-[11px] md:text-[12px] tracking-[0.16em] uppercase px-3 py-4 hover:bg-[#2f4170] transition-colors whitespace-nowrap">Get a quote</a>
@@ -84,7 +92,7 @@ export default function PetsPage() {
 
 <section id="collection" className="mx-auto max-w-7xl px-4 md:px-12 pt-16 md:pt-24 pb-20 md:pb-28">
   <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">The collection</p>
-  <h2 className="font-display font-light text-[34px] md:text-[56px] leading-[1.02] mt-5 tracking-[-0.01em]">Five house styles, or yours.</h2>
+  <h2 className="font-display font-light text-[34px] md:text-[56px] leading-[1.02] mt-5 tracking-[-0.01em]">{houseStyles}, or yours.</h2>
   <p className="mt-5 text-[15px] leading-[1.7] text-[#47423a] max-w-xl">Each comes in two sizes. The Alcove holds the bed. The Suite holds the bed, the bowls and a toy.</p>
 
   <Designs />
@@ -129,19 +137,7 @@ export default function PetsPage() {
 
 
 <section id="names" className="mx-auto max-w-7xl px-4 md:px-12 py-20 md:py-28">
-  <div className="grid md:grid-cols-12 gap-10 md:gap-12 items-center">
-    <figure className="md:col-span-6">
-      <Image src="/pets/hotel/name-toppers-toile.jpg" alt="Toile de Jouy songbird toppers with oval name spaces. One reads Biscuit. Two are blank." width={1448} height={1086} sizes="(min-width: 768px) 50vw, 100vw" className="w-full aspect-[4/3] object-cover" />
-      <figcaption className="mt-3 text-[11px] tracking-[0.12em] uppercase text-[#716a5e]">Toile de Jouy name toppers · One inscribed, two blank</figcaption>
-    </figure>
-    <div className="md:col-span-5 md:col-start-8">
-      <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">Name toppers</p>
-      <h2 className="font-display font-light text-[34px] md:text-[48px] leading-[1.05] mt-5">Welcome each guest pet by name.</h2>
-      <p className="text-[16px] leading-[1.8] text-[#47423a] mt-6">The pack contains 20 toppers to match your design. Each has a blank space for a guest pet’s name.</p>
-      <p className="text-[14px] text-[#716a5e] mt-4">Pack of 20 · Price on request</p>
-      <NameToppersLink />
-    </div>
-  </div>
+  <NameTopperPreview />
 </section>
 
 
@@ -182,43 +178,7 @@ export default function PetsPage() {
     </div>
   </div>
 
-  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6 mt-12 md:mt-16">
-    <figure className="col-span-2 md:col-span-1">
-      <Image src="/pets/hotel/detail-edge-toile.jpg" alt="Top edge showing two bonded 12 mm PET felt layers with a 6 mm bevel on each" width={1448} height={1086} sizes="(min-width: 768px) 50vw, 100vw" className="w-full aspect-[4/3] md:aspect-[4/5] object-cover" />
-      <figcaption className="mt-3 text-[11px] tracking-[0.12em] uppercase text-[#716a5e] flex justify-between gap-3"><span>24 mm bonded felt wall with 6 mm bevels</span></figcaption>
-    </figure>
-    <figure>
-      <Image src="/pets/hotel/detail-corner-toile.jpg" alt="Close-up of a grooved, rounded felt hinge" width={1448} height={1086} sizes="(min-width: 768px) 50vw, 100vw" className="w-full aspect-square md:aspect-[4/5] object-cover" />
-      <figcaption className="mt-3 text-[11px] tracking-[0.12em] uppercase text-[#716a5e]">Grooved felt corner hinge</figcaption>
-    </figure>
-    <figure>
-      <Image src="/pets/hotel/detail-toppers-toile.jpg" alt="Three toppers. One slots onto the top edge. Two sit beside it." width={1448} height={1086} sizes="(min-width: 768px) 50vw, 100vw" className="w-full aspect-square md:aspect-[4/5] object-cover" />
-      <figcaption className="mt-3 text-[11px] tracking-[0.12em] uppercase text-[#716a5e]">Three slot-in toppers per set</figcaption>
-    </figure>
-  </div>
-
-  <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-10 mt-14 md:mt-20">
-    <li className="border-t border-[#1b1915] pt-5">
-      <p className="font-display text-[15px] text-[#716a5e]">01</p>
-      <h3 className="font-display text-[23px] leading-tight mt-2">24 mm PET felt in two layers</h3>
-      <p className="text-[14px] leading-[1.75] text-[#47423a] mt-3">Printed on both faces.</p>
-    </li>
-    <li className="border-t border-[#1b1915] pt-5">
-      <p className="font-display text-[15px] text-[#716a5e]">02</p>
-      <h3 className="font-display text-[23px] leading-tight mt-2">Two hinged corners, no tools</h3>
-      <p className="text-[14px] leading-[1.75] text-[#47423a] mt-3">It unfolds in one piece.</p>
-    </li>
-    <li className="border-t border-[#1b1915] pt-5">
-      <p className="font-display text-[15px] text-[#716a5e]">03</p>
-      <h3 className="font-display text-[23px] leading-tight mt-2">Three slot-in toppers</h3>
-      <p className="text-[14px] leading-[1.75] text-[#47423a] mt-3">They slot onto the top edge.</p>
-    </li>
-    <li className="border-t border-[#1b1915] pt-5">
-      <p className="font-display text-[15px] text-[#716a5e]">04</p>
-      <h3 className="font-display text-[23px] leading-tight mt-2">6 mm bevelled edges</h3>
-      <p className="text-[14px] leading-[1.75] text-[#47423a] mt-3">On both felt layers.</p>
-    </li>
-  </ol>
+  <ConstructionDiagram />
 </section>
 
 
@@ -279,6 +239,7 @@ export default function PetsPage() {
       </article>
     </div>
     <p className="mt-10 text-[11px] tracking-[0.12em] uppercase text-[#716a5e]">Shown in Woodblock</p>
+    <BedFitChecker />
   </div>
 </section>
 
@@ -300,17 +261,17 @@ export default function PetsPage() {
     <div className="md:col-span-7 md:col-start-6">
       <h3 className="text-[11px] tracking-[0.28em] uppercase text-[#716a5e]">Specification</h3>
       <dl className="mt-4 divide-y divide-[#d8d0c1] border-y border-[#d8d0c1] text-[14px]">
-        <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Designs</dt><dd className="col-span-3">Five, or bespoke</dd></div>
+        <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Designs</dt><dd className="col-span-3">{houseStyles}, or bespoke</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Material</dt><dd className="col-span-3">Printed PET felt</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Wall</dt><dd className="col-span-3">24 mm, printed both faces</dd></div>
-        <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Edge</dt><dd className="col-span-3">6 mm bevel</dd></div>
+        <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Edge</dt><dd className="col-span-3">6 mm bevel on each layer</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Height</dt><dd className="col-span-3">Up to 75 cm</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Alcove</dt><dd className="col-span-3">approx. 115 × 64 cm; bed up to 105 × 75 cm</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Suite</dt><dd className="col-span-3">approx. 163 × 51 cm; bed, bowls and a toy</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Toppers</dt><dd className="col-span-3">3 per set. Name toppers in packs of 20</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Care</dt><dd className="col-span-3">Vacuum or damp cloth. Not machine washable</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Assembly</dt><dd className="col-span-3">No tools</dd></div>
-        <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Delivery</dt><dd className="col-span-3">From early December 2026</dd></div>
+        <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Delivery</dt><dd className="col-span-3">Made to order · Confirmed with quote</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Price</dt><dd className="col-span-3">Alcove £395, Suite £475 per set, ex VAT. Bespoke from £895. Delivery quoted. Bed, bowls and toys not included.</dd></div>
       </dl>
     </div>
@@ -323,12 +284,13 @@ export default function PetsPage() {
     <h2 className="font-display font-light text-[30px] md:text-[44px] leading-[1.08] text-center">Common questions</h2>
     <div className="mt-12 border-t border-[#1b1915]/80">
       <details className="group border-b border-[#d8d0c1]" open>
-        <summary className="list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-6 py-6 cursor-pointer"><span className="font-display text-[19px] md:text-[22px]">When does delivery start?</span><span className="group-open:rotate-45 text-[22px] transition-transform">+</span></summary>
-        <p className="pb-6 text-[15px] leading-[1.8] text-[#47423a] max-w-2xl">Delivery starts in early December 2026.</p>
+        <summary className="list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-6 py-6 cursor-pointer"><span className="font-display text-[19px] md:text-[22px]">What is the lead time for delivery?</span><span className="group-open:rotate-45 text-[22px] transition-transform">+</span></summary>
+        <p className="pb-6 text-[15px] leading-[1.8] text-[#47423a] max-w-2xl">Sets are made to order in Britain. We confirm the production and delivery date on your quote.</p>
       </details>
       <details className="group border-b border-[#d8d0c1]">
         <summary className="list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-6 py-6 cursor-pointer"><span className="font-display text-[19px] md:text-[22px]">Will it fit our existing pet beds?</span><span className="group-open:rotate-45 text-[22px] transition-transform">+</span></summary>
-        <p className="pb-6 text-[15px] leading-[1.8] text-[#47423a] max-w-2xl">Alcove fits beds up to 105 × 75 cm. Send your bed size and we will confirm the fit.</p>
+        <p className="text-[15px] leading-[1.8] text-[#47423a] max-w-2xl">Both sizes fit beds up to 105 × 75 cm.</p>
+        <a href="#bed-fit" className="mb-2 inline-flex min-h-11 items-center text-[14px] text-[#2f4170] underline underline-offset-4">Check your bed size</a>
       </details>
       <details className="group border-b border-[#d8d0c1]">
         <summary className="list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-6 py-6 cursor-pointer"><span className="font-display text-[19px] md:text-[22px]">Can we mix designs and sizes in one order?</span><span className="group-open:rotate-45 text-[22px] transition-transform">+</span></summary>
@@ -368,7 +330,7 @@ export default function PetsPage() {
 <section id="enquire" className="bg-[#1a1714] text-[#f5f0e7]">
   <div className="mx-auto max-w-7xl px-4 md:px-12 py-20 md:py-28 grid md:grid-cols-12 gap-12">
     <div className="md:col-span-5">
-      <h2 className="font-display font-light text-[34px] md:text-[52px] leading-[1.05]">Get a quote</h2>
+      <h2 id="enquire-heading" tabIndex={-1} className="font-display font-light text-[34px] md:text-[52px] leading-[1.05]">Get a quote</h2>
       <p className="text-[16px] leading-[1.8] text-[#f5f0e7]/75 mt-6">We reply with a quote that gives the price and delivery date.</p>
       <div className="mt-10 border-t border-[#f5f0e7]/15 pt-6 text-[13px] text-[#f5f0e7]/65 space-y-2">
         <p>Alcove £395 · Suite £475 per set, ex VAT · Bespoke from £895</p>
@@ -388,11 +350,11 @@ export default function PetsPage() {
     </div>
     <div className="md:col-span-2">
       <p className="text-[11px] tracking-[0.2em] uppercase text-[#f5f0e7]/45 mb-4">Screenery</p>
-      <ul className="md:space-y-2"><li><Link href="/" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">Hotel screens</Link></li><li><Link href="/#standard" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">Play screens</Link></li><li><Link href="/pets" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">Pet surrounds</Link></li></ul>
+      <ul className="md:space-y-2"><li><Link href="/" className="inline-flex min-h-11 items-center md:min-h-0 hover:text-[#f5f0e7]">Hotel screens</Link></li><li><Link href="/#standard" className="inline-flex min-h-11 items-center md:min-h-0 hover:text-[#f5f0e7]">Play screens</Link></li><li><Link href="/pets" className="inline-flex min-h-11 items-center md:min-h-0 hover:text-[#f5f0e7]">Pet surrounds</Link></li></ul>
     </div>
     <div className="md:col-span-2">
       <p className="text-[11px] tracking-[0.2em] uppercase text-[#f5f0e7]/45 mb-4">On this page</p>
-      <ul className="md:space-y-2"><li><a href="#collection" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">Designs</a></li><li><a href="#models" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">Sizes</a></li><li><a href="#enquire" className="inline-block py-3 md:py-0 hover:text-[#f5f0e7]">Get a quote</a></li></ul>
+      <ul className="md:space-y-2"><li><a href="#collection" className="inline-flex min-h-11 items-center md:min-h-0 hover:text-[#f5f0e7]">Designs</a></li><li><a href="#models" className="inline-flex min-h-11 items-center md:min-h-0 hover:text-[#f5f0e7]">Sizes</a></li><li><a href="#enquire" className="inline-flex min-h-11 items-center md:min-h-0 hover:text-[#f5f0e7]">Get a quote</a></li></ul>
     </div>
     <div className="md:col-span-4">
       <p className="leading-[1.7]">Images are renders. Colours may vary slightly. Prices exclude VAT and delivery.</p>

@@ -31,6 +31,43 @@
       "suits": "For grand hotels and destination resorts."
     }
   ],
+  "heroSlides": [
+    {
+      "name": "Toile de Jouy · Alcove",
+      "pos": "50% 58%",
+      "alt": "Black Labrador asleep in a blue-and-cream Toile de Jouy Alcove with songbird and urn toppers in a panelled hotel bedroom",
+      "wide": { "src": "/pets/hotel/room-bespoke-alcove.jpg", "width": 1672, "height": 941 },
+      "tall": { "src": "/pets/hotel/room-bespoke-alcove-portrait.jpg", "width": 1122, "height": 1402 }
+    },
+    {
+      "name": "Chinoiserie · Suite",
+      "pos": "50% 62%",
+      "alt": "Pug in a sage-green Chinoiserie Suite with blossom and two bowls in a city hotel bedroom",
+      "wide": { "src": "/pets/hotel/room-chinoiserie-suite.jpg", "width": 1672, "height": 941 },
+      "tall": { "src": "/pets/hotel/room-chinoiserie-suite-portrait.jpg", "width": 1122, "height": 1402 }
+    },
+    {
+      "name": "Grand Tour · Alcove",
+      "pos": "50% 75%",
+      "alt": "Fox terrier with its lead in a Grand Tour Alcove in a hotel lobby corner",
+      "wide": { "src": "/pets/hotel/room-travelposter-lobby.jpg", "width": 1672, "height": 941 },
+      "tall": { "src": "/pets/hotel/room-travelposter-lobby-portrait.jpg", "width": 1122, "height": 1402 }
+    },
+    {
+      "name": "Woodblock · Suite",
+      "pos": "50% 60%",
+      "alt": "Shiba Inu in a Woodblock Suite with two bowls in a hotel room with pale timber",
+      "wide": { "src": "/pets/hotel/room-woodblock-suite.jpg", "width": 1672, "height": 941 },
+      "tall": { "src": "/pets/hotel/room-woodblock-suite-portrait.jpg", "width": 1122, "height": 1402 }
+    },
+    {
+      "name": "Botanical · Alcove",
+      "pos": "50% 60%",
+      "alt": "Tabby cat in a Botanical Alcove in a hotel room with a garden view",
+      "wide": { "src": "/pets/hotel/room-botanical-alcove.jpg", "width": 1672, "height": 941 },
+      "tall": { "src": "/pets/hotel/room-botanical-alcove-portrait.jpg", "width": 1122, "height": 1402 }
+    }
+  ],
   "size": {
     "alcove": "approx. 115 × 64 cm",
     "suite": "approx. 163 × 51 cm"

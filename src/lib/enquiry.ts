@@ -26,3 +26,11 @@ export function enquire(name: string) {
   if (!d.designs.includes(name)) saveDraft({ ...d, designs: [...d.designs, name] });
   window.dispatchEvent(new CustomEvent("enquire", { detail: name }));
 }
+
+export const BED_SIZE_EVENT = "enquire:bed-size";
+export const BED_SIZE_PREFIX = "Bed size (width × depth): ";
+
+export function enquireBedSize(width: number, depth: number, bowls: boolean) {
+  const note = `${BED_SIZE_PREFIX}${width} × ${depth} cm${bowls ? " · Space for bowls inside" : ""}`;
+  window.dispatchEvent(new CustomEvent(BED_SIZE_EVENT, { detail: note }));
+}
