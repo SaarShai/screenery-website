@@ -12,8 +12,10 @@ import data from "@/data/pets-hotel.json";
 const LOGOS = ["JW Marriott", "The Ritz-Carlton", "Mandarin Oriental", "St. Regis", "Fairmont", "Four Seasons", "Park Hyatt", "Kempinski", "Shangri-La", "Rocco Forte Hotels", "Belmond", "The Peninsula Hotels"].map((n) => logos.find((l) => l.alt === n)!);
 
 const title = "Screenery for Pets — Printed felt pet-bed surrounds for hotels";
+const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 const designCount = data.designs.length;
-const houseStyles = `${designCount} house ${designCount === 1 ? "style" : "styles"}`;
+const countWord = WORDS[designCount] ?? String(designCount);
+const houseStyles = `${countWord} house ${designCount === 1 ? "style" : "styles"}`;
 const description = `Printed felt surrounds for pet beds in hotel guest rooms. ${houseStyles}, or bespoke. Alcove £395 or Suite £475 per set ex VAT. Bespoke from £895.`;
 const images = data.heroSlides.slice(0, 1).map(({ wide, alt }) => ({
   url: wide.src, width: wide.width, height: wide.height, alt,
