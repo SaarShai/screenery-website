@@ -69,11 +69,77 @@
     }
   ],
   "size": {
-    "alcove": "approx. 115 × 64 cm",
-    "suite": "approx. 163 × 51 cm"
+    "alcove": "approx. 115 × 64 cm · up to 75 cm high",
+    "suite": "approx. 163 × 51 cm · up to 75 cm high",
+    "pantry": "approx. 74 × 35 cm · 34 cm high",
+    "threshold": "95 cm high · 225 cm wide when straight"
   },
   "price": {
     "alcove": "£395",
-    "suite": "£475"
+    "suite": "£475",
+    "pantry": "£245",
+    "threshold": "£545"
+  },
+  "models": {
+    "alcove": {
+      "id": "alcove",
+      "name": "The Alcove",
+      "shortLabel": "Alcove",
+      "tagline": "Bed only.",
+      "width": "approx. 115 cm",
+      "depth": "approx. 64 cm",
+      "height": "up to 75 cm",
+      "fits": "Beds up to 105 × 75 cm",
+      "detail": null,
+      "price": "£395",
+      "defaultImage": "/pets/hotel/bespoke-woodblock-alcove.jpg",
+      "defaultImageAlt": "Woodblock Alcove around a pet bed",
+      "defaultImageNote": null
+    },
+    "suite": {
+      "id": "suite",
+      "name": "The Suite",
+      "shortLabel": "Suite",
+      "tagline": "Bed, bowls and a toy.",
+      "width": "approx. 163 cm",
+      "depth": "approx. 51 cm",
+      "height": "up to 75 cm",
+      "fits": "Bed up to 105 × 75 cm + 40 × 50 cm tray",
+      "detail": null,
+      "price": "£475",
+      "defaultImage": "/pets/hotel/bespoke-woodblock-suite.jpg",
+      "defaultImageAlt": "Woodblock Suite around a pet bed, two bowls on a tray and a rope toy",
+      "defaultImageNote": null
+    },
+    "pantry": {
+      "id": "pantry",
+      "name": "The Pantry",
+      "shortLabel": "Pantry",
+      "tagline": "A compact, lower surround for a dedicated feeding corner.",
+      "width": "approx. 74 cm",
+      "depth": "approx. 35 cm",
+      "height": "34 cm",
+      "fits": "Double-bowl feeding tray up to 58 × 36 cm",
+      "detail": "Pill-shaped cutout for one-hand lifting.",
+      "price": "£245",
+      "defaultImage": "/pets/hotel/structure-pantry.jpg",
+      "defaultImageAlt": "Temporary image showing a Toile de Jouy Alcove",
+      "defaultImageNote": "Alcove render shown temporarily."
+    },
+    "threshold": {
+      "id": "threshold",
+      "name": "The Threshold",
+      "shortLabel": "Threshold",
+      "tagline": "Freestanding concertina room divider and pet gate.",
+      "width": "225 cm when straight",
+      "depth": null,
+      "height": "95 cm",
+      "fits": "Freestanding W-plan across doorways and suite thresholds",
+      "detail": "4 leaves, 3 alternating hinges. Zero drilling or wall fixings.",
+      "price": "£545",
+      "defaultImage": "/pets/hotel/structure-threshold.jpg",
+      "defaultImageAlt": "Temporary image showing a Toile de Jouy Alcove",
+      "defaultImageNote": "Alcove render shown temporarily."
+    }
   }
 }
