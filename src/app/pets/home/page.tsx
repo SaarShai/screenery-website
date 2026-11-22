@@ -77,7 +77,7 @@ function Hero() {
         <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#514638] sm:text-base">Printed felt bed surrounds, feeding corners and room dividers, made to order in Britain.</p>
         <div className="mt-5 border-t border-[#d8d0c1] pt-4 sm:mt-6">
           <p className="font-display text-3xl leading-none">From {PETS_SIZES.pantry.priceDisplay}</p>
-          <p className="mt-2 text-sm leading-relaxed text-[#514638]">Pantry {PETS_SIZES.pantry.priceDisplay} · Compact {PETS_SIZES.compact.priceDisplay} · Alcove &amp; Suite {PETS_SIZES.alcove.priceDisplay} · Threshold {PETS_SIZES.threshold.priceDisplay} · Optional pet-name personalisation +{formatGbp(PERSONALISATION_FEE_PENCE)}</p>
+          <p className="mt-2 text-sm leading-relaxed text-[#514638]">Pantry {PETS_SIZES.pantry.priceDisplay} · Compact {PETS_SIZES.compact.priceDisplay} · Alcove &amp; Suite {PETS_SIZES.alcove.priceDisplay} · Le Paravent {PETS_SIZES.threshold.priceDisplay} · Optional pet-name personalisation +{formatGbp(PERSONALISATION_FEE_PENCE)}</p>
           <div className="mt-2"><PriceNotes /></div>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:flex sm:flex-wrap">

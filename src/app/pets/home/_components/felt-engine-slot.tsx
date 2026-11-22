@@ -125,7 +125,7 @@ function StructurePlan({ size }: { size: "pantry" | "threshold" }) {
         </svg>
       ) : (
         <svg viewBox="0 0 250 79" role="img" aria-labelledby={labelId} className="w-full bg-[#faf7f1]">
-          <title id={labelId}>Threshold top view showing four leaves on three alternating hinges and a 225 cm straight span</title>
+          <title id={labelId}>Le Paravent top view showing four leaves on three alternating hinges and a 225 cm straight span</title>
           <polyline points={divider.map((point) => point.join(",")).join(" ")} stroke="#2f4170" strokeWidth="2.4" strokeLinejoin="round" fill="none" />
           {divider.slice(1, 4).map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.9" fill="#faf7f1" stroke="#2f4170" strokeWidth=".8" />)}
           <path d="M 12.5 54 V 62 M 12.5 58 H 237.5 M 237.5 54 V 62" stroke="#8b7355" strokeWidth=".6" fill="none" />

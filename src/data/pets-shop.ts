@@ -137,7 +137,7 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
   },
   threshold: {
     id: "threshold",
-    name: "The Threshold",
+    name: "Le Paravent",
     tagline: "Four-leaf freestanding concertina divider with three alternating V-groove hinges. No drilling or wall fixings.",
     pricePence: 54500,
     priceDisplay: "£545",
