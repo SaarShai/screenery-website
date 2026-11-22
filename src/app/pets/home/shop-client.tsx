@@ -111,7 +111,7 @@ export default function ShopClient({ hero, children, footer }: {
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex min-h-16 items-center justify-between gap-3 border-t border-[#d8d0c1] bg-[#faf7f1] px-4 pt-2 pb-[calc(.5rem+env(safe-area-inset-bottom))] md:hidden">
         <div>
-          <p className="text-sm font-medium">{count ? `${count} ${count === 1 ? "item" : "items"} in your bag` : `From ${PETS_SIZES.compact.priceDisplay} inc. VAT`}</p>
+          <p className="text-sm font-medium">{count ? `${count} ${count === 1 ? "item" : "items"} in your bag` : `From ${PETS_SIZES.pantry.priceDisplay} inc. VAT`}</p>
           <p className="text-[11px] leading-tight text-[#5f5448]">{shippingSurcharge}</p>
         </div>
         {count

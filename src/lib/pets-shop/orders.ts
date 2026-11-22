@@ -38,7 +38,12 @@ export function publicOrder(order: OrderSummaryResponse): OrderSummaryResponse {
     shippingCity: order.shippingCity, shippingPostcode: order.shippingPostcode,
     amountSubtotalPence: order.amountSubtotalPence, amountShippingPence: order.amountShippingPence,
     amountTotalPence: order.amountTotalPence, currency: order.currency, createdIso: order.createdIso,
-    hasPersonalisedItems: order.hasPersonalisedItems, items: order.items,
+    hasPersonalisedItems: order.hasPersonalisedItems,
+    items: order.items.map((item) => ({
+      ...item,
+      personalised: item.personalised ?? Boolean(item.petName),
+      unitAmountPence: item.unitAmountPence ?? Math.round(item.amountTotalPence / item.quantity),
+    })),
   };
 }
 
@@ -52,8 +57,9 @@ function emailHtml(order: OrderSummaryResponse, details: FulfilmentDetails, refe
     address?.state, order.shippingPostcode, address?.country].filter(Boolean).map((part) => esc(part!)).join("<br>");
   const itemRows = order.items.map((item, index) => {
     const specifications = [
-      item.petName ? `Pet name: ${item.petName}` : "Blank plaque (unprinted)",
+      item.personalised ? `Personalised · Pet’s name to print: ${item.petName}` : item.breed ? "Personalised · Custom breed" : "Standard",
       item.breed ? `Breed: ${item.breed}` : "",
+      item.quantity > 1 ? `${formatGbp(item.unitAmountPence)} each` : "",
       details.itemNotes?.[index] ? `Item note: ${details.itemNotes[index]}` : "",
     ].filter(Boolean).map(esc).join("<br>");
     return `<tr><td style="padding:12px 0;border-bottom:1px solid #d8d0c1"><strong>${esc(item.description)}</strong> × ${esc(item.quantity)}<br>${specifications}</td><td style="text-align:right;white-space:nowrap;padding-left:12px;border-bottom:1px solid #d8d0c1">${esc(formatGbp(item.amountTotalPence))}</td></tr>`;
@@ -71,9 +77,12 @@ function emailHtml(order: OrderSummaryResponse, details: FulfilmentDetails, refe
       ${internal && order.customerEmail ? `<p>Customer email ${esc(order.customerEmail)}</p>` : ""}
       ${internal && details.phone ? `<p>Courier phone ${esc(details.phone)}</p>` : ""}
       ${details.orderNote ? `<p><strong>Order note</strong><br>${esc(details.orderNote)}</p>` : ""}
+      ${details.petNameReview ? internal
+        ? `<p><strong>Confirm this Stripe name update with the customer before printing:</strong> ${esc(details.petNameReview)}</p>`
+        : "<p>We’ll contact you to confirm the pet-name update entered at checkout before printing.</p>" : ""}
       <p>${esc(SHOP_COPY.leadTimeNote)} ${esc(SHOP_COPY.notIncludedNote)}</p>
       ${order.hasPersonalisedItems ? "<p>Change-of-mind cancellation ends for personalised surrounds when production begins. Your rights for faulty or damaged goods still apply.</p>" : ""}
-      <p>For a blank-plaque surround, you can cancel for any reason within 14 days starting the day after delivery. Email us with your order reference and send it back within 14 days of telling us. You pay the direct return courier cost where it was disclosed before purchase. We refund standard delivery when you cancel the whole order.</p>
+      ${order.items.some((item) => !item.personalised && !item.breed) ? "<p>For a standard surround, you can cancel for any reason within 14 days starting the day after delivery. Email us with your order reference and send it back within 14 days of telling us. You pay the direct return courier cost where it was disclosed before purchase. We refund standard delivery when you cancel the whole order.</p>" : ""}
       <p><a href="${SHOP_ORIGIN}/pets/terms">Terms of sale</a> · <a href="${SHOP_ORIGIN}/pets/delivery-returns">Delivery, care and returns</a></p>
       <p style="border-top:1px solid #d8d0c1;padding-top:16px;font-size:13px">${esc(COMPANY_INFO.legalName)} trading as ${esc(COMPANY_INFO.tradingName)}<br>
       ${esc(COMPANY_INFO.registeredOffice)}<br>Company No. ${esc(COMPANY_INFO.companyNumber)} · VAT ${esc(COMPANY_INFO.vatNumber)}<br>
@@ -97,7 +106,7 @@ async function sendOrderEmails(order: OrderSummaryResponse, details: FulfilmentD
   if (error) throw new Error("Resend could not send the order emails");
 }
 
-async function logToSheet(order: OrderSummaryResponse) {
+async function logToSheet(order: OrderSummaryResponse, details: FulfilmentDetails) {
   const url = process.env.PETS_ORDERS_SHEET_URL;
   if (!url) return;
   const sheetText = (text: string | null) => text && /^\s*[=+@-]/.test(text) ? `'${text}` : text;
@@ -107,6 +116,7 @@ async function logToSheet(order: OrderSummaryResponse) {
     shippingCity: sheetText(order.shippingCity), shippingPostcode: sheetText(order.shippingPostcode),
     amountSubtotalGbp: order.amountSubtotalPence / 100, amountShippingGbp: order.amountShippingPence / 100,
     amountTotalGbp: order.amountTotalPence / 100, hasPersonalisedItems: order.hasPersonalisedItems,
+    ...(details.petNameReview && { petNameReview: sheetText(details.petNameReview) }),
     itemsSummary: order.items.map((item) => `${item.quantity} × ${item.description}`).join("; "),
     items: order.items.map((item) => ({ ...item, petName: sheetText(item.petName ?? null), breed: sheetText(item.breed ?? null) })),
   };
@@ -133,11 +143,11 @@ export async function fulfillOrder(order: OrderSummaryResponse, rawEventId?: str
     if (order.mode === "stripe" && order.paymentStatus !== "paid") return;
     if (order.mode === "stripe") {
       await sendOrderEmails(order, details);
-      await logToSheet(order);
+      await logToSheet(order, details);
     }
     if (local) {
       await mkdir(".data", { recursive: true, mode: 0o700 });
-      await appendFile(ORDER_FILE, `${JSON.stringify({ ...order, rawEventId })}\n`, { mode: 0o600 });
+      await appendFile(ORDER_FILE, `${JSON.stringify({ ...order, rawEventId, petNameReview: details.petNameReview })}\n`, { mode: 0o600 });
     }
     if (order.mode === "demo") demoOrders.set(sessionId, order);
     fulfilled.add(sessionId);

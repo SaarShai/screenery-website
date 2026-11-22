@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
-import { COMPANY_INFO, PETS_SIZES, SHOP_COPY } from "@/data/pets-shop";
+import { COMPANY_INFO, PERSONALISATION_FEE_PENCE, PETS_SIZES, SHOP_COPY, formatGbp } from "@/data/pets-shop";
 import { PetsCookieSettings } from "@/components/pets-cookie-banner";
 import BedFitHelper from "./_components/bed-fit-helper";
 import BespokeModal from "./_components/bespoke-modal";
@@ -20,8 +20,8 @@ import {
 } from "./_components/shop-details";
 import ShopClient from "./shop-client";
 
-const title = "Screenery Pets | Printed felt pet-bed surrounds";
-const description = "Make a room of their own around the bed they already have. Printed felt pet-bed surrounds, personalised and made to order in Britain.";
+const title = "Screenery Pets | Printed felt surrounds and room dividers";
+const description = "Printed felt bed surrounds, feeding corners and room dividers made to order in Britain, with optional pet-name personalisation.";
 const heroImage = {
   url: "/pets/home/room-toile.jpg",
   width: 1672,
@@ -46,23 +46,23 @@ const construction = [
   },
   {
     image: "/pets/hotel/detail-corner-toile.jpg",
-    title: "Two grooved corner hinges",
+    title: "Grooved felt hinges",
     alt: "Grooved hinge where two printed felt panels meet",
-    description: "The hinges let the surround stand around the bed you already have. No tools or brackets are needed.",
+    description: "Grooved felt hinges let the panels stand without tools, brackets or wall fixings.",
   },
   {
     image: "/pets/hotel/detail-toppers-toile.jpg",
     title: "Three slot-in toppers",
     alt: "Printed felt toppers fitted along the top of a panel",
-    description: "Each set includes three toppers that slot in perpendicular to the panel. Choose a printed pet name or leave the plaque blank.",
+    description: "The bed surrounds come with three toppers that slot in perpendicular to the panel. Pet-name printing is optional.",
   },
 ];
 
 const questions = [
   ["When will my surround arrive?", `${SHOP_COPY.leadTimeNote} ${SHOP_COPY.shippingRegionNote} Delivery costs ${shippingPrice} per order.`],
-  ["What comes with the surround?", `Your set comes with the printed felt surround and three slot-in toppers. ${SHOP_COPY.notIncludedNote} The images are product visualisations.`],
+  ["What comes with the surround?", `You receive the printed felt format you order. The Alcove, Suite and Compact also come with three slot-in toppers. ${SHOP_COPY.notIncludedNote} The images are product visualisations.`],
   ["Is it for cats as well as dogs?", "Yes. The Compact is sized for cats and smaller dogs. The Alcove and Suite accommodate larger beds. Measure the bed you have and use the fit guide above."],
-  ["Can I print my pet’s name?", "Yes. Pet-name printing is included in the price. The studio lets you see the name on the plaque as you type. You can also choose a blank plaque."],
+  ["Can I print my pet’s name?", "Yes. Tick the personalised option on any design (+£65, inc. VAT) and enter your pet's name at checkout. Leave it unticked for a standard unpersonalised surround."],
   ["How do I clean the felt?", careNote],
   ["Can I cancel or return my order?", personalisationTerms],
 ];
@@ -74,12 +74,10 @@ function Hero() {
         <h1 className="max-w-[19ch] font-display text-[clamp(2.25rem,9vw,2.75rem)] leading-[.99] font-light tracking-[-0.035em] text-balance lg:max-w-[13ch] lg:text-[clamp(2.65rem,5.2vw,5.2rem)]">
           A room of their own, <em className="text-[#2f4170]">around the bed they already have.</em>
         </h1>
-        <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#514638] sm:text-base">Printed felt surrounds for cats and dogs, made to order in Britain.</p>
+        <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#514638] sm:text-base">Printed felt bed surrounds, feeding corners and room dividers, made to order in Britain.</p>
         <div className="mt-5 border-t border-[#d8d0c1] pt-4 sm:mt-6">
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <p className="font-display text-3xl leading-none">From {PETS_SIZES.compact.priceDisplay}</p>
-            <p className="text-sm text-[#514638]">{PETS_SIZES.alcove.priceDisplay} Alcove or Suite</p>
-          </div>
+          <p className="font-display text-3xl leading-none">From {PETS_SIZES.pantry.priceDisplay}</p>
+          <p className="mt-2 text-sm leading-relaxed text-[#514638]">Pantry {PETS_SIZES.pantry.priceDisplay} · Compact {PETS_SIZES.compact.priceDisplay} · Alcove &amp; Suite {PETS_SIZES.alcove.priceDisplay} · Threshold {PETS_SIZES.threshold.priceDisplay} · Optional pet-name personalisation +{formatGbp(PERSONALISATION_FEE_PENCE)}</p>
           <div className="mt-2"><PriceNotes /></div>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:flex sm:flex-wrap">

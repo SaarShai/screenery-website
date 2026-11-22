@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
-import { PETS_SIZES, SIZE_ORDER, type SizeSpec } from "@/data/pets-shop";
+import { BED_FORMATS, PETS_SIZES, type SizeSpec } from "@/data/pets-shop";
 import { field, heading, PriceNotes, shell, smallLabel } from "./shop-details";
 
 function fits(size: SizeSpec, width: number, depth: number) {
-  return width <= size.maxBedWidthCm && depth <= size.maxBedDepthCm;
+  return size.bedLimit && width <= size.bedLimit.widthCm && depth <= size.bedLimit.depthCm;
 }
 
 export default function BedFitHelper() {
@@ -53,7 +53,7 @@ export default function BedFitHelper() {
         </div>
 
         <div className="mt-9 grid gap-4 sm:grid-cols-3">
-          {SIZE_ORDER.map((id) => {
+          {BED_FORMATS.map((id) => {
             const size = PETS_SIZES[id];
             const best = recommendation === id;
             const willFit = measured && fits(size, bedWidth, bedDepth);
@@ -64,7 +64,7 @@ export default function BedFitHelper() {
                   <span className={smallLabel}>{best ? "Best fit" : measured ? (willFit ? "Also fits" : "Exceeds bed limit") : size.tagline}</span>
                 </div>
                 <h3 className="mt-2 font-display text-3xl font-light">{size.name}</h3>
-                <p className="mt-2 text-sm font-medium">{size.fitsBed}</p>
+                <p className="mt-2 text-sm font-medium">{size.fit}</p>
                 <p className="mt-2 text-xs leading-relaxed text-[#5f5448]">{size.widthCm} W · {size.depthCm} D · {size.heightCm} H</p>
                 <p className="mt-4 font-display text-2xl">{size.priceDisplay}</p>
                 <PriceNotes />

@@ -32,12 +32,14 @@ function sourceLoader() {
 }
 
 const load = sourceLoader();
-const { checkoutMode, encodeStripeForm, gbShippingPence, stripeCheckoutForm, validateCheckout, verifyStripeWebhookSignature } = load("lib/pets-shop/stripe");
+const { cartItems, checkoutMode, encodeStripeForm, gbShippingPence, getStripeOrder, stripeCheckoutForm, validateCheckout, verifyStripeWebhookSignature } = load("lib/pets-shop/stripe");
+const { getFormatImage, PETS_SHOP_DESIGNS, SIZE_ORDER } = load("data/pets-shop");
 const checkout = load("app/api/pets-checkout/route");
 const webhook = load("app/api/stripe-webhook/route");
 const interest = load("app/api/pets-interest/route");
 const base = "http://localhost:3000";
-const item = { designId: "toile", sizeId: "alcove", quantity: 1, petName: "" };
+const item = { designId: "toile", sizeId: "alcove", quantity: 1, personalised: false, petName: "" };
+const namedItem = { ...item, personalised: true, petName: "Milo" };
 const secret = "whsec_fixture_value";
 const sign = (body, timestamp, key = secret) => createHmac("sha256", key).update(`${timestamp}.${body}`, "utf8").digest("hex");
 const post = (path, body, headers = {}) => new Request(`${base}/api/${path}`, {
@@ -80,28 +82,62 @@ await test("Stripe forms preserve bracketed indices, UTF-8, booleans, empty stri
   assert.match(form.toString(), /items%5B0%5D%5Bamount%5D=0/);
 });
 
+await test("all five formats use catalog prices and add £65 per printed name", async () => {
+  const prices = { alcove: 39500, suite: 39500, compact: 29500, pantry: 24500, threshold: 54500 };
+  assert.deepEqual(SIZE_ORDER, Object.keys(prices));
+  for (const [sizeId, basePrice] of Object.entries(prices)) {
+    const cart = validateCheckout({ items: [{ ...item, sizeId }, { ...namedItem, sizeId, quantity: 2 }], acceptedPersonalisedTerms: true });
+    const form = stripeCheckoutForm(cart, base, 2500);
+    assert.equal(form.get("line_items[0][price_data][unit_amount]"), String(basePrice));
+    assert.equal(form.get("line_items[1][price_data][unit_amount]"), String(basePrice + 6500));
+    assert.equal(cartItems(cart)[1].amountTotalPence, (basePrice + 6500) * 2);
+  }
+  const images = new Set(PETS_SHOP_DESIGNS.flatMap((design) => SIZE_ORDER.map((size) => getFormatImage(design, size))));
+  for (const image of images) assert.ok((await readFile(join(root, "public", image))).length > 0, image);
+  assert.equal(new Set(PETS_SHOP_DESIGNS.map(({ samplePetName }) => samplePetName)).size, PETS_SHOP_DESIGNS.length);
+  const design = {
+    ...PETS_SHOP_DESIGNS[0],
+    images: { ...PETS_SHOP_DESIGNS[0].images, pantry: "/test-pantry.jpg" },
+    personalisedImages: { pantry: "/test-pantry-personalised.jpg" },
+  };
+  assert.equal(getFormatImage(design, "pantry"), "/test-pantry.jpg");
+  assert.equal(getFormatImage(design, "pantry", true), "/test-pantry-personalised.jpg");
+  assert.equal(getFormatImage(design, "threshold", true), "/pets/home/structure-threshold.jpg");
+});
+
 await test("checkout validates the shared catalog, consent and quantities and ignores client price overrides", () => {
   for (const invalid of [
     { items: [{ ...item, designId: "not-in-the-catalog" }] },
     { items: [{ ...item, sizeId: "constructor" }] },
     { items: [{ ...item, designId: "lounging-hound" }], acceptedPersonalisedTerms: true },
     { items: [{ ...item, breed: "Unknown breed" }], acceptedPersonalisedTerms: true },
-    { items: [{ ...item, petName: "Milo" }] },
-    { items: [{ ...item, petName: "Milo" }], acceptedPersonalisedTerms: "true" },
+    { items: [namedItem] },
+    { items: [namedItem], acceptedPersonalisedTerms: "true" },
+    { items: [{ ...namedItem, petName: " <> " }], acceptedPersonalisedTerms: true },
     { items: [{ ...item, breed: "Dachshund" }] },
     ...[0, 11, 1.5, "2"].map((quantity) => ({ items: [{ ...item, quantity }] })),
     { items: [{ ...item, quantity: 10 }, { ...item, quantity: 10 }, item] },
   ]) assert.throws(() => validateCheckout(invalid));
+  assert.throws(() => validateCheckout({ items: [{ ...item, petName: "Milo", personalised: false }], acceptedPersonalisedTerms: true }), /Select pet-name personalisation/);
 
   const cart = validateCheckout({
     acceptedPersonalisedTerms: true, amountTotalPence: 1, orderNote: "Call before delivery",
-    items: [{ ...item, pricePence: 1 }, { ...item, sizeId: "compact", designId: "lounging-hound", petName: "<Milo>", breed: "Dachshund", unit_amount: 1 }],
+    items: [{ ...item, pricePence: 1 }, { ...namedItem, sizeId: "compact", designId: "lounging-hound", petName: "<Milo>", breed: "Dachshund", unit_amount: 1 }],
   });
   const form = stripeCheckoutForm(cart, "https://www.screenery.design", 0);
   assert.equal(form.get("line_items[0][price_data][unit_amount]"), "39500");
-  assert.equal(form.get("line_items[1][price_data][unit_amount]"), "29500");
+  assert.equal(form.get("line_items[1][price_data][unit_amount]"), "36000");
+  assert.match(form.get("line_items[1][price_data][product_data][name]"), /Milo/);
+  assert.match(form.get("line_items[1][price_data][product_data][description]"), /Milo.*£65/);
   assert.equal(form.get("line_items[1][price_data][product_data][metadata][pet_name]"), "Milo");
   assert.equal(form.get("line_items[1][price_data][product_data][metadata][breed]"), "Dachshund");
+  assert.equal(form.get("custom_fields[0][key]"), "petnameconfirm");
+  assert.equal(form.get("custom_fields[0][label][custom]"), "Pet's name to print (confirm or update)");
+  assert.equal(form.get("custom_fields[0][type]"), "text");
+  assert.equal(form.get("custom_fields[0][optional]"), "true");
+  assert.equal(form.get("custom_fields[0][text][maximum_length]"), "40");
+  assert.equal(form.get("custom_fields[0][text][default_value]"), "Milo");
+  assert.equal(stripeCheckoutForm(validateCheckout({ items: [item] }), base, 2500).has("custom_fields[0][key]"), false);
   assert.equal(form.get("shipping_address_collection[allowed_countries][0]"), "GB");
   assert.equal(form.get("phone_number_collection[enabled]"), "true");
   assert.equal(form.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]"), "0");
@@ -112,7 +148,7 @@ await test("checkout validates the shared catalog, consent and quantities and ig
   assert.equal([...form.keys()].some((key) => key.startsWith("payment_method_types")), false);
 
   const largeCart = validateCheckout({ acceptedPersonalisedTerms: true, items: Array.from({ length: 20 }, (_, index) => ({
-    ...item, petName: `Milo ${index}`, note: '"'.repeat(160),
+    ...namedItem, petName: `Milo ${index}`, note: '"'.repeat(160),
   })) });
   const chunks = [...stripeCheckoutForm(largeCart, base, 2500)].filter(([key]) => key.startsWith("metadata[items_compact_json"));
   assert.ok(chunks.every(([, value]) => value.length <= 490));
@@ -150,8 +186,8 @@ try {
     process.env.PETS_GB_SHIPPING_PENCE = "0";
     assert.equal(gbShippingPence(), 0);
     process.env.PETS_ORDERS_SHEET_URL = "https://sheet.invalid/orders";
-    assert.equal((await submit({ items: [{ ...item, petName: "Milo" }] })).status, 400);
-    const result = await submit({ items: [{ ...item, pricePence: 1 }, { ...item, sizeId: "compact", quantity: 2 }] });
+    assert.equal((await submit({ items: [{ ...item, petName: "Milo", personalised: false }], acceptedPersonalisedTerms: true })).status, 400);
+    const result = await submit({ items: [{ ...item, pricePence: 1 }, { ...namedItem, sizeId: "pantry", quantity: 2 }], acceptedPersonalisedTerms: true });
     assert.equal(result.status, 200);
     const { url, sessionId, mode } = await result.json();
     assert.equal(mode, "demo");
@@ -160,11 +196,14 @@ try {
     assert.equal(persisted.status, 200);
     assert.equal(persisted.headers.get("cache-control"), "no-store");
     const order = await persisted.json();
-    assert.equal(order.amountTotalPence, 98_500);
+    assert.equal(order.amountTotalPence, 101_500);
     assert.equal(order.amountShippingPence, 0);
     assert.equal(order.paymentStatus, "paid");
     assert.equal(order.customerEmail, null);
     assert.equal(order.items.length, 2);
+    assert.equal(order.items[0].personalised, false);
+    assert.equal(order.items[1].personalised, true);
+    assert.equal(order.items[1].unitAmountPence, 31000);
     assert.equal((await lookup("demo_not-a-session")).status, 400);
     delete process.env.PETS_GB_SHIPPING_PENCE;
     delete process.env.PETS_ORDERS_SHEET_URL;
@@ -182,13 +221,13 @@ try {
     const sessionId = "cs_live_fixture";
     const checkoutUrl = "https://checkout.stripe.com/c/pay/cs_live_fixture";
     const sessionUrl = `https://api.stripe.com/v1/checkout/sessions/${sessionId}`;
-    const cart = { items: [{ ...item, petName: "Milo", note: "item note" }], acceptedPersonalisedTerms: true, orderNote: "private note" };
+    const cart = { items: [{ ...namedItem, note: "item note" }], acceptedPersonalisedTerms: true, orderNote: "private note" };
     let createdForm;
     let sheetWrites = 0;
     let failSheet = true;
     let sessionReads = 0;
     let lineReads = 0;
-    const stripeLines = [{ description: "Toile de Jouy surround", quantity: 1, amount_total: 39500, price: { product: "prod_fixture" } }];
+    const stripeLines = [{ description: "Toile de Jouy surround · Milo", quantity: 1, amount_total: 46000, price: { product: "prod_fixture" } }];
     globalThis.fetch = async (url, init) => {
       if (url === "https://api.stripe.com/v1/checkout/sessions") {
         assert.equal(init.method, "POST");
@@ -199,8 +238,9 @@ try {
       if (url === `${sessionUrl}?expand[]=line_items.data.price.product`) {
         sessionReads++;
         return Response.json({
-          id: sessionId, status: "complete", payment_status: "paid", amount_subtotal: 39500, amount_total: 42000, currency: "gbp", created: 1_700_000_000,
+          id: sessionId, status: "complete", payment_status: "paid", amount_subtotal: 46000, amount_total: 48500, currency: "gbp", created: 1_700_000_000,
           total_details: { amount_shipping: 2500 },
+          custom_fields: [{ key: "petnameconfirm", text: { value: "Mylo" } }],
           metadata: Object.fromEntries([...createdForm].filter(([key]) => key.startsWith("metadata[")).map(([key, value]) => [key.slice(9, -1), value])),
           customer_details: { name: "Ava Example", email: "ava@example.test", phone: "07700 900123" },
           collected_information: { shipping_details: { name: "Sam Example", address: { line1: "1 Private Street", city: "London", postal_code: "N10 1PU", country: "GB" } } },
@@ -216,8 +256,9 @@ try {
         const row = JSON.parse(init.body);
         assert.equal(row.sessionId, sessionId);
         assert.equal(row.customerEmail, "ava@example.test");
-        assert.equal(row.amountTotalGbp, 420);
-        assert.equal(row.items[0].petName, "Milo");
+        assert.equal(row.amountTotalGbp, 485);
+        assert.equal(row.items[0].petName, "Mylo");
+        assert.equal(row.items[0].unitAmountPence, 46000);
         assert.equal(init.body.includes("Private Street"), false);
         if (failSheet) {
           failSheet = false;
@@ -230,7 +271,7 @@ try {
     };
 
     assert.deepEqual(await (await submit(cart)).json(), { sessionId, url: checkoutUrl, mode: "stripe" });
-    assert.equal(createdForm.get("line_items[0][price_data][unit_amount]"), "39500");
+    assert.equal(createdForm.get("line_items[0][price_data][unit_amount]"), "46000");
     const summaryResponse = await lookup(sessionId);
     const summary = await summaryResponse.text();
     assert.equal(summaryResponse.status, 200);
@@ -238,6 +279,7 @@ try {
     assert.equal(JSON.parse(summary).customerName, "Ava");
     assert.equal(JSON.parse(summary).shippingName, "Sam");
     assert.equal(JSON.parse(summary).shippingPostcode, "N10 1PU");
+    assert.equal(JSON.parse(summary).items[0].petName, "Mylo");
     for (const value of ["Private Street", "07700", "private note", "item note", "Example"]) assert.ok(!summary.includes(value));
 
     const deliver = (id, payment_status = "paid", age = 0, handler = webhook, type = "checkout.session.completed") => {
@@ -264,6 +306,25 @@ try {
     assert.equal(sheetWrites, 1);
     const orders = (await readFile(".data/pets-orders.jsonl", "utf8")).trimEnd().split("\n").map(JSON.parse);
     assert.equal(orders.filter((order) => order.sessionId === sessionId).length, 1);
+  });
+
+  await test("a numbered Stripe correction updates only the matching paid name", async () => {
+    const cart = validateCheckout({ items: [namedItem, item, { ...namedItem, sizeId: "threshold", petName: "Luna" }], acceptedPersonalisedTerms: true });
+    const form = stripeCheckoutForm(cart, base, 2500);
+    assert.equal(form.has("custom_fields[0][text][default_value]"), false);
+    assert.match(form.get("line_items[2][price_data][product_data][name]"), /^Item 3.*Luna/);
+    let correction = "3: Loona";
+    globalThis.fetch = async () => Response.json({
+      id: "cs_test_multiple", status: "complete", payment_status: "paid", currency: "gbp", created: 1_700_000_000,
+      metadata: Object.fromEntries([...form].filter(([key]) => key.startsWith("metadata[")).map(([key, value]) => [key.slice(9, -1), value])),
+      custom_fields: [{ key: "petnameconfirm", text: { value: correction } }],
+    });
+    const confirmed = await getStripeOrder("cs_test_multiple");
+    assert.deepEqual(confirmed.order.items.map(({ petName }) => petName), ["Milo", "", "Loona"]);
+    correction = "2: Buddy";
+    const unmatched = await getStripeOrder("cs_test_multiple");
+    assert.deepEqual(unmatched.order.items.map(({ petName }) => petName), ["Milo", "", "Luna"]);
+    assert.equal(unmatched.details.petNameReview, "2: Buddy");
   });
 
   await test("the interest endpoint preserves the owner form and ignores honeypot input", async () => {

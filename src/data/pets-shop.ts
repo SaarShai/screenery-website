@@ -8,7 +8,7 @@
  * read directly from here.
  */
 
-export type SizeId = "alcove" | "suite" | "compact";
+export type SizeId = "alcove" | "suite" | "compact" | "pantry" | "threshold";
 export type CollectionId = "house" | "illustrated" | "whole-dog";
 
 export interface SizeSpec {
@@ -18,11 +18,10 @@ export interface SizeSpec {
   pricePence: number;
   priceDisplay: string;
   widthCm: string;
-  depthCm: string;
+  depthCm?: string;
   heightCm: string;
-  fitsBed: string;
-  maxBedWidthCm: number;
-  maxBedDepthCm: number;
+  fit: string;
+  bedLimit?: { widthCm: number; depthCm: number };
   availableForOrder: boolean;
   badge?: string;
 }
@@ -35,12 +34,9 @@ export interface ShopDesign {
   summary: string;
   atmosphere: string;
   palette: string;
-  images: {
-    alcove: string;
-    suite: string;
-    compact?: string;
-    room?: string;
-  };
+  images: Record<"alcove" | "suite", string> & Partial<Record<SizeId | "room", string>>;
+  samplePetName: string;
+  personalisedImages?: Partial<Record<SizeId, string>>;
   /** True for Whole Dog series where buyer chooses their dog's breed. */
   requiresBreed?: boolean;
   /** Marks sample/candidate designs while final lineup is being locked. */
@@ -61,13 +57,15 @@ export const COMPANY_INFO = {
 } as const;
 
 export const SHOP_COPY = {
-  vatIncludedNote: "VAT and printed pet name included.",
+  vatIncludedNote: "UK VAT included. Optional pet-name personalisation +£65.",
   notIncludedNote: "Bed, bowls and toys are not included.",
   visualisationNote: "Product visualisations. Colours and grain vary slightly on natural PET felt.",
   leadTimeNote: "Made to order in Britain · Dispatched within 2–3 weeks.",
   shippingRegionNote: "Tracked courier delivery across mainland Great Britain.",
   bespokePriceDisplay: "From £895",
 } as const;
+
+export const PERSONALISATION_FEE_PENCE = 6500;
 
 export const SHIPPING_CONFIG = {
   /** Default mainland GB courier charge in pence (£25.00). Server route checks PETS_GB_SHIPPING_PENCE first. */
@@ -93,9 +91,8 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
     widthCm: "approx. 115 cm",
     depthCm: "approx. 64 cm",
     heightCm: "up to 75 cm",
-    fitsBed: "Beds up to 105 × 75 cm",
-    maxBedWidthCm: 105,
-    maxBedDepthCm: 75,
+    fit: "Beds up to 105 × 75 cm",
+    bedLimit: { widthCm: 105, depthCm: 75 },
     availableForOrder: true,
     badge: "Most popular",
   },
@@ -108,9 +105,8 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
     widthCm: "approx. 163 cm",
     depthCm: "approx. 51 cm",
     heightCm: "up to 75 cm",
-    fitsBed: "Bed up to 105 × 75 cm + 40 × 50 cm bowl tray",
-    maxBedWidthCm: 105,
-    maxBedDepthCm: 75,
+    fit: "Bed up to 105 × 75 cm + 40 × 50 cm bowl tray",
+    bedLimit: { widthCm: 105, depthCm: 75 },
     availableForOrder: true,
   },
   compact: {
@@ -122,15 +118,48 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
     widthCm: "approx. 78 cm",
     depthCm: "approx. 52 cm",
     heightCm: "up to 58 cm",
-    fitsBed: "Beds up to 65 × 50 cm",
-    maxBedWidthCm: 65,
-    maxBedDepthCm: 50,
+    fit: "Beds up to 65 × 50 cm",
+    bedLimit: { widthCm: 65, depthCm: 50 },
     availableForOrder: true,
     badge: "Cats & small dogs",
   },
+  pantry: {
+    id: "pantry",
+    name: "The Pantry",
+    tagline: "Feeding-corner surround with splayed wings and a pill-shaped lifting cutout for one hand.",
+    pricePence: 24500,
+    priceDisplay: "£245",
+    widthCm: "approx. 74 cm",
+    depthCm: "approx. 35 cm",
+    heightCm: "34 cm",
+    fit: "Double-bowl trays up to 58 × 36 cm",
+    availableForOrder: true,
+  },
+  threshold: {
+    id: "threshold",
+    name: "The Threshold",
+    tagline: "Four-leaf freestanding concertina divider with three alternating V-groove hinges. No drilling or wall fixings.",
+    pricePence: 54500,
+    priceDisplay: "£545",
+    widthCm: "225 cm",
+    heightCm: "95 cm",
+    fit: "Freestanding room divider",
+    availableForOrder: true,
+  },
 };
 
-export const SIZE_ORDER: SizeId[] = ["alcove", "suite", "compact"];
+export const BED_FORMATS = ["alcove", "suite", "compact"] as const;
+export const SIZE_ORDER: SizeId[] = [...BED_FORMATS, "pantry", "threshold"];
+
+export const FORMAT_REFERENCE_IMAGES: Partial<Record<SizeId, string>> = {
+  pantry: "/pets/home/structure-pantry.jpg",
+  threshold: "/pets/home/structure-threshold.jpg",
+};
+
+export function getFormatImage(design: ShopDesign, size: SizeId, personalised = false): string {
+  return (personalised ? design.personalisedImages?.[size] : undefined)
+    ?? design.images[size] ?? FORMAT_REFERENCE_IMAGES[size] ?? design.images.alcove;
+}
 
 export const DOG_BREEDS = [
   "Whippet / Sighthound",
@@ -175,6 +204,7 @@ export const COLLECTIONS: { id: "all" | CollectionId; label: string; description
 export const PETS_SHOP_DESIGNS: ShopDesign[] = [
   {
     id: "toile",
+    samplePetName: "Milo",
     name: "Toile de Jouy",
     collection: "house",
     collectionLabel: "House Classics",
@@ -191,6 +221,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
   },
   {
     id: "chinoiserie",
+    samplePetName: "Luna",
     name: "Chinoiserie",
     collection: "house",
     collectionLabel: "House Classics",
@@ -207,6 +238,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
   },
   {
     id: "botanical",
+    samplePetName: "Max",
     name: "Botanical",
     collection: "house",
     collectionLabel: "House Classics",
@@ -223,6 +255,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
   },
   {
     id: "woodblock",
+    samplePetName: "Buddy",
     name: "Woodblock",
     collection: "house",
     collectionLabel: "House Classics",
@@ -239,6 +272,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
   },
   {
     id: "travelposter",
+    samplePetName: "Cooper",
     name: "Grand Tour",
     collection: "house",
     collectionLabel: "House Classics",
@@ -255,6 +289,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
   },
   {
     id: "pick-and-mix",
+    samplePetName: "Daisy",
     name: "Pick & Mix Pet Shop",
     collection: "illustrated",
     collectionLabel: "Storybook Worlds",
@@ -271,6 +306,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
   },
   {
     id: "lounging-hound",
+    samplePetName: "Barnaby",
     name: "Whole Dog — Breed Edition",
     collection: "whole-dog",
     collectionLabel: "Whole Dog Edition",
@@ -288,6 +324,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
   },
   {
     id: "out-of-office",
+    samplePetName: "Poppy",
     name: "Out of Office",
     collection: "illustrated",
     collectionLabel: "Storybook Worlds",
@@ -304,6 +341,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
   },
   {
     id: "garden-pavilion",
+    samplePetName: "Otis",
     name: "Garden Pavilion",
     collection: "illustrated",
     collectionLabel: "Storybook Worlds",
@@ -320,6 +358,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
   },
   {
     id: "dogs-at-the-seaside",
+    samplePetName: "Willow",
     name: "Dogs at the Seaside",
     collection: "illustrated",
     collectionLabel: "Storybook Worlds",
@@ -336,6 +375,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
   },
   {
     id: "library-cat",
+    samplePetName: "Margot",
     name: "Library Cat",
     collection: "illustrated",
     collectionLabel: "Storybook Worlds",
@@ -352,6 +392,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
   },
   {
     id: "night-train",
+    samplePetName: "Teddy",
     name: "Night Train",
     collection: "illustrated",
     collectionLabel: "Storybook Worlds",
@@ -397,7 +438,8 @@ export interface CheckoutItemInput {
   designId: string;
   sizeId: SizeId;
   quantity: number;
-  /** Blank string means blank/unprinted plaque (standard 14-day return applies); non-empty means printed pet name (personalised item). */
+  /** Selects the paid pet-name printing option. */
+  personalised: boolean;
   petName: string;
   /** Required when design.requiresBreed is true (Whole Dog series). */
   breed?: string;
@@ -407,7 +449,7 @@ export interface CheckoutItemInput {
 
 export interface CreateCheckoutRequest {
   items: CheckoutItemInput[];
-  /** Customer acknowledged UK CCR Reg. 28(1)(b) personalised-item cancellation terms when any item has a printed petName or breed customisation. */
+  /** Customer acknowledged the cancellation terms for printed names or breed customisation. */
   acceptedPersonalisedTerms: boolean;
   /** Optional gift/delivery note for the whole order. */
   orderNote?: string;
@@ -422,7 +464,9 @@ export interface CreateCheckoutResponse {
 export interface OrderSummaryItem {
   description: string;
   quantity: number;
+  unitAmountPence: number;
   amountTotalPence: number;
+  personalised: boolean;
   petName?: string;
   breed?: string;
   sizeName?: string;

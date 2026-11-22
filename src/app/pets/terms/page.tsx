@@ -28,11 +28,11 @@ export default function PetsTerms() {
         <article className="mt-10 space-y-7 border-t border-[#d8d0c1] pt-7 leading-relaxed text-[#47423a] [&_h2]:[font-family:var(--font-display),Georgia,serif] [&_h2]:mb-2 [&_h2]:text-2xl [&_h2]:text-[#1b1915]">
           <section>
             <h2>About your surround</h2>
-            <p>We make each surround to order in Britain using printed 24 mm PET felt. It comes with three toppers and is designed for indoor domestic use around a pet bed. {SHOP_COPY.notIncludedNote} The images are visualisations. Colour and grain vary slightly in the felt. For cleaning, see <Link href="/pets/delivery-returns#care">our care guide</Link>. Keep the surround out of the washing machine and away from dry cleaning.</p>
+            <p>We make each format to order in Britain from two bonded 12 mm layers of PET felt, printed on both faces, with a 6 mm bevel on each layer. The grooved felt hinges let the panels stand without tools or wall fixings. The Alcove, Suite and Compact bed surrounds come with three toppers. The Pantry frames a feeding corner and the Threshold divides a room. {SHOP_COPY.notIncludedNote} The images are product visualisations. Colour and grain vary slightly in the felt. For cleaning, see <Link href="/pets/delivery-returns#care">our care guide</Link>.</p>
           </section>
           <section>
             <h2>Prices and payment</h2>
-            <p>Prices are in pounds sterling and include UK VAT at 20%. We show the delivery charge and total before you pay. Stripe processes payment securely and shows eligible methods, which can include cards, Apple Pay and Google Pay.</p>
+            <p>Prices are in pounds sterling and include UK VAT at 20%. Optional pet-name personalisation costs £65 per surround and is added to the format price. We show the mainland Great Britain delivery charge and total before you pay. Stripe processes payment securely and shows eligible methods, which can include cards, Apple Pay and Google Pay.</p>
           </section>
           <section>
             <h2>Delivery</h2>
@@ -40,7 +40,7 @@ export default function PetsTerms() {
           </section>
           <section id="cancellation">
             <h2>Cancelling a standard order</h2>
-            <p>For a standard surround with a blank, unprinted plaque and no custom artwork, you can cancel for any reason within 14 calendar days starting the day after delivery. Email <a href={support}>{COMPANY_INFO.supportEmail}</a> or write to the registered office below. A clear statement that you wish to cancel is sufficient.</p>
+            <p>For a standard, unpersonalised surround, you can cancel for any reason within 14 calendar days starting the day after delivery. Email <a href={support}>{COMPANY_INFO.supportEmail}</a> or write to the registered office below. A clear statement that you wish to cancel is sufficient.</p>
             <p className="mt-3">Send the surround back within 14 days of telling us. Please keep it unused apart from reasonable inspection, and reuse the original protective carton if available. You pay the direct return courier cost where we disclosed it before purchase. We may deduct loss in value caused by handling beyond what is needed to inspect it.</p>
             <p className="mt-3">We refund the cancelled goods and, if you cancel the whole order, the original standard delivery charge. We refund within 14 days of receiving the goods back or receiving evidence you sent them, whichever comes first.</p>
             <details className="mt-4 border-y border-[#d8d0c1] py-3">

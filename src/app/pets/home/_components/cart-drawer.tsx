@@ -7,12 +7,14 @@ import { ArrowRight, Minus, Plus, ShoppingBag } from "lucide-react";
 import {
   DOG_BREEDS,
   MAX_PET_NAME_LENGTH,
+  PERSONALISATION_FEE_PENCE,
   PETS_SIZES,
   SHIPPING_CONFIG,
   SHOP_COPY,
   SIZE_ORDER,
   formatGbp,
   getDesignById,
+  getFormatImage,
   sanitizePetName,
   type CheckoutItemInput,
   type CreateCheckoutRequest,
@@ -54,12 +56,15 @@ function readBag(snapshot: string | null): BagLine[] {
       if (!design || typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > maxQuantity) return [];
       const breed = DOG_BREEDS.find((option) => option === line.breed);
       if (design.requiresBreed && !breed) return [];
+      const storedName = typeof line.petName === "string" ? line.petName.slice(0, MAX_PET_NAME_LENGTH) : "";
+      const personalised = line.personalised ?? Boolean(sanitizePetName(storedName));
       return [{
         id: typeof line.id === "string" ? line.id : `stored-${index}`,
         designId: design.id,
         sizeId: line.sizeId,
         quantity,
-        petName: sanitizePetName(line.petName),
+        personalised: personalised === true,
+        petName: personalised === true ? storedName : "",
         ...(design.requiresBreed && breed && { breed }),
         ...(typeof line.note === "string" && line.note.trim() && { note: line.note.trim().slice(0, 160) }),
       }];
@@ -87,9 +92,9 @@ export function clearBag() {
 
 export function addBagItem(item: CheckoutItemInput) {
   const items = readBag(getBagSnapshot());
-  const matching = items.findIndex((line) =>
+  const matching = item.personalised ? -1 : items.findIndex((line) =>
     line.designId === item.designId && line.sizeId === item.sizeId &&
-    line.petName === item.petName && line.breed === item.breed && line.note === item.note &&
+    !line.personalised && line.breed === item.breed && line.note === item.note &&
     line.quantity < maxQuantity,
   );
   writeBag(matching === -1
@@ -124,29 +129,29 @@ export default function CartDrawer({ open, onClose, items }: {
   onClose: () => void;
   items: BagLine[];
 }) {
-  const [editing, setEditing] = useState<{ id: string; value: string } | null>(null);
   const [orderNote, setOrderNote] = useState("");
   const [acceptedTermsFor, setAcceptedTermsFor] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const submitting = useRef(false);
-  const subtotal = items.reduce((total, item) => total + PETS_SIZES[item.sizeId].pricePence * item.quantity, 0);
+  const personalisationPence = items.reduce((total, item) => total + (item.personalised ? PERSONALISATION_FEE_PENCE * item.quantity : 0), 0);
+  const subtotal = items.reduce((total, item) => total + PETS_SIZES[item.sizeId].pricePence * item.quantity, personalisationPence);
   const total = subtotal + SHIPPING_CONFIG.defaultGbShippingPence;
   const overLimit = items.reduce((count, item) => count + item.quantity, 0) > maxCheckoutQuantity;
-  const personalised = items.filter((item) => item.petName || item.breed);
-  const consentKey = JSON.stringify(personalised.map(({ id, petName, breed, note }) => [id, petName, breed, note]));
+  const personalised = items.filter((item) => item.personalised || item.breed);
+  const missingName = personalised.find((item) => item.personalised && !sanitizePetName(item.petName));
+  const consentKey = JSON.stringify(personalised.map(({ id, quantity, petName, breed, note }) => [id, quantity, sanitizePetName(petName), breed, note]));
   const accepted = consentKey === acceptedTermsFor;
-  const isEditing = editing && items.some(({ id }) => id === editing.id);
 
   async function checkout(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting.current || !items.length || overLimit || isEditing || (personalised.length && !accepted)) return;
+    if (submitting.current || !items.length || overLimit || missingName || (personalised.length && !accepted)) return;
     submitting.current = true;
     setLoading(true);
     setError("");
     const request: CreateCheckoutRequest = {
-      items: items.map(({ designId, sizeId, quantity, petName, breed, note }) => ({
-        designId, sizeId, quantity, petName, breed, note,
+      items: items.map(({ designId, sizeId, quantity, personalised, petName, breed, note }) => ({
+        designId, sizeId, quantity, personalised, petName: sanitizePetName(petName), breed, note,
       })),
       acceptedPersonalisedTerms: accepted,
       ...(orderNote.trim() && { orderNote: orderNote.trim() }),
@@ -167,6 +172,10 @@ export default function CartDrawer({ open, onClose, items }: {
       }
       if (!result?.url?.trim()) throw new Error("Missing checkout URL");
       const destination = new URL(result.url, window.location.origin);
+      if (result.mode === "demo" && destination.pathname === "/pets/home/order-confirmed") {
+        window.location.assign(destination.pathname + destination.search);
+        return;
+      }
       if (destination.protocol !== "https:" && destination.origin !== window.location.origin) throw new Error("Invalid checkout URL");
       window.location.assign(result.url);
     } catch {
@@ -193,11 +202,11 @@ export default function CartDrawer({ open, onClose, items }: {
                 const design = getDesignById(item.designId);
                 if (!design) return null;
                 const size = PETS_SIZES[item.sizeId];
-                const isEditingName = editing?.id === item.id;
+                const nameFee = item.personalised ? PERSONALISATION_FEE_PENCE : 0;
                 return (
                   <li key={item.id} className="grid grid-cols-[4.25rem_1fr] gap-3 py-5 sm:grid-cols-[6rem_1fr] sm:gap-4">
                     <Image
-                      src={design.images[item.sizeId] ?? design.images.alcove}
+                      src={getFormatImage(design, item.sizeId)}
                       alt=""
                       width={120}
                       height={100}
@@ -206,33 +215,29 @@ export default function CartDrawer({ open, onClose, items }: {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
                         <h3 className="font-display text-[22px] leading-tight font-light">{design.name}</h3>
-                        <p className="text-sm font-medium tabular-nums">{formatGbp(size.pricePence * item.quantity)}</p>
+                        <p className="text-sm font-medium tabular-nums">{formatGbp((size.pricePence + nameFee) * item.quantity)}</p>
                       </div>
-                      <p className="mt-1 text-sm text-[#5f5448]">{size.name} · {item.petName ? `Printed name: ${item.petName}` : "Blank plaque"}</p>
+                      <p className="mt-1 text-sm text-[#5f5448]">{size.name} · {item.personalised ? "Pet-name personalisation" : item.breed ? "Custom breed" : "Standard"}</p>
+                      {item.personalised && <p className="mt-1 text-xs text-[#5f5448]">Includes +{formatGbp(nameFee)} per surround</p>}
                       {item.breed && <p className="mt-1 text-sm break-words text-[#5f5448]">{item.breed === DOG_BREEDS.at(-1) ? "Other breed" : item.breed}{item.note ? ` · ${item.note}` : ""}</p>}
 
-                      {isEditingName ? (
-                        <div className="mt-3 space-y-2">
-                          <label className="block space-y-1 text-sm font-medium">
-                            <span>Pet’s name <span className="font-normal">(leave empty for a blank plaque)</span></span>
-                            <input className={field} value={editing.value} onChange={(event) => setEditing({ id: item.id, value: event.target.value })} maxLength={MAX_PET_NAME_LENGTH} autoComplete="off" />
-                          </label>
-                          <div className="flex flex-wrap gap-3">
-                            <button type="button" className="min-h-10 text-sm font-medium text-[#2f4170] underline underline-offset-4" onClick={() => {
-                              setAcceptedTermsFor(null);
-                              updateBagLine(item.id, { petName: sanitizePetName(editing.value) });
-                              setEditing(null);
-                            }}>Save name</button>
-                            <button type="button" className="min-h-10 text-sm text-[#5f5448]" onClick={() => setEditing(null)}>Cancel edit</button>
-                          </div>
-                        </div>
-                      ) : (
-                        <button type="button" disabled={loading} className="min-h-9 text-xs font-medium text-[#2f4170] underline underline-offset-4" onClick={() => setEditing({ id: item.id, value: item.petName })}>
-                          Edit pet name
-                        </button>
+                      {item.personalised && (
+                        <label className="mt-3 block space-y-1 text-sm font-medium">
+                          <span>Pet&apos;s name to print<span className="sr-only"> for {design.name}, {size.name}</span></span>
+                          <input
+                            id={`bag-name-${item.id}`}
+                            className={field}
+                            value={item.petName}
+                            onChange={(event) => updateBagLine(item.id, { petName: event.target.value })}
+                            maxLength={MAX_PET_NAME_LENGTH}
+                            autoComplete="off"
+                            disabled={loading}
+                            required
+                          />
+                        </label>
                       )}
 
-                      <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                         <div className="inline-flex items-center border border-[#d8d0c1]" role="group" aria-label={`${design.name} quantity`}>
                           <button type="button" aria-label="Decrease quantity" disabled={item.quantity <= 1 || loading} onClick={() => updateBagLine(item.id, { quantity: item.quantity - 1 })} className="grid size-10 place-items-center hover:bg-[#ece5d8] disabled:opacity-40">
                             <Minus size={15} aria-hidden="true" />
@@ -242,10 +247,7 @@ export default function CartDrawer({ open, onClose, items }: {
                             <Plus size={15} aria-hidden="true" />
                           </button>
                         </div>
-                        <button type="button" disabled={loading} aria-label={`Remove ${design.name}`} onClick={() => {
-                          if (isEditingName) setEditing(null);
-                          updateBagLine(item.id, null);
-                        }} className="min-h-10 text-xs text-[#5f5448] underline underline-offset-4">Remove</button>
+                        <button type="button" disabled={loading} aria-label={`Remove ${design.name}`} onClick={() => updateBagLine(item.id, null)} className="min-h-10 text-xs text-[#5f5448] underline underline-offset-4">Remove</button>
                       </div>
                     </div>
                   </li>
@@ -260,6 +262,7 @@ export default function CartDrawer({ open, onClose, items }: {
               </label>
               <dl className="mt-5 space-y-2 text-sm tabular-nums">
                 <div className="flex justify-between gap-4"><dt>Items subtotal (inc. 20% UK VAT)</dt><dd>{formatGbp(subtotal)}</dd></div>
+                {personalisationPence > 0 && <div className="flex justify-between gap-4 text-xs text-[#5f5448]"><dt>Pet-name personalisation included above</dt><dd>+{formatGbp(personalisationPence)}</dd></div>}
                 <div className="flex justify-between gap-4"><dt>{SHIPPING_CONFIG.displayLabel}</dt><dd>{shippingPrice}</dd></div>
               </dl>
               <p className="mt-2 text-xs leading-relaxed text-[#5f5448]">{SHOP_COPY.leadTimeNote} {SHOP_COPY.notIncludedNote}</p>
@@ -270,7 +273,7 @@ export default function CartDrawer({ open, onClose, items }: {
                 {personalised.length > 0 && (
                   <label className="mt-3 flex items-start gap-2.5 border-t border-[#d8d0c1] pt-3 text-sm leading-relaxed">
                     <input id="bag-personalised-terms" type="checkbox" required checked={accepted} disabled={loading} onChange={(event) => setAcceptedTermsFor(event.target.checked ? consentKey : null)} className="mt-1 size-4 shrink-0 accent-[#2f4170]" />
-                    <span>I understand that surrounds printed with a pet’s name or customised for a breed are made to order and cannot be cancelled or returned for a change of mind.</span>
+                    <span>I understand that change-of-mind cancellation for my personalised items ends when production starts.</span>
                   </label>
                 )}
               </div>
@@ -283,17 +286,16 @@ export default function CartDrawer({ open, onClose, items }: {
             </dl>
             {error && <p role="alert" className="mt-2 text-sm font-medium text-[#8a3027]">{error}</p>}
             {overLimit && <p className="mt-2 text-xs font-medium text-[#8a3027]">Please reduce your bag to {maxCheckoutQuantity} surrounds or fewer for checkout.</p>}
-            {isEditing && <p className="mt-2 text-xs text-[#5f5448]">Save or cancel your name edit to continue.</p>}
-            {personalised.length > 0 && !accepted && !isEditing && (
+            {(missingName || (personalised.length > 0 && !accepted)) && (
               <button
                 type="button"
-                onClick={() => document.getElementById("bag-personalised-terms")?.focus()}
+                onClick={() => document.getElementById(missingName ? `bag-name-${missingName.id}` : "bag-personalised-terms")?.focus()}
                 className="mt-1.5 min-h-8 text-left text-xs font-medium text-[#2f4170] underline underline-offset-4"
               >
-                Review personalised terms to continue
+                {missingName ? "Enter a pet’s name for each personalised item" : "Review personalised terms to continue"}
               </button>
             )}
-            <button disabled={loading || overLimit || Boolean(isEditing) || (personalised.length > 0 && !accepted)} className={`${primaryButton} mt-2.5 w-full`} type="submit">
+            <button disabled={loading || overLimit || Boolean(missingName) || (personalised.length > 0 && !accepted)} className={`${primaryButton} mt-2.5 w-full`} type="submit">
               {loading ? "Opening secure checkout…" : "Proceed to secure checkout"} <ArrowRight size={17} aria-hidden="true" />
             </button>
             <p className="mt-2 text-center text-xs leading-relaxed text-[#5f5448]">Apple Pay, Google Pay &amp; all major cards via Stripe · Mainland Great Britain delivery</p>

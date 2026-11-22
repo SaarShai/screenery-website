@@ -1,4 +1,4 @@
-import { formatGbp, SHIPPING_CONFIG, SHOP_COPY } from "@/data/pets-shop";
+import { formatGbp, SHIPPING_CONFIG } from "@/data/pets-shop";
 
 export const shell = "mx-auto max-w-[85rem] px-5 sm:px-8 lg:px-12";
 export const heading = "font-display text-4xl leading-[1.03] font-light tracking-[-0.03em] sm:text-5xl lg:text-6xl";
@@ -9,8 +9,8 @@ export const field = "min-h-12 w-full rounded-none border border-[#b3a693] bg-[#
 export const shippingPrice = formatGbp(SHIPPING_CONFIG.defaultGbShippingPence);
 export const shippingSurcharge = `+ ${shippingPrice} mainland GB delivery`;
 export const careNote = "Vacuum gently and wipe with a damp cloth. Dab stubborn marks with a little isopropyl alcohol. Do not machine wash or dry clean.";
-export const personalisationTerms = "Items printed with a pet name or customised for a breed are made to your specification. They cannot be cancelled or returned for a change of mind under the UK Consumer Contracts Regulations, Reg. 28(1)(b). Your statutory rights for faulty or damaged goods still apply in full. With a blank plaque and no breed customisation, you have the standard 14 days from delivery to tell us you wish to cancel and return the item.";
+export const personalisationTerms = "You can cancel a standard surround within 14 days starting the day after delivery. Printed names, custom breed artwork and bespoke surrounds are made to your specification and are exempt from statutory change-of-mind cancellation under the UK Consumer Contracts Regulations 2013, Reg. 28(1)(b). We accept cancellation of personalised items until production starts. Your rights for faulty or damaged goods still apply.";
 
 export function PriceNotes() {
-  return <p className="text-xs leading-relaxed text-[#5f5448]">{SHOP_COPY.vatIncludedNote} {shippingSurcharge}.</p>;
+  return <p className="text-xs leading-relaxed text-[#5f5448]">UK VAT included. {shippingSurcharge}.</p>;
 }

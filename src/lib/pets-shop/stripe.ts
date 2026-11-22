@@ -1,12 +1,14 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import {
-  DOG_BREEDS, SHIPPING_CONFIG, SHOP_COPY, getDesignById, getSizeById, sanitizePetName,
+  DOG_BREEDS, MAX_PET_NAME_LENGTH, PERSONALISATION_FEE_PENCE, SHIPPING_CONFIG, SHOP_COPY,
+  formatGbp, getDesignById, getFormatImage, getSizeById, sanitizePetName,
   type CheckoutItemInput, type CreateCheckoutRequest, type CreateCheckoutResponse,
   type OrderSummaryItem, type OrderSummaryResponse, type ShopDesign, type SizeSpec,
 } from "@/data/pets-shop";
 
 const SOURCE = "screenery_pets_home";
 const SESSIONS_URL = "https://api.stripe.com/v1/checkout/sessions";
+const PET_NAME_FIELD = "petnameconfirm"; // Stripe custom field keys are alphanumeric.
 export const SHOP_ORIGIN = "https://www.screenery.design";
 export const STRIPE_SESSION_ID = /^cs_[a-zA-Z0-9_]{1,200}$/;
 
@@ -27,7 +29,7 @@ export function cleanText(value: unknown, max: number): string {
   return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/gu, " ").trim().slice(0, max).toWellFormed() : "";
 }
 
-type CheckoutItem = CheckoutItemInput & { design: ShopDesign; size: SizeSpec };
+type CheckoutItem = CheckoutItemInput & { design: ShopDesign; size: SizeSpec; unitAmountPence: number };
 type CheckoutCart = Omit<CreateCheckoutRequest, "items"> & {
   items: CheckoutItem[];
   hasPersonalisedItems: boolean;
@@ -52,15 +54,20 @@ export function validateCheckout(input: unknown): CheckoutCart {
     if ((design.requiresBreed || breed) && !DOG_BREEDS.some((option) => option === breed)) {
       throw new CheckoutValidationError("Choose a breed from the list.");
     }
+    const personalised = item.personalised === true;
+    const petName = sanitizePetName(item.petName).toWellFormed();
+    if (petName && !personalised) throw new CheckoutValidationError("Select pet-name personalisation to add a printed name.");
+    if (personalised && !petName) throw new CheckoutValidationError("Enter a pet’s name for each item with pet-name personalisation.");
+    const unitAmountPence = size.pricePence + (personalised ? PERSONALISATION_FEE_PENCE : 0);
     return {
       designId: design.id, sizeId: size.id, design, size, quantity: item.quantity,
-      breed, petName: sanitizePetName(item.petName).toWellFormed(), note: cleanText(item.note, 160),
+      personalised, petName, unitAmountPence, breed, note: cleanText(item.note, 160),
     };
   });
   if (items.reduce((count, item) => count + item.quantity, 0) > 20) {
     throw new CheckoutValidationError("You can order up to 20 surrounds per checkout.");
   }
-  const hasPersonalisedItems = items.some(({ petName, breed }) => Boolean(petName || breed));
+  const hasPersonalisedItems = items.some(({ personalised, breed }) => personalised || Boolean(breed));
   const acceptedPersonalisedTerms = body.acceptedPersonalisedTerms === true;
   if (hasPersonalisedItems && !acceptedPersonalisedTerms) {
     throw new CheckoutValidationError("Please accept the personalised item terms to continue.");
@@ -104,21 +111,21 @@ function productName(designName: string, sizeName: string) {
 }
 
 export function cartItems(cart: CheckoutCart): OrderSummaryItem[] {
-  return cart.items.map(({ design, size, quantity, petName, breed }) => ({
+  return cart.items.map(({ design, size, quantity, personalised, unitAmountPence, petName, breed }) => ({
     description: productName(design.name, size.name), designName: design.name, sizeName: size.name,
-    quantity, amountTotalPence: size.pricePence * quantity, petName, breed,
+    quantity, unitAmountPence, amountTotalPence: unitAmountPence * quantity, personalised, petName, breed,
   }));
 }
 
-type CompactItem = [designId: string, sizeId: string, quantity: number, pricePence: number, petName: string, breed: string, note: string];
+type CompactItem = [designId: string, sizeId: string, quantity: number, unitAmountPence: number, petName: string, breed: string, note: string, personalised?: boolean];
 
 function compactMetadata(items: CheckoutItem[]): Record<string, string> {
   // Keep every item recoverable within Stripe's per-value metadata limit.
   const metadata: Record<string, string> = {};
   let part = 1;
   let values: string[] = [];
-  for (const { designId, sizeId, size, quantity, petName, breed, note } of items) {
-    const item: CompactItem = [designId, sizeId, quantity, size.pricePence, petName, breed ?? "", note ?? ""];
+  for (const { designId, sizeId, unitAmountPence, quantity, petName, breed, note, personalised } of items) {
+    const item: CompactItem = [designId, sizeId, quantity, unitAmountPence, petName, breed ?? "", note ?? "", personalised];
     const entry = JSON.stringify(item);
     if (`[${[...values, entry].join(",")}]`.length > 490 && values.length) {
       metadata[compactKey(part++)] = `[${values.join(",")}]`;
@@ -148,6 +155,8 @@ function readCompactItems(metadata: Record<string, string>): CompactItem[] {
 }
 
 export function stripeCheckoutForm(cart: CheckoutCart, origin: string, shippingPence: number): URLSearchParams {
+  const namedItems = cart.items.filter(({ personalised }) => personalised);
+  const multipleNames = namedItems.length > 1;
   return encodeStripeForm({
     mode: "payment",
     currency: "gbp",
@@ -155,7 +164,19 @@ export function stripeCheckoutForm(cart: CheckoutCart, origin: string, shippingP
     billing_address_collection: "required",
     shipping_address_collection: { allowed_countries: [...SHIPPING_CONFIG.allowedCountries] },
     phone_number_collection: { enabled: true },
-    custom_text: { shipping_address: { message: "We deliver to mainland Great Britain only." } },
+    custom_text: {
+      shipping_address: { message: "We deliver to mainland Great Britain only." },
+      ...(namedItems.length && { submit: { message: multipleNames
+        ? `To update one name, enter the item number shown in your order and the new spelling, e.g. 2: Luna. Names may be up to ${MAX_PET_NAME_LENGTH} characters. Return to your bag to edit several names.`
+        : `You can update the spelling above. Names may be up to ${MAX_PET_NAME_LENGTH} characters.` } }),
+    },
+    ...(namedItems.length && { custom_fields: [{
+      key: PET_NAME_FIELD,
+      label: { type: "custom", custom: "Pet's name to print (confirm or update)" },
+      type: "text",
+      optional: true,
+      text: { maximum_length: 40, default_value: multipleNames ? undefined : namedItems[0].petName },
+    }] }),
     shipping_options: [{ shipping_rate_data: {
       type: "fixed_amount",
       fixed_amount: { amount: shippingPence, currency: "gbp" },
@@ -166,22 +187,22 @@ export function stripeCheckoutForm(cart: CheckoutCart, origin: string, shippingP
         maximum: { unit: "business_day", value: SHIPPING_CONFIG.deliveryEstimateMaxBusinessDays },
       },
     } }],
-    line_items: cart.items.map(({ design, size, quantity, petName, breed, note }) => {
-      const imagePath = design.images[size.id] ?? design.images.alcove;
+    line_items: cart.items.map(({ design, size, quantity, personalised, unitAmountPence, petName, breed, note }, index) => {
+      const imagePath = getFormatImage(design, size.id);
       const images = /^(https:\/\/|http:\/\/localhost(?::\d+)?$)/.test(origin) ? [`${origin}${imagePath}`] : undefined;
       return {
         quantity,
         price_data: {
-          currency: "gbp", unit_amount: size.pricePence, tax_behavior: "inclusive",
+          currency: "gbp", unit_amount: unitAmountPence, tax_behavior: "inclusive",
           product_data: {
-            name: productName(design.name, size.name),
+            name: `${multipleNames && personalised ? `Item ${index + 1} · ` : ""}${productName(design.name, size.name)}${personalised ? ` · ${petName}` : ""}`,
             description: [
-              `Pet name: ${petName || "Blank plaque (unprinted)"}.`,
+              personalised ? `Pet name: ${petName} (includes ${formatGbp(PERSONALISATION_FEE_PENCE)} personalisation).` : "",
               breed ? `Breed: ${breed}.` : "",
-              "24 mm printed PET felt + 3 toppers (VAT included).", SHOP_COPY.notIncludedNote,
+              "24 mm printed PET felt (UK VAT included).", SHOP_COPY.notIncludedNote,
             ].filter(Boolean).join(" "),
             images,
-            metadata: { design_id: design.id, size_id: size.id, pet_name: petName, breed, note },
+            metadata: { design_id: design.id, size_id: size.id, personalised, pet_name: petName, breed, note, item_number: index + 1 },
           },
         },
       };
@@ -242,6 +263,7 @@ type StripeSession = {
   total_details?: { amount_shipping?: number | null };
   shipping_cost?: { amount_total?: number | null } | null;
   metadata?: Record<string, string> | null;
+  custom_fields?: { key: string; text?: { value?: string | null } }[];
   customer_details?: { email?: string | null; name?: string | null; phone?: string | null } | null;
   customer_email?: string | null;
   collected_information?: { shipping_details?: Shipping | null } | null;
@@ -254,19 +276,29 @@ export type FulfilmentDetails = {
   phone?: string | null;
   orderNote?: string;
   itemNotes?: string[];
+  petNameReview?: string;
 };
 
-function describeLine(line: StripeLine | undefined, compact: CompactItem | undefined): OrderSummaryItem {
+function productMetadata(line: StripeLine | undefined) {
   const product = line?.price?.product;
-  const meta = typeof product === "object" ? product?.metadata : undefined;
-  const [designId, sizeId, quantity, price, petName, breed] = compact ?? [];
+  return typeof product === "object" ? product?.metadata : undefined;
+}
+
+function describeLine(line: StripeLine | undefined, compact: CompactItem | undefined): OrderSummaryItem {
+  const meta = productMetadata(line);
+  const [designId, sizeId, quantity, price, savedName, breed, , savedPersonalised] = compact ?? [];
   const designName = getDesignById(meta?.design_id || designId || "")?.name;
   const sizeName = getSizeById(meta?.size_id || sizeId || "")?.name;
+  const count = line?.quantity ?? quantity ?? 0;
+  const amountTotalPence = line?.amount_total ?? (price ?? 0) * count;
+  const petName = meta?.design_id ? meta.pet_name ?? "" : savedName;
   return {
-    description: line?.description || productName(designName || designId || "Pet surround", sizeName || sizeId || ""),
-    quantity: line?.quantity ?? quantity ?? 0,
-    amountTotalPence: line?.amount_total ?? (price ?? 0) * (quantity ?? 0),
-    petName: meta?.design_id ? meta.pet_name ?? "" : petName,
+    description: designName && sizeName ? productName(designName, sizeName) : line?.description || "Screenery Pet Surround",
+    quantity: count,
+    unitAmountPence: count ? Math.round(amountTotalPence / count) : 0,
+    amountTotalPence,
+    personalised: meta?.personalised !== undefined ? meta.personalised === "true" : savedPersonalised ?? Boolean(petName),
+    petName,
     breed: meta?.design_id ? meta.breed ?? "" : breed,
     sizeName, designName,
   };
@@ -284,6 +316,18 @@ export async function getStripeOrder(sessionId: string) {
     : session.line_items?.data ?? [];
   const items = lines.length ? lines.map((line, index) => describeLine(line, compact[index]))
     : compact.map((item) => describeLine(undefined, item));
+  const namedItems = items.flatMap((item, index) => item.personalised
+    ? [{ item, number: Number(productMetadata(lines[index])?.item_number ?? index + 1) }] : []);
+  const confirmed = cleanText(session.custom_fields?.find(({ key }) => key === PET_NAME_FIELD)?.text?.value, 40);
+  let petNameReview: string | undefined;
+  if (confirmed && namedItems.length) {
+    const numbered = namedItems.length > 1 ? /^(\d{1,2}):\s*(.+)$/u.exec(confirmed) : null;
+    const target = namedItems.length === 1 ? namedItems[0] : namedItems.find(({ number }) => number === Number(numbered?.[1]));
+    const spelling = namedItems.length === 1 ? confirmed : numbered?.[2] ?? "";
+    const petName = sanitizePetName(spelling).toWellFormed();
+    if (target && petName && spelling.length <= MAX_PET_NAME_LENGTH) target.item.petName = petName;
+    else petNameReview = confirmed;
+  }
   const shipping = session.collected_information?.shipping_details ?? session.shipping_details;
   const address = shipping?.address;
   const order: OrderSummaryResponse = {
@@ -298,9 +342,9 @@ export async function getStripeOrder(sessionId: string) {
   };
   const details: FulfilmentDetails = {
     shippingAddress: address, phone: session.customer_details?.phone, orderNote: metadata.order_note,
+    petNameReview,
     itemNotes: items.map((_, index) => {
-      const product = lines[index]?.price?.product;
-      const meta = typeof product === "object" ? product?.metadata : undefined;
+      const meta = productMetadata(lines[index]);
       return meta?.design_id ? meta.note ?? "" : compact[index]?.[6] ?? "";
     }),
   };

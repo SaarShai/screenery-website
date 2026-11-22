@@ -89,10 +89,13 @@ export default function ConfirmedClient({ sessionId }: { sessionId: string }) {
                 <div>
                   <p className="font-display text-2xl leading-tight">{item.designName ?? item.description}</p>
                   <p className="mt-1 text-sm text-[#514638]">{[item.sizeName, `Qty ${item.quantity}`].filter(Boolean).join(" · ")}</p>
-                  <p className="text-sm text-[#514638]">{item.petName ? `Printed name: ${item.petName}` : "Blank name plaque"}</p>
+                  <p className="text-sm text-[#514638]">{item.personalised ? `Personalised · Pet’s name to print: ${item.petName}` : item.breed ? "Personalised · Custom breed" : "Standard"}</p>
                   {item.breed && <p className="text-sm text-[#514638]">Breed: {item.breed === DOG_BREEDS.at(-1) ? "Other breed" : item.breed}</p>}
                 </div>
-                <p className="text-sm font-medium tabular-nums">{formatGbp(item.amountTotalPence)}</p>
+                <div className="text-right text-sm tabular-nums">
+                  <p className="font-medium">{formatGbp(item.amountTotalPence)}</p>
+                  {item.quantity > 1 && <p className="text-xs text-[#514638]">{formatGbp(item.unitAmountPence)} each</p>}
+                </div>
               </li>
             ))}
           </ul>
