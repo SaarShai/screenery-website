@@ -113,7 +113,7 @@ export default function PetsPage() {
 <section id="collection" className="mx-auto max-w-7xl px-4 md:px-12 pt-16 md:pt-24 pb-20 md:pb-28">
   <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">The collection</p>
   <h2 className="font-display font-light text-[34px] md:text-[56px] leading-[1.02] mt-5 tracking-[-0.01em]">{houseStyles}, or yours.</h2>
-  <p className="mt-5 text-[15px] leading-[1.7] text-[#47423a] max-w-xl">Each design is made in four formats. Choose Alcove for the bed, Suite for the bed and bowls, Pantry for a dedicated feeding corner, or Threshold for separating rooms.</p>
+  <p className="mt-5 text-[15px] leading-[1.7] text-[#47423a] max-w-xl">Each design is made in four formats. Choose Alcove for the bed, Suite for the bed and bowls, Pantry for a dedicated feeding corner, or Le Paravent for separating rooms.</p>
 
   <Designs designs={designs} />
 
@@ -273,7 +273,7 @@ export default function PetsPage() {
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Material</dt><dd className="col-span-3">Printed PET felt</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Wall</dt><dd className="col-span-3">24 mm, printed both faces</dd></div>
         <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Edge</dt><dd className="col-span-3">6 mm bevel on each layer</dd></div>
-        <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Height</dt><dd className="col-span-3">{data.models.pantry.height} (Pantry), {data.models.alcove.height} (Alcove &amp; Suite), {data.models.threshold.height} (Threshold)</dd></div>
+        <div className="grid grid-cols-5 gap-4 py-4"><dt className="col-span-2 text-[#716a5e]">Height</dt><dd className="col-span-3">{data.models.pantry.height} (Pantry), {data.models.alcove.height} (Alcove &amp; Suite), {data.models.threshold.height} (Le Paravent)</dd></div>
         {modelIds.map((id) => {
           const format = data.models[id];
           return (
