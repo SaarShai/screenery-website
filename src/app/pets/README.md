@@ -1,14 +1,18 @@
 # Updating the hotel lineup
 
-1. Edit `src/data/pets-hotel.json`. Add or reorder entries in `designs` with a unique `id`, a `name`, a short `text` description and a `suits` line describing the rooms the design suits.
-2. Put the 3:2 product renders in `public/pets/hotel/`. The page picks up these filenames on the next build.
-   - The Alcove (£395) fits a bed. Use `bespoke-<id>-alcove.jpg`.
-   - The Suite (£475) fits a bed, bowls and a toy. Use `bespoke-<id>-suite.jpg`.
-   - The Pantry (£245) is a feeding corner. Use `bespoke-<id>-pantry.jpg`.
-   - Le Paravent (£545) is a freestanding divider. Use `bespoke-<id>-threshold.jpg`.
+Place approved 1600 × 1067 hotel JPEGs in `public/pets/hotel/ornamental/`, `public/pets/hotel/hero/`, and `public/pets/hotel/details/`.
 
-   Prices are per set, ex VAT. When a format changes, update its `models`, `size` and `price` entries together. To override a render path, add an `images` entry for that format, such as `"images": { "pantry": "/pets/hotel/example-pantry.jpg" }`. Add a design-level `badge` for labels such as “Sample”.
-3. Without a design-specific Pantry or Threshold render, the card uses `structure-pantry.jpg` or `structure-threshold.jpg` with a form-study badge. Both files currently use a temporary Alcove render. When replacing them with the form studies, update `defaultImageAlt` and set `defaultImageNote` to `null` for those formats. A design-specific render removes the badge for that design and format.
-4. Edit `heroSlides` to change the room scenes. Give each scene a caption (`name`), `alt` text, a desktop crop position (`pos`) and `wide` and `tall` images with their `src`, `width` and `height`. Use a distinct wide image per scene. The first wide image also becomes the link preview.
+1. Edit `collections` in `src/data/pets-hotel.json` to add or reorder collection sections and their designs. Each collection and design has a unique `id` and a `name`. Give each design a short description in `text`.
+2. List each design's 1600 × 1067 JPEGs under `images`. For a design with a `breeds` list, put `images` under each breed and list the default breed first. The Alcove image is required. The quote tag shows the formats with images for the current selection.
 
-The collection count updates from `designs`. The annotated construction photos and name-topper preview use fixed Toile de Jouy artwork to keep their overlays aligned.
+   | Format | Image key | Price per set, ex VAT |
+   | --- | --- | ---: |
+   | Alcove | `alcove` | £395 |
+   | Suite | `suite` | £475 |
+   | Pantry | `pantry` | £245 |
+   | Divider | `threshold` | £545 |
+
+   When a format changes, update its `models`, `size` and `price` entries together. The `image` entry under each model controls the photo in the Formats section.
+3. Edit `heroSlides` to change the hero room scenes. Give each scene a caption (`name`), `alt` text, crop positions for wide (`pos`) and narrow (`portraitPos`) viewports, and an image `src`, `width` and `height`. The first image also becomes the link preview. Edit `roomGallery` to change the three images and captions in “In the room.”
+
+The annotated construction diagram uses fixed Toile de Jouy artwork to keep its overlays aligned.

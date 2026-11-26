@@ -7,30 +7,24 @@ import { usePrefersStill } from "@/lib/use-prefers-still";
 const features = [
   {
     number: "01", label: "Felt layers", title: "24 mm PET felt in two layers",
-    description: "Two bonded 12 mm layers, printed on both faces. Solid felt wall with no stuffing.",
+    description: "Two bonded 12 mm layers, printed both faces. Solid felt, no stuffing.",
     x: 829, y: 368, markerX: 955, markerY: 404, detail: "edge",
   },
   {
     number: "02", label: "Corner hinges", title: "Two grooved corner hinges",
-    description: "Unfolds as one piece and stands around the bed with no tools or brackets.",
+    description: "One hinged piece, freestanding without tools or brackets.",
     x: 436, y: 399, markerX: 310, markerY: 365, detail: "corner",
   },
   {
-    number: "03", label: "Slot-in toppers", title: "Three slot-in toppers",
-    description: "Perpendicular felt toppers slot onto the top edge wherever you place them.",
-    x: 1205, y: 424, markerX: 1340, markerY: 395, detail: "toppers",
-  },
-  {
-    number: "04", label: "Bevelled edges", title: "6 mm bevelled edges",
-    description: "Clean 45° bevel on each 12 mm layer along the sculpted top and side edges.",
+    number: "03", label: "Bevelled edges", title: "6 mm bevelled edges",
+    description: "45° bevel on each layer along the top and sides.",
     x: 698, y: 203, markerX: 636, markerY: 96, detail: "edge",
   },
 ];
 
 const details = [
-  { id: "edge", alt: "Top edge showing two bonded 12 mm PET felt layers with a 6 mm bevel on each", caption: "24 mm bonded felt wall with 6 mm bevels" },
-  { id: "corner", alt: "Close-up of a grooved, rounded felt hinge", caption: "Grooved felt corner hinge" },
-  { id: "toppers", alt: "One topper slots onto the top edge. Two sit beside it.", caption: "Three slot-in toppers per set" },
+  { id: "edge", src: "/pets/hotel/detail-edge-toile.jpg", alt: "Top edge showing two bonded 12 mm PET felt layers with a 6 mm bevel on each", caption: "24 mm bonded felt · 6 mm bevels" },
+  { id: "corner", src: "/pets/hotel/detail-corner-toile.jpg", alt: "Close-up of a grooved, rounded felt hinge", caption: "Grooved felt hinge" },
 ];
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2f4170]";
@@ -45,7 +39,7 @@ export default function ConstructionDiagram() {
     <div className="mt-10 md:mt-14">
       <div className="grid gap-5 md:grid-cols-12 md:items-center md:gap-8">
         <div className="relative aspect-[3/2] bg-[#ece5d8] md:col-span-8" role="group" aria-label="Construction diagram">
-          <Image src="/pets/hotel/bespoke-toile-alcove.jpg" alt="Toile de Jouy Alcove showing the back panel, corner hinges and three toppers" fill
+          <Image src="/pets/hotel/bespoke-toile-alcove.jpg" alt="Toile de Jouy Alcove showing the back panel, corner hinges and top edge" fill
             sizes="(min-width: 1280px) 780px, (min-width: 768px) 66vw, 100vw" className="object-cover" />
           <svg viewBox="0 0 1536 1024" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
             {features.map(({ number, x, y, markerX, markerY }, index) => (
@@ -85,13 +79,13 @@ export default function ConstructionDiagram() {
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-4 md:mt-9 md:grid-cols-3 md:gap-6">
-        {details.map(({ id, alt, caption }) => (
-          <figure key={id} className={id === "edge" ? "col-span-2 md:col-span-1" : undefined}>
-            <Image src={`/pets/hotel/detail-${id}-toile.jpg`} alt={alt} width={1448} height={1086}
-              sizes={id === "edge" ? "(min-width: 768px) 33vw, 100vw" : "(min-width: 768px) 33vw, 50vw"}
+      <div className="mt-6 grid grid-cols-2 gap-4 md:mt-9 md:max-w-3xl md:gap-6">
+        {details.map(({ id, src, alt, caption }) => (
+          <figure key={id}>
+            <Image src={src} alt={alt} width={1448} height={1086}
+              sizes="(min-width: 896px) 372px, 50vw"
               style={{ transition: still ? "none" : "outline-color 200ms ease-out" }}
-              className={`w-full object-cover outline-2 outline-offset-2 md:aspect-[4/5] ${id === "edge" ? "aspect-[4/3]" : "aspect-square"} ${id === feature.detail ? "outline-[#2f4170]" : "outline-transparent"}`} />
+              className={`w-full object-cover outline-2 outline-offset-2 aspect-[4/3] ${id === feature.detail ? "outline-[#2f4170]" : "outline-transparent"}`} />
             <figcaption className={`mt-3 text-[11px] uppercase tracking-[0.12em] ${id === feature.detail ? "text-[#2f4170]" : "text-[#716a5e]"}`}>{caption}</figcaption>
           </figure>
         ))}

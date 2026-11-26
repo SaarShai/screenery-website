@@ -5,8 +5,8 @@ import data from "@/data/pets-hotel.json";
 import { enquireBedSize } from "@/lib/enquiry";
 
 const dimensionInput = "min-h-11 w-full min-w-0 border border-[#b8ac99] bg-[#faf7f1] px-3 text-[16px] tabular-nums focus-visible:outline-2 focus-visible:outline-[#2f4170]";
-const alcove = `The Alcove (${data.price.alcove} ex VAT)`;
-const suite = `The Suite (${data.price.suite} ex VAT)`;
+const alcove = `The Alcove (from ${data.price.alcove} ex VAT)`;
+const suite = `The Suite (from ${data.price.suite} ex VAT)`;
 
 export default function BedFitChecker() {
   const [width, setWidth] = useState("");

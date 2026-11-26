@@ -1,78 +1,443 @@
 {
-  "designs": [
+  "collections": [
     {
-      "id": "toile",
-      "name": "Toile de Jouy",
-      "text": "The romance of the country house, drawn in blue.",
-      "suits": "For country houses and classic interiors."
+      "id": "ornamental",
+      "name": "Ornamental",
+      "designs": [
+        {
+          "id": "toile",
+          "name": "Toile de Jouy",
+          "text": "Blue country-house scenes on a cream ground.",
+          "detail": "/pets/hotel/details/toile.jpg",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/20-toile-alcove.jpg",
+            "suite": "/pets/hotel/ornamental/20-toile-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/20-toile-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/20-toile-divider.jpg"
+          }
+        },
+        {
+          "id": "chinoiserie",
+          "name": "Chinoiserie",
+          "text": "Blossom branches on a soft sage ground.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/21-chinoiserie-alcove.jpg",
+            "suite": "/pets/hotel/ornamental/21-chinoiserie-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/21-chinoiserie-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/21-chinoiserie-divider.jpg"
+          },
+          "detail": "/pets/hotel/details/chinoiserie.jpg"
+        },
+        {
+          "id": "linocut",
+          "name": "Linocut Block Print",
+          "text": "Hares and wildflowers in forest green and terracotta.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/22-linocut-alcove.jpg",
+            "suite": "/pets/hotel/ornamental/22-linocut-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/22-linocut-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/22-linocut-divider.jpg"
+          },
+          "detail": "/pets/hotel/details/linocut.jpg"
+        },
+        {
+          "id": "verdure",
+          "name": "Verdure Tapestry",
+          "text": "Woodland foliage in deep teal, moss and ochre.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/23-verdure-alcove.jpg",
+            "suite": "/pets/hotel/ornamental/23-verdure-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/23-verdure-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/23-verdure-divider.jpg"
+          },
+          "detail": "/pets/hotel/details/verdure.jpg"
+        },
+        {
+          "id": "modern-graphic",
+          "name": "Modern Graphic",
+          "text": "Muted hills beneath a terracotta sun.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/24-modern-graphic-alcove.jpg",
+            "suite": "/pets/hotel/ornamental/24-modern-graphic-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/24-modern-graphic-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/24-modern-graphic-divider.jpg"
+          },
+          "detail": "/pets/hotel/details/modern-graphic.jpg"
+        },
+        {
+          "id": "botanical",
+          "name": "Botanical",
+          "text": "English garden foliage in olive and cream.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/25-botanical-alcove.jpg",
+            "suite": "/pets/hotel/ornamental/25-botanical-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/25-botanical-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/25-botanical-divider.jpg"
+          },
+          "detail": "/pets/hotel/details/botanical.jpg"
+        },
+        {
+          "id": "patchwork",
+          "name": "Patchwork Quilt",
+          "text": "Japanese Sashiko-inspired prints in four colourways.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/26-patchwork-indigo-default.jpg",
+            "suite": "/pets/hotel/ornamental/26-patchwork-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/26-patchwork-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/26-patchwork-divider.jpg"
+          },
+          "colorways": [
+            {
+              "id": "indigo",
+              "name": "Indigo Sashiko",
+              "colors": [
+                "#27406B",
+                "#E9DFCE"
+              ],
+              "image": "/pets/hotel/ornamental/26-patchwork-indigo-default.jpg",
+              "detail": "/pets/hotel/details/patchwork-indigo.jpg"
+            },
+            {
+              "id": "terracotta",
+              "name": "Terracotta & Ochre",
+              "colors": [
+                "#A8482B",
+                "#D69838"
+              ],
+              "image": "/pets/hotel/ornamental/26-patchwork-terracotta-ochre.jpg",
+              "detail": "/pets/hotel/details/patchwork-terracotta.jpg"
+            },
+            {
+              "id": "sage",
+              "name": "Forest Sage & Olive",
+              "colors": [
+                "#4E6A52",
+                "#B5A888"
+              ],
+              "image": "/pets/hotel/ornamental/26-patchwork-sage-olive.jpg",
+              "detail": "/pets/hotel/details/patchwork-sage.jpg"
+            },
+            {
+              "id": "claret",
+              "name": "Claret & Muted Rose",
+              "colors": [
+                "#742D3C",
+                "#CFA19A"
+              ],
+              "image": "/pets/hotel/ornamental/26-patchwork-claret-rose.jpg",
+              "detail": "/pets/hotel/details/patchwork-claret.jpg"
+            }
+          ]
+        },
+        {
+          "id": "azulejo",
+          "name": "Azulejo",
+          "text": "Portuguese tile geometry in blue and ochre.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/27-azulejo-alcove.jpg",
+            "suite": "/pets/hotel/ornamental/27-azulejo-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/27-azulejo-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/27-azulejo-divider.jpg"
+          },
+          "detail": "/pets/hotel/details/azulejo.jpg"
+        },
+        {
+          "id": "cane",
+          "name": "Cane",
+          "text": "Amber cane-weave print framed by dark timber.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/28-cane-alcove.jpg",
+            "suite": "/pets/hotel/ornamental/28-cane-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/28-cane-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/28-cane-divider.jpg"
+          },
+          "detail": "/pets/hotel/details/cane.jpg"
+        }
+      ]
     },
     {
-      "id": "chinoiserie",
-      "name": "Chinoiserie",
-      "text": "An imaginative escape, rich in decorative detail.",
-      "suits": "For townhouses and eclectic interiors."
+      "id": "illustrated",
+      "name": "Illustrated",
+      "designs": [
+        {
+          "id": "woodblock",
+          "name": "Zen Garden",
+          "text": "Three Japanese garden scenes — woodblock waves, raked sand and a moonlit gate.",
+          "colorwayLabel": "Version",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/29-japanese-woodblock-alcove.jpg",
+            "suite": "/pets/hotel/ornamental/29-japanese-woodblock-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/29-japanese-woodblock-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/29-japanese-woodblock-divider.jpg"
+          },
+          "colorways": [
+            {
+              "id": "woodblock",
+              "name": "Woodblock",
+              "colors": [
+                "#244E7A",
+                "#E9DFCE"
+              ],
+              "image": "/pets/hotel/ornamental/29-japanese-woodblock-alcove.jpg",
+              "detail": "/pets/hotel/details/woodblock.jpg"
+            },
+            {
+              "id": "raked-sand",
+              "name": "Raked Sand",
+              "colors": [
+                "#476A4A",
+                "#D6572D"
+              ],
+              "image": "/pets/hotel/ornamental/13-raked-sand-alcove.jpg",
+              "detail": "/pets/hotel/details/zen-raked-sand.jpg"
+            },
+            {
+              "id": "moon-gate",
+              "name": "Moon Gate",
+              "colors": [
+                "#1C3B5B",
+                "#E7A44A"
+              ],
+              "image": "/pets/hotel/ornamental/14-moon-gate-alcove.jpg",
+              "detail": "/pets/hotel/details/zen-moon-gate.jpg"
+            }
+          ]
+        },
+        {
+          "id": "travelposter",
+          "name": "Grand Tour",
+          "text": "A lakeside grand hotel in vintage travel-poster style.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/30-grand-tour-alcove.jpg",
+            "suite": "/pets/hotel/ornamental/30-grand-tour-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/30-grand-tour-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/30-grand-tour-divider.jpg"
+          },
+          "detail": "/pets/hotel/details/travelposter.jpg"
+        },
+        {
+          "id": "garden-pavilion",
+          "name": "Garden Pavilion",
+          "text": "Hydrangeas and a classical pavilion in the English countryside.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/34-garden-pavilion-alcove.jpg",
+            "suite": "/pets/hotel/ornamental/34-garden-pavilion-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/34-garden-pavilion-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/34-garden-pavilion-divider.jpg"
+          },
+          "detail": "/pets/hotel/details/garden-pavilion.jpg"
+        },
+        {
+          "id": "night-train",
+          "name": "Night Train",
+          "text": "Moonlit mountains beyond a sleeper carriage window.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/36-night-train-alcove.jpg",
+            "suite": "/pets/hotel/ornamental/36-night-train-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/36-night-train-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/36-night-train-divider.jpg"
+          },
+          "detail": "/pets/hotel/details/night-train.jpg"
+        },
+        {
+          "id": "library-cat",
+          "name": "Library Cat",
+          "text": "A sleeping tabby tucked among leather-bound books.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/35-library-cat-alcove.jpg",
+            "suite": "/pets/hotel/ornamental/35-library-cat-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/35-library-cat-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/35-library-cat-divider.jpg"
+          },
+          "detail": "/pets/hotel/details/library-cat.jpg"
+        },
+        {
+          "id": "cottage-hearth",
+          "name": "Cottage Hearth",
+          "text": "A brick fireplace beneath a warm oak mantel.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/43D-fireplace-cottage-oak-beam.jpg"
+          },
+          "detail": "/pets/hotel/details/cottage-hearth.jpg"
+        }
+      ]
     },
     {
-      "id": "botanical",
-      "name": "Botanical",
-      "text": "The easy elegance of an English garden.",
-      "suits": "For garden hotels and natural palettes."
-    },
-    {
-      "id": "woodblock",
-      "name": "Woodblock",
-      "text": "The expressive rhythm of Japanese print, reimagined for the room.",
-      "suits": "For minimal interiors and pale timber."
-    },
-    {
-      "id": "travelposter",
-      "name": "Grand Tour",
-      "text": "A sense of occasion, from travel's golden age.",
-      "suits": "For grand hotels and destination resorts."
+      "id": "novelties",
+      "name": "Novelties",
+      "designs": [
+        {
+          "id": "beach-wave",
+          "name": "Beach Wave",
+          "text": "Coral sunset, curling surf and a striped parasol.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/16-beach-wave-clean-v2.jpg",
+            "suite": "/pets/hotel/ornamental/16-out-of-office-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/16-out-of-office-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/16-out-of-office-divider.jpg"
+          },
+          "detail": "/pets/hotel/details/beach-wave.jpg"
+        },
+        {
+          "id": "pick-and-mix",
+          "name": "Pet Shop",
+          "text": "A striped sweetshop with jars of dog biscuits.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/01-pet-shop-non-named-v3.jpg",
+            "suite": "/pets/hotel/ornamental/01-pick-and-mix-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/01-pick-and-mix-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/01-pick-and-mix-divider.jpg"
+          },
+          "detail": "/pets/hotel/details/pick-and-mix.jpg"
+        },
+        {
+          "id": "dogs-seaside",
+          "name": "Dogs at the Seaside",
+          "text": "Dogs on a sandy beach beneath striped parasols.",
+          "images": {
+            "alcove": "/pets/hotel/ornamental/18-dogs-seaside-alcove.jpg",
+            "suite": "/pets/hotel/ornamental/18-dogs-at-the-seaside-suite.jpg",
+            "pantry": "/pets/hotel/ornamental/18-dogs-at-the-seaside-pantry.jpg",
+            "threshold": "/pets/hotel/ornamental/18-dogs-at-the-seaside-divider.jpg"
+          },
+          "detail": "/pets/hotel/details/dogs-seaside.jpg"
+        },
+        {
+          "id": "whole-dog",
+          "name": "Whole Dog",
+          "text": "Sculptural silhouettes in four breeds.",
+          "breeds": [
+            {
+              "id": "lounging-hound",
+              "name": "Lounging Hound",
+              "images": {
+                "alcove": "/pets/hotel/ornamental/03-whole-hound-v4.jpg",
+                "suite": "/pets/hotel/ornamental/03-whole-hound-suite.jpg"
+              },
+              "detail": "/pets/hotel/details/whole-dog-lounging-hound.jpg"
+            },
+            {
+              "id": "pug",
+              "name": "Pug",
+              "images": {
+                "alcove": "/pets/hotel/ornamental/04-whole-pug-v4.jpg",
+                "suite": "/pets/hotel/ornamental/04-whole-pug-suite.jpg"
+              },
+              "detail": "/pets/hotel/details/whole-dog-pug.jpg"
+            },
+            {
+              "id": "golden-retriever",
+              "name": "Golden Retriever",
+              "images": {
+                "alcove": "/pets/hotel/ornamental/05-whole-retriever-v4.jpg",
+                "suite": "/pets/hotel/ornamental/05-whole-retriever-suite.jpg"
+              },
+              "detail": "/pets/hotel/details/whole-dog-golden-retriever.jpg"
+            },
+            {
+              "id": "border-collie",
+              "name": "Border Collie",
+              "images": {
+                "alcove": "/pets/hotel/ornamental/06-whole-collie-v4.jpg",
+                "suite": "/pets/hotel/ornamental/06-whole-collie-suite.jpg"
+              },
+              "detail": "/pets/hotel/details/whole-dog-border-collie.jpg"
+            }
+          ]
+        }
+      ]
     }
   ],
   "heroSlides": [
     {
       "name": "Toile de Jouy · Alcove",
-      "pos": "50% 58%",
-      "alt": "Black Labrador asleep in a blue-and-cream Toile de Jouy Alcove with songbird and urn toppers in a panelled hotel bedroom",
-      "wide": { "src": "/pets/hotel/room-bespoke-alcove.jpg", "width": 1672, "height": 941 },
-      "tall": { "src": "/pets/hotel/room-bespoke-alcove-portrait.jpg", "width": 1122, "height": 1402 }
+      "pos": "42% 58%",
+      "portraitPos": "38% 55%",
+      "src": "/pets/hotel/hero/01-mayfair-toile-alcove.jpg",
+      "alt": "Spaniel asleep on a forest-green velvet bed inside a Toile de Jouy Alcove beside a hotel bed, tan leather weekender and camel coat",
+      "width": 1600,
+      "height": 1067
     },
     {
-      "name": "Chinoiserie · Suite",
+      "name": "Chinoiserie · Pantry",
+      "pos": "62% 66%",
+      "portraitPos": "65% 65%",
+      "src": "/pets/hotel/hero/03-paris-chinoiserie-pantry.jpg",
+      "alt": "Apricot poodle drinking from fluted stoneware bowls inside a sage Chinoiserie Pantry tucked into a sunlit Parisian hotel suite corner",
+      "width": 1600,
+      "height": 1067
+    },
+    {
+      "name": "Verdure Tapestry · Divider",
+      "pos": "48% 64%",
+      "portraitPos": "46% 62%",
+      "src": "/pets/hotel/hero/05-cotswolds-verdure-divider.jpg",
+      "alt": "Freestanding Verdure Tapestry Divider enclosing a plaid dog bed, sleeping spaniel and bowls in a country-house hotel suite beside a burgundy wheely case",
+      "width": 1600,
+      "height": 1067
+    },
+    {
+      "name": "Night Train · Suite",
       "pos": "50% 62%",
-      "alt": "Pug in a sage-green Chinoiserie Suite with blossom and two bowls in a city hotel bedroom",
-      "wide": { "src": "/pets/hotel/room-chinoiserie-suite.jpg", "width": 1672, "height": 941 },
-      "tall": { "src": "/pets/hotel/room-chinoiserie-suite-portrait.jpg", "width": 1122, "height": 1402 }
+      "portraitPos": "50% 58%",
+      "src": "/pets/hotel/hero/02-alpine-night-train-suite.jpg",
+      "alt": "Wire-haired dachshund resting on a tan leather bed beside two brushed-brass bowls inside a Night Train Suite beneath a twilight Alpine hotel window with a matte-black wheely suitcase",
+      "width": 1600,
+      "height": 1067
     },
     {
-      "name": "Grand Tour · Alcove",
-      "pos": "50% 75%",
-      "alt": "Fox terrier with its lead in a Grand Tour Alcove in a hotel lobby corner",
-      "wide": { "src": "/pets/hotel/room-travelposter-lobby.jpg", "width": 1672, "height": 941 },
-      "tall": { "src": "/pets/hotel/room-travelposter-lobby-portrait.jpg", "width": 1122, "height": 1402 }
+      "name": "Cane · Pantry",
+      "pos": "62% 58%",
+      "portraitPos": "64% 56%",
+      "src": "/pets/hotel/hero/04-mediterranean-cane-pantry.jpg",
+      "alt": "Vizsla beside stoneware bowls inside a Cane Pantry tucked into a sunlit Mediterranean stone hotel suite corner with a silver wheely case",
+      "width": 1600,
+      "height": 1067
     },
     {
-      "name": "Woodblock · Suite",
-      "pos": "50% 60%",
-      "alt": "Shiba Inu in a Woodblock Suite with two bowls in a hotel room with pale timber",
-      "wide": { "src": "/pets/hotel/room-woodblock-suite.jpg", "width": 1672, "height": 941 },
-      "tall": { "src": "/pets/hotel/room-woodblock-suite-portrait.jpg", "width": 1122, "height": 1402 }
+      "name": "Modern Graphic · Divider",
+      "pos": "50% 52%",
+      "portraitPos": "52% 48%",
+      "src": "/pets/hotel/hero/06-design-loft-modern-divider.jpg",
+      "alt": "Freestanding Modern Graphic Divider enclosing a sunlit loft corner with a lounging whippet on a bouclé bed, elevated bowls and navy wheely case",
+      "width": 1600,
+      "height": 1067
+    }
+  ],
+  "roomGallery": [
+    {
+      "caption": "Chinoiserie · Suite",
+      "image": {
+        "src": "/pets/hotel/ornamental/21-chinoiserie-room-suite.jpg",
+        "alt": "Small dog resting in a sage-green Chinoiserie Suite with a cream bed and two bowls",
+        "width": 1600,
+        "height": 1067
+      }
     },
     {
-      "name": "Botanical · Alcove",
-      "pos": "50% 60%",
-      "alt": "Tabby cat in a Botanical Alcove in a hotel room with a garden view",
-      "wide": { "src": "/pets/hotel/room-botanical-alcove.jpg", "width": 1672, "height": 941 },
-      "tall": { "src": "/pets/hotel/room-botanical-alcove-portrait.jpg", "width": 1122, "height": 1402 }
+      "caption": "Botanical · Alcove",
+      "image": {
+        "src": "/pets/hotel/ornamental/25-botanical-room-alcove.jpg",
+        "alt": "Tabby cat resting in a Botanical Alcove beside a hotel bed and tall window",
+        "width": 1600,
+        "height": 1067
+      }
+    },
+    {
+      "caption": "Cane · Suite",
+      "image": {
+        "src": "/pets/hotel/ornamental/28-cane-room-suite.jpg",
+        "alt": "Small dog resting in a Cane Suite with amber woven-print panels and two bowls",
+        "width": 1600,
+        "height": 1067
+      }
     }
   ],
   "size": {
-    "alcove": "approx. 115 × 64 cm · up to 75 cm high",
-    "suite": "approx. 163 × 51 cm · up to 75 cm high",
-    "pantry": "approx. 74 × 35 cm · 34 cm high",
-    "threshold": "95 cm high · 225 cm wide when straight"
+    "alcove": "approx. 115 × 64 cm",
+    "suite": "approx. 163 × 51 cm",
+    "pantry": "approx. 74 × 35 cm",
+    "threshold": "225 × 95 cm"
   },
   "price": {
     "alcove": "£395",
@@ -85,7 +450,7 @@
       "id": "alcove",
       "name": "The Alcove",
       "shortLabel": "Alcove",
-      "tagline": "Bed only.",
+      "tagline": "Bed surround.",
       "width": "approx. 115 cm",
       "depth": "approx. 64 cm",
       "height": "up to 75 cm",
@@ -94,13 +459,19 @@
       "price": "£395",
       "defaultImage": "/pets/hotel/bespoke-woodblock-alcove.jpg",
       "defaultImageAlt": "Woodblock Alcove around a pet bed",
-      "defaultImageNote": null
+      "defaultImageNote": null,
+      "image": {
+        "src": "/pets/hotel/ornamental/20-toile-alcove.jpg",
+        "alt": "Blue-and-cream Toile de Jouy Alcove around a cream pet bed",
+        "width": 1600,
+        "height": 1067
+      }
     },
     "suite": {
       "id": "suite",
       "name": "The Suite",
       "shortLabel": "Suite",
-      "tagline": "Bed, bowls and a toy.",
+      "tagline": "Bed and bowls.",
       "width": "approx. 163 cm",
       "depth": "approx. 51 cm",
       "height": "up to 75 cm",
@@ -109,13 +480,19 @@
       "price": "£475",
       "defaultImage": "/pets/hotel/bespoke-woodblock-suite.jpg",
       "defaultImageAlt": "Woodblock Suite around a pet bed, two bowls on a tray and a rope toy",
-      "defaultImageNote": null
+      "defaultImageNote": null,
+      "image": {
+        "src": "/pets/hotel/ornamental/21-chinoiserie-suite.jpg",
+        "alt": "Sage-green Chinoiserie Suite around a cream pet bed and two bowls",
+        "width": 1600,
+        "height": 1067
+      }
     },
     "pantry": {
       "id": "pantry",
       "name": "The Pantry",
       "shortLabel": "Pantry",
-      "tagline": "A compact, lower surround for a dedicated feeding corner.",
+      "tagline": "Feeding corner.",
       "width": "approx. 74 cm",
       "depth": "approx. 35 cm",
       "height": "34 cm",
@@ -124,22 +501,34 @@
       "price": "£245",
       "defaultImage": "/pets/hotel/structure-pantry.jpg",
       "defaultImageAlt": "3D felt form study of The Pantry feeding surround with splayed wings and pill-shaped lift cutout",
-      "defaultImageNote": null
+      "defaultImageNote": null,
+      "image": {
+        "src": "/pets/hotel/ornamental/24-modern-graphic-pantry.jpg",
+        "alt": "Modern Graphic Pantry with a pill-shaped lift cutout and two bowls",
+        "width": 1600,
+        "height": 1067
+      }
     },
     "threshold": {
       "id": "threshold",
-      "name": "Le Paravent",
-      "shortLabel": "Le Paravent",
-      "tagline": "Freestanding concertina room divider and pet gate.",
+      "name": "Divider",
+      "shortLabel": "Divider",
+      "tagline": "Freestanding room divider.",
       "width": "225 cm when straight",
       "depth": null,
       "height": "95 cm",
-      "fits": "Freestanding W-plan across doorways and suite thresholds",
-      "detail": "4 leaves, 3 alternating hinges. Zero drilling or wall fixings.",
+      "fits": "Freestanding W-plan room zoning",
+      "detail": "4 leaves, 3 alternating hinges. No drilling or wall fixings.",
       "price": "£545",
       "defaultImage": "/pets/hotel/structure-threshold.jpg",
-      "defaultImageAlt": "3D felt form study of Le Paravent freestanding four-leaf concertina screen with three alternating V-groove hinges",
-      "defaultImageNote": null
+      "defaultImageAlt": "3D felt form study of Divider freestanding four-leaf concertina screen with three alternating V-groove hinges",
+      "defaultImageNote": null,
+      "image": {
+        "src": "/pets/hotel/ornamental/22-linocut-divider.jpg",
+        "alt": "Freestanding Linocut Block Print Divider showing its four hinged panels",
+        "width": 1600,
+        "height": 1067
+      }
     }
   }
 }

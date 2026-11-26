@@ -1,40 +1,35 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getImageProps } from "next/image";
+import Image from "next/image";
 import data from "@/data/pets-hotel.json";
 import { usePrefersStill } from "@/lib/use-prefers-still";
+import styles from "./pets-hero.module.css";
 
-const SLIDES = data.heroSlides.map((s) => {
-  const common = { alt: s.alt, sizes: "100vw", quality: 90 };
-  return {
-    ...s,
-    wide: getImageProps({ ...common, ...s.wide }).props,
-    tall: getImageProps({ ...common, ...s.tall }).props,
-  };
-});
-const FIRST = 3000, HOLD = 4000; // ms: the first slide stays 3 s after it shows, each later slide 4 s
-const FADE = "opacity 1.2s ease-in-out, transform 1.8s ease-out";
+const SLIDES = data.heroSlides;
+const HOLD_MS = 2000;
+const TRANSITION_MS = 840;
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7f3eb]";
 
-/** Room scenes cross-fade in catalogue order, with a caption for the current scene. */
+/** Room scenes glide every 2 seconds with a quiet architectural dissolve and hairline progress rule. */
 export default function PetsHero() {
   const still = usePrefersStill();
   const [[cur, prev], setPair] = useState<[number, number | null]>([0, null]);
-  const [count, setCount] = useState(1); // slides on the page: each one is added when the one before it is loaded
+  const [count, setCount] = useState(2);
   const [first, setFirst] = useState(false);
-  const [held, setHeld] = useState(false); // pointer on the image, or the tab is hidden
-  const [focused, setFocused] = useState(false); // keyboard focus on a hero control
+  const [held, setHeld] = useState(false);
+  const [focused, setFocused] = useState(false);
   const seen = useRef(new Set<number>());
-  const done = useRef(new Set<number>()); // loaded and decoded slides
-  const wanted = useRef<number | null>(null); // the slide to show as soon as it is ready
-  const [moved, setMoved] = useState(false); // false until the first change
+  const done = useRef(new Set<number>());
+  const wanted = useRef<number | null>(null);
   const touch = useRef(0);
 
-  // A change starts only when its image is decoded.
   const show = (k: number) => {
-    if (!done.current.has(k)) { wanted.current = k; return; }
+    if (!done.current.has(k)) {
+      wanted.current = k;
+      return;
+    }
     wanted.current = null;
-    setMoved(true);
     setPair(([c]) => (k === c ? [c, null] : [k, c]));
   };
 
@@ -43,8 +38,10 @@ export default function PetsHero() {
     seen.current.add(k);
     img.decode().catch(() => {}).finally(() => {
       done.current.add(k);
-      if (k === 0) setFirst(true);
-      setCount((n) => Math.max(n, k + 2));
+      if (k === 0) {
+        setFirst(true);
+        setCount(SLIDES.length);
+      }
       if (wanted.current === k) show(k);
     });
   };
@@ -60,69 +57,115 @@ export default function PetsHero() {
     return () => document.removeEventListener("visibilitychange", vis);
   }, []);
 
-  // The slide below stays only for the length of the fade, so a step back fades too.
   useEffect(() => {
     if (prev === null) return;
-    const t = setTimeout(() => setPair(([c]) => [c, null]), 1300);
+    const t = setTimeout(() => setPair(([c]) => [c, null]), TRANSITION_MS);
     return () => clearTimeout(t);
   }, [cur, prev]);
 
+  const paused = still || held || focused || !first || SLIDES.length < 2;
+
   useEffect(() => {
-    if (SLIDES.length < 2 || still || held || focused || !first) return;
-    const t = setTimeout(() => show((cur + 1) % SLIDES.length), moved ? HOLD : FIRST);
+    if (paused) return;
+    const t = setTimeout(() => show((cur + 1) % SLIDES.length), HOLD_MS);
     return () => clearTimeout(t);
-  }, [cur, still, held, focused, first, moved]);
+  }, [cur, paused]);
 
   if (!SLIDES.length) return null;
 
   return (
-    <figure aria-roledescription="carousel" aria-label="Pet surrounds in hotel rooms"
-      onFocus={(e) => { if (e.target.matches(":focus-visible")) setFocused(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}>
-      <style>{"@keyframes pets-cap{from{opacity:0}to{opacity:1}}"}</style>
-      <div
-        className="relative w-full aspect-[4/5] md:aspect-auto md:h-[64vh] md:min-h-[460px] md:max-h-[700px] overflow-hidden bg-[#ece5d8]"
-        onMouseEnter={() => setHeld(true)}
-        onMouseLeave={() => setHeld(false)}
-        onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
-        onTouchEnd={(e) => {
-          const dx = e.changedTouches[0].clientX - touch.current;
-          if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1));
-        }}
-      >
+    <section
+      aria-roledescription="carousel"
+      aria-label="Pet surrounds in hotel rooms"
+      className={`relative isolate flex h-[82svh] min-h-[600px] max-h-[760px] items-end overflow-hidden bg-[#161310] sm:h-[calc(100svh-64px)] sm:min-h-[560px] sm:max-h-[840px] ${paused ? styles.paused : ""}`}
+      onFocus={(e) => { if (e.target.matches(":focus-visible")) setFocused(true); }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
+      onTouchEnd={(e) => {
+        const dx = e.changedTouches[0].clientX - touch.current;
+        if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1));
+      }}
+    >
+      <div className="absolute inset-x-0 top-0 isolate h-[76%] mask-[linear-gradient(#000_64%,#0009_72%,transparent)] sm:h-[83%] sm:mask-[linear-gradient(#000_62%,transparent)] lg:h-full lg:mask-none">
         {SLIDES.map((s, k) => {
           if (k >= count) return null;
-          const on = k === cur, under = k === prev;
+          const isCur = k === cur;
+          const isPrev = k === prev;
+          const stateClass = isCur
+            ? (prev !== null ? styles.entering : styles.active)
+            : isPrev
+              ? styles.leaving
+              : styles.hidden;
           return (
-            <picture key={s.wide.src} className="absolute inset-0"
-              style={{
-                zIndex: on ? 2 : under ? 1 : 0,
-                opacity: on || under ? 1 : 0,
-                transform: on || under ? "none" : "scale(1.03)",
-                transition: on && !still ? FADE : "none",
-              }}>
-              <source media="(max-width: 767px)" srcSet={s.tall.srcSet ?? s.tall.src} sizes="100vw" />
-              {/* A wide file on desktop, an upright file on a phone. */}
-              <img src={s.wide.src} srcSet={s.wide.srcSet} sizes="100vw" alt={on ? s.alt : ""} decoding="async"
-                fetchPriority={k === 0 ? "high" : undefined} ref={(el) => loaded(k, el)} onLoad={(e) => loaded(k, e.currentTarget)}
-                style={{ "--pos": s.pos } as React.CSSProperties}
-                className="h-full w-full object-cover object-center md:object-[var(--pos)]" />
-            </picture>
+            <div key={s.src} className={`${styles.slide} ${stateClass}`}>
+              <Image
+                src={s.src}
+                width={s.width}
+                height={s.height}
+                sizes="100vw"
+                quality={90}
+                alt={isCur ? s.alt : ""}
+                loading={k === 0 ? "eager" : undefined}
+                fetchPriority={k === 0 ? "high" : undefined}
+                ref={(el) => loaded(k, el)}
+                onLoad={(e) => loaded(k, e.currentTarget)}
+                className={styles.img}
+                style={{
+                  "--portrait-pos": s.portraitPos,
+                  "--wide-pos": s.pos,
+                } as React.CSSProperties}
+              />
+            </div>
           );
         })}
       </div>
-      <figcaption className="mx-auto flex min-h-11 max-w-7xl flex-col items-start gap-x-4 px-4 md:flex-row md:flex-wrap md:items-center md:justify-between md:px-12">
-        <span aria-live="polite" className="pt-3 text-[11px] tracking-[0.12em] uppercase text-[#716a5e] md:py-2">
-          <span key={cur} style={still ? undefined : { animation: "pets-cap .5s ease" }}>{SLIDES[cur].name}</span>
-        </span>
-        {SLIDES.length > 1 && <span className="-ml-3 flex max-w-full flex-wrap md:ml-0">
-          {SLIDES.map((s, k) => (
-            <button key={s.wide.src} type="button" onClick={() => go(k)} aria-label={`Show slide ${k + 1}: ${s.name}`} aria-current={k === cur || undefined}
-              className="size-11 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#2f4170]">
-              <span className={`block w-4 ${k === cur ? "h-[2px] bg-[#1b1915]" : "h-px bg-[#716a5e]/60"}`} />
-            </button>
-          ))}
-        </span>}
-      </figcaption>
-    </figure>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161310]/80 via-[#161310]/26 to-[#161310]/10" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block md:bg-gradient-to-tr md:from-[#161310]/74 md:via-[#161310]/22 to-transparent" />
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-x-8 px-4 pb-8 md:px-12 md:pb-12 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <h1 className="max-w-2xl font-display text-[38px] leading-[1.02] font-light tracking-[-0.02em] text-[#f7f3eb] max-[399px]:text-[35px] max-[359px]:text-[32px] sm:text-[52px] lg:text-[66px]">
+            Pet hospitality,<br /><em className="italic text-[#efe4d0]">tailored to your rooms.</em>
+          </h1>
+          <p className="mt-3 max-w-md text-[15px] leading-[1.55] text-[#f7f3eb]/85 sm:max-w-none md:text-[17px]">
+            Printed PET felt surrounds and dividers. Freestanding, no fixings.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-3 md:gap-4">
+            <a id="hero-enquire" href="#enquire" className={`inline-flex min-h-11 items-center whitespace-nowrap bg-[#f5f0e7] px-2.5 text-[12px] font-medium tracking-[0.04em] text-[#1b1915] transition-colors hover:bg-white motion-reduce:transition-none md:px-5 md:tracking-[0.12em] md:uppercase ${focus}`}>Get a quote</a>
+            <a href="#collection" className={`inline-flex min-h-11 items-center whitespace-nowrap border border-[#f5f0e7]/60 px-2.5 text-[12px] font-medium tracking-[0.04em] text-[#f7f3eb] transition-colors hover:border-[#f5f0e7] hover:bg-[#f5f0e7]/10 motion-reduce:transition-none md:px-5 md:tracking-[0.12em] md:uppercase ${focus}`}>View designs</a>
+            <p className="text-[13px] tracking-[0.04em] text-[#f7f3eb]/80 md:ml-2">From {data.price.pantry} ex VAT</p>
+          </div>
+        </div>
+        <div className="mt-4 self-start text-[#f7f3eb] lg:mt-0 lg:self-end lg:text-right lg:whitespace-nowrap">
+          <p key={SLIDES[cur].src} aria-live="polite" className={`${styles.caption} text-[11px] tracking-[0.14em] uppercase text-[#f7f3eb]/90`}>
+            {SLIDES[cur].name}
+          </p>
+          {SLIDES.length > 1 && (
+            <div className="mt-2.5 flex items-center gap-1.5 lg:justify-end">
+              {SLIDES.map((s, k) => (
+                <button
+                  key={s.src}
+                  type="button"
+                  onClick={() => go(k)}
+                  aria-label={`Show slide ${k + 1}: ${s.name}`}
+                  aria-current={k === cur || undefined}
+                  className="group relative flex h-8 w-7 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#f7f3eb]"
+                >
+                  <span className="relative block h-[1.5px] w-full overflow-hidden bg-[#f7f3eb]/30 transition-colors group-hover:bg-[#f7f3eb]/55">
+                    {k === cur && (
+                      <span
+                        key={`${cur}-${k}`}
+                        className={`${styles.progressFill} absolute inset-0 block bg-[#f7f3eb]`}
+                      />
+                    )}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
