@@ -13,8 +13,10 @@ import {
   SHOP_COPY,
   SIZE_ORDER,
   formatGbp,
+  getColorway,
   getDesignById,
   getFormatImage,
+  isSizeAvailableForDesign,
   sanitizePetName,
   type CheckoutItemInput,
   type CreateCheckoutRequest,
@@ -53,9 +55,11 @@ function readBag(snapshot: string | null): BagLine[] {
       if (!line || typeof line.designId !== "string" || !line.sizeId || !SIZE_ORDER.includes(line.sizeId)) return [];
       const design = getDesignById(line.designId);
       const { quantity } = line;
-      if (!design || typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > maxQuantity) return [];
+      if (!design || !isSizeAvailableForDesign(design, line.sizeId) || typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > maxQuantity) return [];
       const breed = DOG_BREEDS.find((option) => option === line.breed);
       if (design.requiresBreed && !breed) return [];
+      const colorway = getColorway(design, line.colorway);
+      if (line.colorway !== undefined && !colorway) return [];
       const storedName = typeof line.petName === "string" ? line.petName.slice(0, MAX_PET_NAME_LENGTH) : "";
       const personalised = line.personalised ?? Boolean(sanitizePetName(storedName));
       return [{
@@ -65,6 +69,7 @@ function readBag(snapshot: string | null): BagLine[] {
         quantity,
         personalised: personalised === true,
         petName: personalised === true ? storedName : "",
+        ...(colorway && { colorway: colorway.id }),
         ...(design.requiresBreed && breed && { breed }),
         ...(typeof line.note === "string" && line.note.trim() && { note: line.note.trim().slice(0, 160) }),
       }];
@@ -94,8 +99,8 @@ export function addBagItem(item: CheckoutItemInput) {
   const items = readBag(getBagSnapshot());
   const matching = item.personalised ? -1 : items.findIndex((line) =>
     line.designId === item.designId && line.sizeId === item.sizeId &&
-    !line.personalised && line.breed === item.breed && line.note === item.note &&
-    line.quantity < maxQuantity,
+    !line.personalised && line.colorway === item.colorway && line.breed === item.breed && line.note === item.note &&
+    line.quantity + item.quantity <= maxQuantity,
   );
   writeBag(matching === -1
     ? [...items, { ...item, id: crypto.randomUUID() }]
@@ -150,8 +155,8 @@ export default function CartDrawer({ open, onClose, items }: {
     setLoading(true);
     setError("");
     const request: CreateCheckoutRequest = {
-      items: items.map(({ designId, sizeId, quantity, personalised, petName, breed, note }) => ({
-        designId, sizeId, quantity, personalised, petName: sanitizePetName(petName), breed, note,
+      items: items.map(({ designId, sizeId, quantity, personalised, petName, colorway, breed, note }) => ({
+        designId, sizeId, quantity, personalised, petName: sanitizePetName(petName), colorway, breed, note,
       })),
       acceptedPersonalisedTerms: accepted,
       ...(orderNote.trim() && { orderNote: orderNote.trim() }),
@@ -202,11 +207,12 @@ export default function CartDrawer({ open, onClose, items }: {
                 const design = getDesignById(item.designId);
                 if (!design) return null;
                 const size = PETS_SIZES[item.sizeId];
+                const colorway = getColorway(design, item.colorway);
                 const nameFee = item.personalised ? PERSONALISATION_FEE_PENCE : 0;
                 return (
                   <li key={item.id} className="grid grid-cols-[4.25rem_1fr] gap-3 py-5 sm:grid-cols-[6rem_1fr] sm:gap-4">
                     <Image
-                      src={getFormatImage(design, item.sizeId)}
+                      src={getFormatImage(design, item.sizeId, false, item.breed, item.colorway)}
                       alt=""
                       width={120}
                       height={100}
@@ -217,7 +223,7 @@ export default function CartDrawer({ open, onClose, items }: {
                         <h3 className="font-display text-[22px] leading-tight font-light">{design.name}</h3>
                         <p className="text-sm font-medium tabular-nums">{formatGbp((size.pricePence + nameFee) * item.quantity)}</p>
                       </div>
-                      <p className="mt-1 text-sm text-[#5f5448]">{size.name} · {item.personalised ? "Pet-name personalisation" : item.breed ? "Custom breed" : "Standard"}</p>
+                      <p className="mt-1 text-sm text-[#5f5448]">{[size.name, colorway?.label, item.personalised ? "Pet-name personalisation" : item.breed ? "Custom breed" : "Standard"].filter(Boolean).join(" · ")}</p>
                       {item.personalised && <p className="mt-1 text-xs text-[#5f5448]">Includes +{formatGbp(nameFee)} per surround</p>}
                       {item.breed && <p className="mt-1 text-sm break-words text-[#5f5448]">{item.breed === DOG_BREEDS.at(-1) ? "Other breed" : item.breed}{item.note ? ` · ${item.note}` : ""}</p>}
 
@@ -265,7 +271,7 @@ export default function CartDrawer({ open, onClose, items }: {
                 {personalisationPence > 0 && <div className="flex justify-between gap-4 text-xs text-[#5f5448]"><dt>Pet-name personalisation included above</dt><dd>+{formatGbp(personalisationPence)}</dd></div>}
                 <div className="flex justify-between gap-4"><dt>{SHIPPING_CONFIG.displayLabel}</dt><dd>{shippingPrice}</dd></div>
               </dl>
-              <p className="mt-2 text-xs leading-relaxed text-[#5f5448]">{SHOP_COPY.leadTimeNote} {SHOP_COPY.notIncludedNote}</p>
+              <p className="mt-2 text-xs leading-relaxed text-[#5f5448]">{SHOP_COPY.leadTimeNote} {SHOP_COPY.christmasCutoffNote} {SHOP_COPY.notIncludedNote}</p>
 
               <div className="mt-5 border border-[#d8d0c1] bg-[#f5f0e7] p-3.5">
                 <p className={`${smallLabel} text-[#2f4170]`}>Personalisation &amp; returns</p>

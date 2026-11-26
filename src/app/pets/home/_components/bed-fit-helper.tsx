@@ -72,6 +72,23 @@ export default function BedFitHelper() {
             );
           })}
         </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {(["pantry", "threshold"] as const).map((id) => {
+            const size = PETS_SIZES[id];
+            return (
+              <article key={id} className="border border-[#d8d0c1] bg-[#f5f0e7] p-4 sm:p-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-3xl font-light">{size.name}</h3>
+                  <p className="font-display text-2xl">{size.priceDisplay}</p>
+                </div>
+                <p className="mt-2 text-sm font-medium text-[#2f4170]">{size.fit}</p>
+                <p className="mt-1 text-sm leading-relaxed text-[#514638]">{size.tagline}</p>
+                <p className="mt-2 text-xs leading-relaxed text-[#5f5448]">{size.widthCm}{id === "threshold" ? " when straight" : ` W · ${size.depthCm} D`} · {size.heightCm} H</p>
+                <div className="mt-2"><PriceNotes /></div>
+              </article>
+            );
+          })}
+        </div>
         <a href="#personalise" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#2f4170] underline underline-offset-4">
           Choose your size in the studio <ArrowRight size={15} aria-hidden="true" />
         </a>

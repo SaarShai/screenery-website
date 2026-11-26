@@ -88,7 +88,7 @@ export default function ConfirmedClient({ sessionId }: { sessionId: string }) {
               <li key={index} className="flex flex-wrap items-start justify-between gap-x-5 gap-y-2 py-4">
                 <div>
                   <p className="font-display text-2xl leading-tight">{item.designName ?? item.description}</p>
-                  <p className="mt-1 text-sm text-[#514638]">{[item.sizeName, `Qty ${item.quantity}`].filter(Boolean).join(" · ")}</p>
+                  <p className="mt-1 text-sm text-[#514638]">{[item.sizeName, item.colorwayLabel, `Qty ${item.quantity}`].filter(Boolean).join(" · ")}</p>
                   <p className="text-sm text-[#514638]">{item.personalised ? `Personalised · Pet’s name to print: ${item.petName}` : item.breed ? "Personalised · Custom breed" : "Standard"}</p>
                   {item.breed && <p className="text-sm text-[#514638]">Breed: {item.breed === DOG_BREEDS.at(-1) ? "Other breed" : item.breed}</p>}
                 </div>
@@ -102,7 +102,7 @@ export default function ConfirmedClient({ sessionId }: { sessionId: string }) {
 
           <dl className="space-y-2 border-y border-[#d8d0c1] py-4 text-sm tabular-nums">
             <div className="flex justify-between gap-4"><dt>Items subtotal (inc. VAT)</dt><dd>{formatGbp(summary.amountSubtotalPence)}</dd></div>
-            <div className="flex justify-between gap-4"><dt>Tracked courier</dt><dd>{formatGbp(summary.amountShippingPence)}</dd></div>
+            <div className="flex justify-between gap-4"><dt>Tracked courier</dt><dd>{summary.amountShippingPence === 0 ? "Free" : formatGbp(summary.amountShippingPence)}</dd></div>
             <div className="flex items-baseline justify-between gap-4"><dt className="font-medium">{paid ? "Total paid (inc. VAT)" : "Order total (inc. VAT)"}</dt><dd className="font-display text-3xl">{formatGbp(summary.amountTotalPence)}</dd></div>
           </dl>
           {shipping.length > 0 && (

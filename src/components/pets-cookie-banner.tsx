@@ -46,7 +46,7 @@ export function PetsCookieSettings() {
   );
 }
 
-export default function PetsCookieBanner({ aboveMobileBar = false }: { aboveMobileBar?: boolean }) {
+export default function PetsCookieBanner({ docked = false }: { docked?: boolean }) {
   const choice = usePetsCookieConsent();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -72,13 +72,17 @@ export default function PetsCookieBanner({ aboveMobileBar = false }: { aboveMobi
   return (
     <aside
       aria-labelledby="pets-cookie-title"
-      className={`fixed inset-x-3 z-50 border border-[#d8d0c1] bg-[#faf7f1] p-4 font-sans text-[#1a1714] shadow-[0_8px_32px_#1a171426] md:right-auto md:bottom-5 md:left-5 md:max-w-md md:p-5 ${aboveMobileBar ? "bottom-[calc(5rem+env(safe-area-inset-bottom))]" : "bottom-3"}`}
+      className={`border-t border-[#d8d0c1] bg-[#faf7f1] font-sans text-[#1a1714] ${docked ? "" : "fixed inset-x-0 bottom-0 z-50 pb-[env(safe-area-inset-bottom)]"}`}
     >
-      <h2 id="pets-cookie-title" className="font-display text-2xl font-light">Cookies on Screenery</h2>
-      <p className="mt-1.5 text-xs leading-relaxed text-[#514638] sm:text-sm">Essential storage keeps your bag working. With your permission, we can also use optional cookies for analytics and marketing. <Link href="/pets/home/privacy" className="font-medium underline underline-offset-2">Privacy &amp; cookies</Link></p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => choose("essential")} className="min-h-11 border border-[#8b7355] px-2 py-2 text-xs font-medium hover:bg-[#ece5d8] sm:text-sm">Essential only</button>
-        <button type="button" onClick={() => choose("all")} className="min-h-11 border border-[#8b7355] px-2 py-2 text-xs font-medium hover:bg-[#ece5d8] sm:text-sm">Allow all cookies</button>
+      <div className="mx-auto items-center justify-between gap-5 px-4 py-2 sm:flex sm:px-8 lg:max-w-[85rem] lg:px-12">
+        <div>
+          <h2 id="pets-cookie-title" className="text-sm font-medium">Cookies on Screenery</h2>
+          <p className="text-xs leading-snug text-[#514638]">Essential cookies keep your bag working. Optional cookies support analytics and marketing. <Link href="/pets/home/privacy" className="font-medium whitespace-nowrap underline underline-offset-2">Privacy &amp; cookies</Link></p>
+        </div>
+        <div className="mt-1.5 grid shrink-0 grid-cols-2 gap-2 sm:mt-0">
+          <button type="button" onClick={() => choose("essential")} className="min-h-11 border border-[#8b7355] px-2 py-2 text-xs font-medium hover:bg-[#ece5d8] sm:px-3">Essential only</button>
+          <button type="button" onClick={() => choose("all")} className="min-h-11 border border-[#8b7355] px-2 py-2 text-xs font-medium hover:bg-[#ece5d8] sm:px-3">Allow all cookies</button>
+        </div>
       </div>
     </aside>
   );

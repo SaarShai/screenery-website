@@ -17,6 +17,7 @@ export const dynamic = "force-dynamic";
 const support = `mailto:${COMPANY_INFO.supportEmail}`;
 
 export default function PetsDeliveryReturns() {
+  const shippingPence = gbShippingPence();
   return (
     <main className="min-h-screen bg-[#f5f0e7] text-[#1b1915] [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-[#705336] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4">
       <div className="mx-auto max-w-3xl px-6 pb-14 pt-10 sm:px-12 sm:pt-16">
@@ -32,11 +33,13 @@ export default function PetsDeliveryReturns() {
         <article className="mt-9 space-y-7 border-t border-[#d8d0c1] pt-7 leading-relaxed text-[#47423a] [&_h2]:[font-family:var(--font-display),Georgia,serif] [&_h2]:mb-2 [&_h2]:text-2xl [&_h2]:text-[#1b1915] [&_h3]:mt-4 [&_h3]:font-semibold">
           <section id="delivery">
             <h2>Delivery and unpacking</h2>
-            <p>We make your surround to order in Britain and aim to dispatch it within <strong>two to three weeks</strong>. Tracked courier delivery to mainland Great Britain costs <strong>{formatGbp(gbShippingPence())}</strong> per order. You’ll see the delivery charge before payment.</p>
+            <p>We make your surround to order in Britain and aim to dispatch it within <strong>two to three weeks</strong>. {shippingPence === 0
+              ? <>Tracked courier delivery across mainland Great Britain is <strong>free on every order</strong>.</>
+              : <>Tracked courier delivery to mainland Great Britain costs <strong>{formatGbp(shippingPence)}</strong> per order. You’ll see the delivery charge before payment.</>}</p>
             <p className="mt-3">Your surround arrives as one hinged piece in a protective carton and stands without tools or wall fixings. The Alcove, Suite and Compact come with three toppers. {SHOP_COPY.notIncludedNote} Keep the carton if you can, in case you need to send the surround back.</p>
           </section>
           <section id="returns">
-            <h2>Returns</h2>
+            <h2>14-day money-back guarantee &amp; returns</h2>
             <h3>Standard, unpersonalised surrounds</h3>
             <ol className="mt-2 list-decimal space-y-2 pl-5 marker:font-medium">
               <li>Email <a href={support}>{COMPANY_INFO.supportEmail}</a> within 14 calendar days starting the day after delivery. Include your order reference and tell us which items you want to return. You can use our <Link href="/pets/terms#cancellation">optional cancellation form</Link>.</li>

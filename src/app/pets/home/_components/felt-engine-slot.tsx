@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import Image from "next/image";
-import { FORMAT_REFERENCE_IMAGES, PETS_SIZES, SHOP_COPY, getFormatImage, type ShopDesign, type SizeId } from "@/data/pets-shop";
+import { FORMAT_REFERENCE_IMAGES, PETS_SIZES, SHOP_COPY, getColorway, getFormatImage, type ShopColorway, type ShopDesign, type SizeId } from "@/data/pets-shop";
 import { field, smallLabel } from "./shop-details";
 
 /** The selected catalog design and size are the inputs for the approved FeltViewer.
@@ -13,6 +13,8 @@ export interface FeltEngineSlotProps {
   size: SizeId;
   personalised: boolean;
   petName?: string;
+  breed?: string;
+  colorway?: ShopColorway;
 }
 
 const views = [
@@ -29,12 +31,13 @@ const beds = [
 ];
 
 export function NamePlaque({ design, name }: { design: ShopDesign; name: string }) {
+  const shape = design.id === "patchwork" ? "rounded-sm" : "rounded-[45%]";
   return (
     <span
-      className="inline-grid min-h-14 max-w-full min-w-28 place-items-center rounded-[45%] border border-current px-2 py-1.5 shadow-[inset_0_0_0_2px_#ffffff50,0_3px_10px_#1a17142b]"
+      className={`inline-grid min-h-14 max-w-full min-w-28 place-items-center border border-current px-2 py-1.5 shadow-[inset_0_0_0_2px_#ffffff50,0_3px_10px_#1a17142b] ${shape}`}
       style={{ backgroundColor: design.plaqueBgHex, color: design.inkHex }}
     >
-      <span className="grid min-h-9 w-full place-items-center rounded-[45%] border border-dashed border-current/55 px-3 py-1 text-center font-display text-xl leading-tight break-all italic sm:text-2xl">
+      <span className={`grid min-h-9 w-full place-items-center border border-dashed border-current/55 px-3 py-1 text-center font-display text-xl leading-tight break-all italic sm:text-2xl ${shape}`}>
         {name || <span className="sr-only">Blank name plaque</span>}
       </span>
     </span>
@@ -125,7 +128,7 @@ function StructurePlan({ size }: { size: "pantry" | "threshold" }) {
         </svg>
       ) : (
         <svg viewBox="0 0 250 79" role="img" aria-labelledby={labelId} className="w-full bg-[#faf7f1]">
-          <title id={labelId}>Le Paravent top view showing four leaves on three alternating hinges and a 225 cm straight span</title>
+          <title id={labelId}>{spec.name} top view showing four leaves on three alternating hinges and a 225 cm straight span</title>
           <polyline points={divider.map((point) => point.join(",")).join(" ")} stroke="#2f4170" strokeWidth="2.4" strokeLinejoin="round" fill="none" />
           {divider.slice(1, 4).map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.9" fill="#faf7f1" stroke="#2f4170" strokeWidth=".8" />)}
           <path d="M 12.5 54 V 62 M 12.5 58 H 237.5 M 237.5 54 V 62" stroke="#8b7355" strokeWidth=".6" fill="none" />
@@ -139,21 +142,38 @@ function StructurePlan({ size }: { size: "pantry" | "threshold" }) {
   );
 }
 
-export default function FeltEngineSlot({ design, size, personalised, petName = "" }: FeltEngineSlotProps) {
+export default function FeltEngineSlot({ design, size, personalised, petName = "", breed = "", colorway }: FeltEngineSlotProps) {
   const [view, setView] = useState<(typeof views)[number][0]>("studio");
-  const dedicated = personalised && !petName && design.personalisedImages?.[size];
-  const studioImage = getFormatImage(design, size, Boolean(dedicated));
-  const structureReference = !dedicated && !design.images[size] && FORMAT_REFERENCE_IMAGES[size];
-  const roomImage = design.id === "chinoiserie" ? "/pets/hotel/room-chinoiserie-suite.jpg" : design.images.room;
+  const studioImage = getFormatImage(design, size, personalised && !petName, breed, colorway?.id);
+  const dedicated = personalised && studioImage === design.personalisedImages?.[size];
+  const structureReference = studioImage === FORMAT_REFERENCE_IMAGES[size];
+  const defaultColorway = !colorway || colorway === getColorway(design);
+  const breedPhotos = design.breedImages?.[breed];
+  const alcoveRoomImage = colorway?.roomAlcove ?? breedPhotos?.room ?? (defaultColorway ? design.roomImages?.alcove : undefined);
+  const formatRoomImage = size === "alcove" ? alcoveRoomImage : defaultColorway ? design.roomImages?.[size] : undefined;
+  const roomImage = formatRoomImage ?? alcoveRoomImage ?? design.images.room;
+  const formatName = PETS_SIZES[size].name;
+  const roomReference = alcoveRoomImage
+    ? `Alcove room reference shown for ${formatName}. `
+    : roomImage ? "Room reference. Surround sizes may vary. "
+    : colorway ? "Alcove studio view shown. A room view for this colourway is coming. "
+    : "Toile de Jouy room reference. This design’s room view is coming. ";
   const nameImage = design.id === "chinoiserie" ? "/pets/home/name-chinoiserie.jpg" : "/pets/hotel/name-toppers-toile.jpg";
-  const source = view === "room" ? roomImage ?? "/pets/home/room-toile.jpg" : view === "name" ? nameImage : studioImage;
-  const alt = view === "room"
-    ? `${roomImage ? design.name : "Toile de Jouy"} surround in a furnished room`
-    : view === "name" ? "Reference image of a printed pet-name plaque" : structureReference ? "Printed PET felt detail" : `${design.name} surround, studio visualisation`;
+  const showNamedPhoto = dedicated && (view === "studio" || view === "name");
+  const source = view === "room" ? roomImage ?? colorway?.studioAlcove ?? "/pets/home/room-toile.jpg"
+    : view === "name" && !showNamedPhoto && !colorway ? nameImage : studioImage;
+  const variant = colorway?.label ?? (breedPhotos && [breedPhotos.alcove, breedPhotos.suite, breedPhotos.room].includes(source) ? breed : undefined);
+  const photoName = variant ? `${design.name}, ${variant}` : design.name;
+  const alt = view === "room" && (roomImage || !colorway)
+    ? `${roomImage ? photoName : "Toile de Jouy"} surround in a furnished room`
+    : showNamedPhoto ? `${photoName} surround with ${design.samplePetName} printed on the felt`
+    : view === "name" && !colorway ? "Reference image of a printed pet-name plaque"
+    : view === "studio" && structureReference ? "Printed PET felt detail" : `${photoName} surround, studio visualisation`;
+  const usesAlcoveReference = !dedicated && (!design.images[size] || (size !== "alcove" && studioImage === colorway?.studioAlcove));
   const studioReference = structureReference
     ? "Felt detail reference. See the floor plan for the selected format. "
-    : size === "compact" && !design.images.compact && !dedicated
-    ? "Alcove reference shown. Check the floor plan for Compact dimensions. "
+    : usesAlcoveReference
+    ? `Alcove reference shown. Check the floor plan for ${formatName} dimensions. `
     : design.isPlaceholder ? "Collection artwork preview. Check the floor plan for the selected size. " : "";
 
   return (
@@ -175,7 +195,7 @@ export default function FeltEngineSlot({ design, size, personalised, petName = "
         <figure>
           <div className="relative aspect-[3/2] overflow-hidden bg-[#ece5d8]">
             <Image src={source} alt={alt} fill sizes="(min-width: 1024px) 52vw, (min-width: 640px) 90vw, 100vw" className="object-cover" />
-            {personalised && view !== "room" && !(view === "studio" && dedicated) && (
+            {personalised && view !== "room" && !showNamedPhoto && (
               <div className="absolute right-3 bottom-3 max-w-[calc(100%-1.5rem)] text-right sm:right-5 sm:bottom-5">
                 <p className="mb-1 inline-block bg-[#faf7f1] px-2 py-1 text-[11px] font-medium text-[#473d31]">{petName ? "Your plaque preview" : `Example personalised preview (${design.samplePetName})`}</p>
                 <div><NamePlaque design={design} name={petName || design.samplePetName} /></div>
@@ -184,10 +204,9 @@ export default function FeltEngineSlot({ design, size, personalised, petName = "
           </div>
           <figcaption className="mt-3 text-xs leading-relaxed text-[#5f5448]">
             {view === "studio" && studioReference}
-            {view === "studio" && dedicated && `Example personalised preview (${design.samplePetName}). `}
-            {view === "room" && (roomImage ? "Room reference. Surround sizes may vary. " : "Toile de Jouy room reference. This design’s room view is coming. ")}
-            {view === "name" && design.id !== "chinoiserie" && "Toile de Jouy detail shown for reference. "}
-            {view === "name" && design.id === "chinoiserie" && "Chinoiserie room reference with Margot printed on the plaque. "}
+            {showNamedPhoto && `Example personalised preview (${design.samplePetName}). `}
+            {view === "room" && !formatRoomImage && roomReference}
+            {view === "name" && !showNamedPhoto && !colorway && (design.id === "chinoiserie" ? "Chinoiserie room reference with Margot printed on the plaque. " : "Toile de Jouy detail shown for reference. ")}
             {SHOP_COPY.visualisationNote}
           </figcaption>
         </figure>

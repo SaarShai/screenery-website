@@ -13,7 +13,7 @@ import { heading, primaryButton, shell, shippingSurcharge, smallLabel } from "./
 const navigation = [
   ["#collection", "Shop designs"],
   ["#personalise", "Personalise"],
-  ["#object", "How it’s made"],
+  ["#object", "Material & care"],
   ["#sizes", "Sizes & fit"],
   ["#questions", "Questions"],
 ];
@@ -77,9 +77,9 @@ export default function ShopClient({ hero, children, footer }: {
   }
 
   return (
-    <div className="bg-[#f5f0e7] pb-[calc(4rem+env(safe-area-inset-bottom))] font-sans font-light text-[#1a1714] md:pb-0 [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[#2f4170]">
+    <div className="flex h-dvh flex-col bg-[#f5f0e7] font-sans font-light text-[#1a1714] [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[#2f4170]">
       <a href="#shop-main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-[#faf7f1] focus:px-4 focus:py-3">Skip to shop</a>
-      <header className="sticky top-0 z-40 border-b border-[#d8d0c1] bg-[#f5f0e7]">
+      <header className="relative z-40 shrink-0 border-b border-[#d8d0c1]">
         <div className={`${shell} flex min-h-16 items-center justify-between gap-4 lg:min-h-[4.5rem]`}>
           <Link href="/pets/home" aria-label="Screenery Pets home" className="flex shrink-0 items-center gap-3 py-2">
             <Image src="/images/screenery-logo-dark.svg" alt="Screenery" width={200} height={41} className="h-5 w-auto sm:h-6" />
@@ -95,31 +95,35 @@ export default function ShopClient({ hero, children, footer }: {
             </button>
           </div>
         </div>
-        <nav aria-label="Shop navigation" className="flex min-h-11 items-center gap-3 overflow-x-auto border-t border-[#d8d0c1] px-5 text-[11px] font-medium [scrollbar-width:none] sm:gap-5 sm:px-8 sm:text-xs md:px-12 lg:hidden [&::-webkit-scrollbar]:hidden">
+        <nav aria-label="Shop navigation" className="flex min-h-11 items-center gap-2 overflow-x-auto border-t border-[#d8d0c1] px-3 text-[11px] font-medium whitespace-nowrap [scrollbar-width:none] max-sm:justify-between sm:gap-5 sm:px-8 sm:text-xs md:px-12 lg:hidden [&::-webkit-scrollbar]:hidden">
           {navigation.map(([href, label]) => <a key={href} href={href} className="flex min-h-11 shrink-0 items-center hover:text-[#2f4170]">{label}</a>)}
           <Link href="/pets" className="flex min-h-11 shrink-0 items-center text-[#2f4170] min-[370px]:hidden">For hotels</Link>
         </nav>
       </header>
 
-      <main id="shop-main">
-        {hero}
-        <BeforeAfter />
-        <PersonaliserStudio onAdd={addToBag} />
-        {children}
-      </main>
-      {footer}
+      <div className="relative min-h-0 flex-1 overflow-y-auto motion-safe:scroll-smooth">
+        <main id="shop-main">
+          {hero}
+          <BeforeAfter />
+          <PersonaliserStudio onAdd={addToBag} />
+          {children}
+        </main>
+        {footer}
+      </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 flex min-h-16 items-center justify-between gap-3 border-t border-[#d8d0c1] bg-[#faf7f1] px-4 pt-2 pb-[calc(.5rem+env(safe-area-inset-bottom))] md:hidden">
-        <div>
-          <p className="text-sm font-medium">{count ? `${count} ${count === 1 ? "item" : "items"} in your bag` : `From ${PETS_SIZES.pantry.priceDisplay} inc. VAT`}</p>
-          <p className="text-[11px] leading-tight text-[#5f5448]">{shippingSurcharge}</p>
+      <div className="shrink-0 bg-[#faf7f1] pb-[env(safe-area-inset-bottom)]">
+        <PetsCookieBanner docked />
+        <div className="flex min-h-16 items-center justify-between gap-3 border-t border-[#d8d0c1] px-4 py-2 md:hidden">
+          <div>
+            <p className="text-sm font-medium">{count ? `${count} ${count === 1 ? "item" : "items"} in your bag` : `From ${PETS_SIZES.pantry.priceDisplay} inc. VAT`}</p>
+            <p className="text-[11px] leading-tight text-[#5f5448]">{shippingSurcharge} · 14-day returns</p>
+          </div>
+          {count
+            ? <button type="button" aria-haspopup="dialog" onClick={() => setBagOpen(true)} className={`${primaryButton} min-h-11 shrink-0 px-3 py-2`}>View bag <ArrowRight size={15} aria-hidden="true" /></button>
+            : <a href="#collection" className={`${primaryButton} min-h-11 shrink-0 px-3 py-2`}>Shop designs <ArrowRight size={15} aria-hidden="true" /></a>}
         </div>
-        {count
-          ? <button type="button" aria-haspopup="dialog" onClick={() => setBagOpen(true)} className={`${primaryButton} min-h-11 shrink-0 px-3 py-2`}>View bag <ArrowRight size={15} aria-hidden="true" /></button>
-          : <a href="#collection" className={`${primaryButton} min-h-11 shrink-0 px-3 py-2`}>Shop designs <ArrowRight size={15} aria-hidden="true" /></a>}
       </div>
       <CartDrawer open={bagOpen} onClose={() => setBagOpen(false)} items={items} />
-      <PetsCookieBanner aboveMobileBar />
     </div>
   );
 }

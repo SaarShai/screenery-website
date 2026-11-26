@@ -8,8 +8,10 @@
  * read directly from here.
  */
 
+import { OPTIONAL_CATALOG_PHOTOS } from "./pets-shop-fanout";
+
 export type SizeId = "alcove" | "suite" | "compact" | "pantry" | "threshold";
-export type CollectionId = "house" | "illustrated" | "whole-dog";
+export type CollectionId = "festive" | "ornamental" | "illustrated" | "cities" | "novelties";
 
 export interface SizeSpec {
   id: SizeId;
@@ -26,6 +28,15 @@ export interface SizeSpec {
   badge?: string;
 }
 
+export interface ShopColorway {
+  id: string;
+  label: string;
+  swatchHex: string;
+  secondaryHex?: string;
+  studioAlcove: string;
+  roomAlcove?: string;
+}
+
 export interface ShopDesign {
   id: string;
   name: string;
@@ -34,11 +45,17 @@ export interface ShopDesign {
   summary: string;
   atmosphere: string;
   palette: string;
-  images: Record<"alcove" | "suite", string> & Partial<Record<SizeId | "room", string>>;
+  images: Record<"alcove", string> & Partial<Record<SizeId | "room", string>>;
+  roomImages?: Partial<Record<SizeId, string>>;
   samplePetName: string;
   personalisedImages?: Partial<Record<SizeId, string>>;
+  colorways?: ShopColorway[];
+  colorwayLabel?: string;
+  breedImages?: Partial<Record<string, { alcove: string; suite?: string; room: string }>>;
   /** True for Whole Dog series where buyer chooses their dog's breed. */
   requiresBreed?: boolean;
+  /** Formats not offered for this design (e.g. Whole Dog is not offered as a Divider). */
+  excludedSizes?: readonly SizeId[];
   /** Marks sample/candidate designs while final lineup is being locked. */
   isPlaceholder?: boolean;
   /** Primary accent ink hex used in live name preview badge for this design. */
@@ -61,16 +78,25 @@ export const SHOP_COPY = {
   notIncludedNote: "Bed, bowls and toys are not included.",
   visualisationNote: "Product visualisations. Colours and grain vary slightly on natural PET felt.",
   leadTimeNote: "Made to order in Britain · Dispatched within 2–3 weeks.",
-  shippingRegionNote: "Tracked courier delivery across mainland Great Britain.",
+  christmasCutoffNote: "Order early in December for estimated pre-Christmas mainland Great Britain delivery.",
+  shippingRegionNote: "Free tracked courier delivery across mainland Great Britain on every order.",
+  guaranteeNote: "14-day money-back guarantee on standard surrounds.",
   bespokePriceDisplay: "From £895",
+} as const;
+
+export const LAUNCH_OFFER = {
+  enabled: true,
+  badge: "Introductory launch pricing",
+  headline: "Founding owner launch pricing + free mainland GB tracked delivery",
+  detail: "Introductory launch prices include 20% UK VAT and free tracked mainland Great Britain delivery on every order.",
 } as const;
 
 export const PERSONALISATION_FEE_PENCE = 6500;
 
 export const SHIPPING_CONFIG = {
-  /** Default mainland GB courier charge in pence (£25.00). Server route checks PETS_GB_SHIPPING_PENCE first. */
-  defaultGbShippingPence: 2500,
-  displayLabel: "Mainland Great Britain tracked courier",
+  /** Free mainland GB tracked courier delivery on every order. Server route checks PETS_GB_SHIPPING_PENCE first. */
+  defaultGbShippingPence: 0,
+  displayLabel: "Free mainland Great Britain tracked courier",
   deliveryEstimateMinBusinessDays: 10,
   deliveryEstimateMaxBusinessDays: 15,
   allowedCountries: ["GB"] as const,
@@ -137,7 +163,7 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
   },
   threshold: {
     id: "threshold",
-    name: "Le Paravent",
+    name: "Divider",
     tagline: "Four-leaf freestanding concertina divider with three alternating V-groove hinges. No drilling or wall fixings.",
     pricePence: 54500,
     priceDisplay: "£545",
@@ -151,14 +177,35 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
 export const BED_FORMATS = ["alcove", "suite", "compact"] as const;
 export const SIZE_ORDER: SizeId[] = [...BED_FORMATS, "pantry", "threshold"];
 
+export function getAvailableSizes(design: ShopDesign): SizeId[] {
+  return design.excludedSizes?.length
+    ? SIZE_ORDER.filter((id) => !design.excludedSizes!.includes(id))
+    : SIZE_ORDER;
+}
+
+export function isSizeAvailableForDesign(design: ShopDesign, sizeId: SizeId): boolean {
+  return !design.excludedSizes?.includes(sizeId);
+}
+
 export const FORMAT_REFERENCE_IMAGES: Partial<Record<SizeId, string>> = {
   pantry: "/pets/home/structure-pantry.jpg",
   threshold: "/pets/home/structure-threshold.jpg",
 };
 
-export function getFormatImage(design: ShopDesign, size: SizeId, personalised = false): string {
+export function getColorway(design: ShopDesign, id?: string): ShopColorway | undefined {
+  return id === undefined ? design.colorways?.[0] : design.colorways?.find((colorway) => colorway.id === id);
+}
+
+export function getFormatImage(design: ShopDesign, size: SizeId, personalised = false, breed = "", colorwayId?: string): string {
+  const defaultColorway = getColorway(design);
+  const colorway = colorwayId === undefined ? defaultColorway : getColorway(design, colorwayId) ?? defaultColorway;
+  if (colorway && colorway !== defaultColorway) return colorway.studioAlcove;
+  const breedPhotos = design.breedImages?.[breed];
+  const breedPhoto = size === "alcove" || size === "suite" ? breedPhotos?.[size] : undefined;
   return (personalised ? design.personalisedImages?.[size] : undefined)
-    ?? design.images[size] ?? FORMAT_REFERENCE_IMAGES[size] ?? design.images.alcove;
+    ?? (size === "alcove" ? colorway?.studioAlcove : undefined)
+    ?? breedPhoto
+    ?? design.images[size] ?? colorway?.studioAlcove ?? FORMAT_REFERENCE_IMAGES[size] ?? breedPhotos?.alcove ?? design.images.alcove;
 }
 
 export const DOG_BREEDS = [
@@ -169,7 +216,9 @@ export const DOG_BREEDS = [
   "Cocker Spaniel",
   "Cavalier King Charles Spaniel",
   "French Bulldog",
+  "Pug",
   "Border Terrier",
+  "Border Collie",
   "Cockapoo / Poodle",
   "Shiba Inu",
   "Staffordshire Bull Terrier",
@@ -182,40 +231,199 @@ export const COLLECTIONS: { id: "all" | CollectionId; label: string; description
   {
     id: "all",
     label: "All designs",
-    description: "Every house style, illustrated scene and breed edition.",
+    description: "Browse the full catalogue.",
   },
   {
-    id: "house",
-    label: "House Classics",
+    id: "festive",
+    label: "Festive",
+    description: "Seasonal Christmas and winter scenes, made to order for their corner.",
+  },
+  {
+    id: "ornamental",
+    label: "Ornamental",
     description: "Decorative traditions drawn to sit quietly with period and contemporary rooms.",
   },
   {
     id: "illustrated",
-    label: "Storybook Worlds",
-    description: "Playful architectural and travel scenes with a wink of humour.",
+    label: "Illustrated",
+    description: "Prints and illustrated scenes inspired by gardens, travel and interiors.",
   },
   {
-    id: "whole-dog",
-    label: "Whole Dog Edition",
-    description: "Sculptural marquetry-inspired hound studies — choose your dog's breed.",
+    id: "cities",
+    label: "Cities",
+    description: "Cityscapes and familiar landmarks.",
+  },
+  {
+    id: "novelties",
+    label: "Novelties",
+    description: "Playful scenes and breed-selectable dog portraits.",
   },
 ];
 
+const finalCatalog = "/pets/home/catalog/final";
+
+const zenGardenColorways: ShopColorway[] = [
+  {
+    id: "woodblock",
+    label: "Woodblock",
+    swatchHex: "#244E7A",
+    secondaryHex: "#E9DFCE",
+    studioAlcove: `${finalCatalog}/29-japanese-woodblock-alcove.jpg`,
+    roomAlcove: `${finalCatalog}/29-japanese-woodblock-room-alcove.jpg`,
+  },
+  {
+    id: "raked-sand",
+    label: "Raked Sand",
+    swatchHex: "#476A4A",
+    secondaryHex: "#D6572D",
+    studioAlcove: `${finalCatalog}/13-raked-sand-alcove.jpg`,
+    roomAlcove: `${finalCatalog}/13-raked-sand-room-alcove.jpg`,
+  },
+  {
+    id: "moon-gate",
+    label: "Moon Gate",
+    swatchHex: "#1C3B5B",
+    secondaryHex: "#E7A44A",
+    studioAlcove: `${finalCatalog}/14-moon-gate-alcove.jpg`,
+    roomAlcove: `${finalCatalog}/14-moon-gate-room-alcove.jpg`,
+  },
+];
+
+const patchworkColorways = [
+  ["indigo-sashiko", "Indigo Sashiko", "#27406B", "#E9DFCE", "26-patchwork-indigo-default"],
+  ["terracotta-ochre", "Terracotta & Ochre", "#A8482B", "#D69838", "26-patchwork-terracotta-ochre"],
+  ["sage-olive", "Forest Sage & Olive", "#4E6A52", "#B5A888", "26-patchwork-sage-olive"],
+  ["claret-rose", "Claret & Muted Rose", "#742D3C", "#CFA19A", "26-patchwork-claret-rose"],
+].map(([id, label, swatchHex, secondaryHex, stem]): ShopColorway => {
+  const room = `${stem}-room-alcove.jpg`;
+  return {
+    id, label, swatchHex, secondaryHex, studioAlcove: `${finalCatalog}/${stem}.jpg`,
+    ...(OPTIONAL_CATALOG_PHOTOS.includes(room) && { roomAlcove: `${finalCatalog}/${room}` }),
+  };
+});
+
+function ornamentalPhotography(stem: string, alcove = `/pets/home/catalog/ornamental/${stem}-alcove.jpg`): Pick<ShopDesign, "images" | "roomImages" | "personalisedImages"> {
+  const base = `/pets/home/catalog/ornamental/${stem}`;
+  return {
+    images: {
+      alcove,
+      suite: `${base}-suite.jpg`,
+      pantry: `${base}-pantry.jpg`,
+      threshold: `${base}-divider.jpg`,
+    },
+    roomImages: {
+      alcove: `${base}-room-alcove.jpg`,
+      suite: `${base}-room-suite.jpg`,
+      pantry: `${base}-room-pantry.jpg`,
+      threshold: `${base}-room-divider.jpg`,
+    },
+    personalisedImages: { alcove: `${finalCatalog}/${stem}-alcove-personalised.jpg` },
+  };
+}
+
+function finalAlcovePhotography(stem: string, {
+  alcove = `${stem}-alcove`,
+  roomAlcove = `${stem}-room-alcove`,
+  suite,
+  excludeSizes = [],
+}: { alcove?: string; roomAlcove?: string; suite?: string; excludeSizes?: readonly SizeId[] } = {}): Pick<ShopDesign, "images" | "roomImages"> {
+  const images: ShopDesign["images"] = { alcove: `${finalCatalog}/${alcove}.jpg` };
+  const roomImages: NonNullable<ShopDesign["roomImages"]> = { alcove: `${finalCatalog}/${roomAlcove}.jpg` };
+  for (const [size, format] of [["suite", "suite"], ["pantry", "pantry"], ["threshold", "divider"]] as const) {
+    if (excludeSizes.includes(size)) continue;
+    const studio = `${stem}-${format}.jpg`;
+    const room = `${stem}-room-${format}.jpg`;
+    if (OPTIONAL_CATALOG_PHOTOS.includes(studio)) images[size] = `${finalCatalog}/${studio}`;
+    if (OPTIONAL_CATALOG_PHOTOS.includes(room)) roomImages[size] = `${finalCatalog}/${room}`;
+  }
+  if (suite && !excludeSizes.includes("suite")) images.suite = `${finalCatalog}/${suite}.jpg`;
+  return { images, roomImages };
+}
+
+function breedPhotography(stem: string, studioStem: string) {
+  return {
+    alcove: `${finalCatalog}/${studioStem}-v4.jpg`,
+    suite: `${finalCatalog}/${studioStem}-suite.jpg`,
+    room: `${finalCatalog}/${stem}-room-alcove.jpg`,
+  };
+}
+
 export const PETS_SHOP_DESIGNS: ShopDesign[] = [
+  {
+    id: "nutcracker-theatre",
+    samplePetName: "Pippin",
+    name: "Nutcracker Theatre",
+    collection: "festive",
+    collectionLabel: "Festive",
+    summary: "A bulldog nutcracker and dancing cat beneath crimson theatre curtains and a lit Christmas tree.",
+    atmosphere: "Drawing rooms, sitting rooms and festive bedrooms.",
+    palette: "Crimson velvet, midnight navy & gold",
+    images: { alcove: `${finalCatalog}/09-nutcracker-theatre-alcove.jpg` },
+    roomImages: { alcove: `${finalCatalog}/09-nutcracker-theatre-room-alcove.jpg` },
+    excludedSizes: ["suite", "pantry", "threshold"],
+    inkHex: "#7b1e23",
+    plaqueBgHex: "#f4e7d2",
+  },
+  {
+    id: "christmas-jumper",
+    samplePetName: "Biscuit",
+    name: "Christmas Jumper",
+    collection: "festive",
+    collectionLabel: "Festive",
+    summary: "Fair Isle knitted stripes with dogs, cats and winter stars in festive red, pine green and cream.",
+    atmosphere: "Cosy family kitchens, snugs and winter retreats.",
+    palette: "Cranberry red, forest green & natural cream",
+    images: { alcove: `${finalCatalog}/10-christmas-jumper-alcove.jpg` },
+    roomImages: { alcove: `${finalCatalog}/10-christmas-jumper-room-alcove.jpg` },
+    excludedSizes: ["suite", "pantry", "threshold"],
+    inkHex: "#7b2421",
+    plaqueBgHex: "#f4ead8",
+  },
+  {
+    id: "gingerbread",
+    samplePetName: "Maple",
+    name: "Gingerbread House",
+    collection: "festive",
+    collectionLabel: "Festive",
+    summary: "Piped royal icing, holly wreaths, candy-cane columns and frosted biscuit pets.",
+    atmosphere: "Kitchens, breakfast rooms and lively family homes.",
+    palette: "Gingerbread amber, holly red & sugar icing",
+    images: {
+      alcove: `${finalCatalog}/11-gingerbread-alcove-alcove.jpg`,
+      suite: `${finalCatalog}/12-gingerbread-suite.jpg`,
+    },
+    roomImages: {
+      alcove: `${finalCatalog}/11-gingerbread-alcove-room-alcove.jpg`,
+      suite: `${finalCatalog}/12-gingerbread-room-suite.jpg`,
+    },
+    excludedSizes: ["pantry", "threshold"],
+    inkHex: "#8c3318",
+    plaqueBgHex: "#f7ecd9",
+  },
+  {
+    id: "winter-proscenium",
+    samplePetName: "Snowy",
+    name: "Winter Proscenium",
+    collection: "festive",
+    collectionLabel: "Festive",
+    summary: "Snow-covered village cottages glimpsed through crimson theatre drapes on pale felt.",
+    atmosphere: "Quiet bedrooms, hallways and seasonal corners.",
+    palette: "Burgundy curtain, snow white & warm stone",
+    images: { alcove: `${finalCatalog}/06-winter-proscenium-alcove.jpg` },
+    excludedSizes: ["suite", "pantry", "threshold"],
+    inkHex: "#6e252a",
+    plaqueBgHex: "#f4ead8",
+  },
   {
     id: "toile",
     samplePetName: "Milo",
     name: "Toile de Jouy",
-    collection: "house",
-    collectionLabel: "House Classics",
+    collection: "ornamental",
+    collectionLabel: "Ornamental",
     summary: "The romance of the country house, drawn in cobalt blue on warm cream felt.",
     atmosphere: "Country houses, panelled rooms and classic interiors.",
     palette: "Cobalt ink on natural cream",
-    images: {
-      alcove: "/pets/hotel/bespoke-toile-alcove.jpg",
-      suite: "/pets/hotel/bespoke-toile-suite.jpg",
-      room: "/pets/home/room-toile.jpg",
-    },
+    ...ornamentalPhotography("20-toile"),
     inkHex: "#2c3f5f",
     plaqueBgHex: "#f4ead9",
   },
@@ -223,136 +431,206 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     id: "chinoiserie",
     samplePetName: "Luna",
     name: "Chinoiserie",
-    collection: "house",
-    collectionLabel: "House Classics",
+    collection: "ornamental",
+    collectionLabel: "Ornamental",
     summary: "Blossom branches, songbirds and garden pavilions on celadon-tinted ground.",
     atmosphere: "Townhouses, drawing rooms and layered decorative spaces.",
     palette: "Celadon, coral blossom & warm ink",
-    images: {
-      alcove: "/pets/hotel/bespoke-chinoiserie-alcove.jpg",
-      suite: "/pets/hotel/bespoke-chinoiserie-suite.jpg",
-      room: "/pets/home/name-chinoiserie.jpg",
-    },
+    ...ornamentalPhotography("21-chinoiserie"),
     inkHex: "#5d2d24",
     plaqueBgHex: "#f3e7d3",
   },
   {
     id: "botanical",
-    samplePetName: "Max",
+    samplePetName: "Daisy",
     name: "Botanical",
-    collection: "house",
-    collectionLabel: "House Classics",
+    collection: "ornamental",
+    collectionLabel: "Ornamental",
     summary: "Pressed garden flora and trailing foliage in calm, sunlit greens.",
     atmosphere: "Garden rooms, kitchens and natural linen palettes.",
     palette: "Sage leaf, fern & parchment",
-    images: {
-      alcove: "/pets/hotel/bespoke-botanical-alcove.jpg",
-      suite: "/pets/hotel/bespoke-botanical-suite.jpg",
-      room: "/pets/hotel/room-botanical-alcove.jpg",
-    },
+    ...ornamentalPhotography("25-botanical"),
     inkHex: "#2d4734",
     plaqueBgHex: "#f3ecdc",
   },
   {
-    id: "woodblock",
+    id: "linocut",
+    samplePetName: "Max",
+    name: "Linocut Block Print",
+    collection: "ornamental",
+    collectionLabel: "Ornamental",
+    summary: "Carved leaves and stems give the print the rhythm of a hand-cut block.",
+    atmosphere: "Light-filled studios, garden rooms and natural timber.",
+    palette: "Ink and warm cream",
+    ...ornamentalPhotography("22-linocut"),
+    inkHex: "#30392d",
+    plaqueBgHex: "#f1e6ca",
+  },
+  {
+    id: "verdure",
     samplePetName: "Buddy",
-    name: "Woodblock",
-    collection: "house",
-    collectionLabel: "House Classics",
-    summary: "The quiet rhythm of Japanese printmaking, balanced for calm architectural rooms.",
-    atmosphere: "Minimalist homes, pale oak and travertine.",
-    palette: "Indigo, pine & warm stone",
+    name: "Verdure Tapestry",
+    collection: "ornamental",
+    collectionLabel: "Ornamental",
+    summary: "A stag beneath a canopy of leaves, drawn in the style of a verdure tapestry.",
+    atmosphere: "Panelled rooms, libraries and layered traditional interiors.",
+    palette: "Midnight teal and ochre",
+    ...ornamentalPhotography("23-verdure"),
+    inkHex: "#24433e",
+    plaqueBgHex: "#ead7ac",
+  },
+  {
+    id: "modern-graphic",
+    samplePetName: "Cooper",
+    name: "Modern Graphic",
+    collection: "ornamental",
+    collectionLabel: "Ornamental",
+    summary: "Broad terracotta arcs sweep across fields of sand and taupe.",
+    atmosphere: "Contemporary living rooms and uncluttered spaces.",
+    palette: "Terracotta, sand & taupe",
+    ...ornamentalPhotography("24-modern-graphic"),
+    inkHex: "#723e30",
+    plaqueBgHex: "#f1dfc4",
+  },
+  {
+    id: "patchwork",
+    samplePetName: "OTIS",
+    name: "Patchwork Quilt",
+    collection: "ornamental",
+    collectionLabel: "Ornamental",
+    summary: "Japanese sashiko patchwork squares in four colourways.",
+    atmosphere: "Bedrooms and snug corners with linen and natural timber.",
+    palette: "Four sashiko colourways",
+    colorways: patchworkColorways,
     images: {
-      alcove: "/pets/hotel/bespoke-woodblock-alcove.jpg",
-      suite: "/pets/hotel/bespoke-woodblock-suite.jpg",
-      room: "/pets/hotel/room-woodblock-suite.jpg",
+      alcove: patchworkColorways[0].studioAlcove,
+      suite: `${finalCatalog}/26-patchwork-suite.jpg`,
+      threshold: `${finalCatalog}/26-patchwork-divider.jpg`,
     },
+    roomImages: {
+      alcove: `${finalCatalog}/26-patchwork-room-alcove.jpg`,
+      suite: `${finalCatalog}/26-patchwork-room-suite.jpg`,
+      threshold: `${finalCatalog}/26-patchwork-room-divider.jpg`,
+    },
+    personalisedImages: { alcove: `${finalCatalog}/26-patchwork-alcove-personalised.jpg` },
+    inkHex: "#273c5b",
+    plaqueBgHex: "#efdcc0",
+  },
+  {
+    id: "azulejo",
+    samplePetName: "Poppy",
+    name: "Azulejo Plinth",
+    collection: "ornamental",
+    collectionLabel: "Ornamental",
+    summary: "Two swallows above a cobalt-and-marigold dado inspired by Portuguese tilework.",
+    atmosphere: "Whitewashed rooms, stone floors and sunny kitchens.",
+    palette: "Cobalt, marigold & limewash",
+    ...ornamentalPhotography("27-azulejo", `${finalCatalog}/27-azulejo-perspective-fixed-v3.jpg`),
+    inkHex: "#294a80",
+    plaqueBgHex: "#f4eacb",
+  },
+  {
+    id: "cane",
+    samplePetName: "Barnaby",
+    name: "Woven Cane",
+    collection: "ornamental",
+    collectionLabel: "Ornamental",
+    summary: "A fine cane weave printed on felt and framed with a walnut-toned border.",
+    atmosphere: "Mid-century interiors, warm timber and natural linen.",
+    palette: "Honey cane and walnut",
+    ...ornamentalPhotography("28-cane"),
+    inkHex: "#583b27",
+    plaqueBgHex: "#efe1c2",
+  },
+  {
+    id: "woodblock",
+    samplePetName: "Jasper",
+    name: "Zen Garden",
+    collection: "illustrated",
+    collectionLabel: "Illustrated",
+    summary: "Three Japanese garden scenes — woodblock waves, raked sand and a moonlit gate.",
+    atmosphere: "Minimalist homes, pale oak and travertine.",
+    palette: "Woodblock indigo, pine & warm stone",
+    colorways: zenGardenColorways,
+    colorwayLabel: "Scene",
+    ...finalAlcovePhotography("29-japanese-woodblock"),
     inkHex: "#243546",
     plaqueBgHex: "#f2e9d8",
   },
   {
     id: "travelposter",
-    samplePetName: "Cooper",
+    samplePetName: "Scout",
     name: "Grand Tour",
-    collection: "house",
-    collectionLabel: "House Classics",
+    collection: "illustrated",
+    collectionLabel: "Illustrated",
     summary: "Lakeside terraces and alpine silhouettes from the golden age of rail and sea travel.",
     atmosphere: "Eclectic studies, hallways and colour-rich rooms.",
     palette: "Terracotta, lake blue & ochre",
-    images: {
-      alcove: "/pets/hotel/bespoke-travelposter-alcove.jpg",
-      suite: "/pets/hotel/bespoke-travelposter-suite.jpg",
-      room: "/pets/hotel/room-travelposter-lobby.jpg",
-    },
+    ...finalAlcovePhotography("30-grand-tour"),
     inkHex: "#263d54",
     plaqueBgHex: "#f5ebd8",
   },
   {
     id: "pick-and-mix",
-    samplePetName: "Daisy",
-    name: "Pick & Mix Pet Shop",
-    collection: "illustrated",
-    collectionLabel: "Storybook Worlds",
+    samplePetName: "PIP",
+    name: "Pet Shop",
+    collection: "novelties",
+    collectionLabel: "Novelties",
     summary: "Striped awning, biscuit jars and checkerboard wings — a corner sweet-shop for pets.",
     atmosphere: "Playful family kitchens, boot rooms and colourful flats.",
     palette: "Vermilion, powder blue & cream",
-    images: {
-      alcove: "/pets/home/catalog/pick-and-mix.jpg",
-      suite: "/pets/home/catalog/pick-and-mix.jpg",
-    },
-    isPlaceholder: true,
+    ...finalAlcovePhotography("01-pick-and-mix", { alcove: "01-pet-shop-non-named-v3", roomAlcove: "01-pet-shop-room-alcove" }),
+    personalisedImages: { alcove: `${finalCatalog}/01-pet-shop-named-v3.jpg` },
     inkHex: "#b62b24",
     plaqueBgHex: "#f7ecd8",
   },
   {
     id: "lounging-hound",
-    samplePetName: "Barnaby",
+    samplePetName: "Hugo",
     name: "Whole Dog — Breed Edition",
-    collection: "whole-dog",
-    collectionLabel: "Whole Dog Edition",
+    collection: "novelties",
+    collectionLabel: "Novelties",
     summary: "Warm walnut and maple marquetry-inspired silhouette curved around the bed. Made in your dog's breed.",
     atmosphere: "Timber-lined living rooms, studies and mid-century interiors.",
     palette: "Walnut, honey oak & natural felt",
-    images: {
-      alcove: "/pets/home/catalog/lounging-hound.jpg",
-      suite: "/pets/home/catalog/lounging-hound.jpg",
+    ...finalAlcovePhotography("03-lounging-hound", {
+      alcove: "03-whole-hound-v4",
+      suite: "03-whole-hound-suite",
+      excludeSizes: ["threshold"],
+    }),
+    breedImages: {
+      Pug: breedPhotography("04-pug", "04-whole-pug"),
+      "Golden Retriever": breedPhotography("05-golden-retriever", "05-whole-retriever"),
+      "Border Collie": breedPhotography("06-border-collie", "06-whole-collie"),
     },
     requiresBreed: true,
-    isPlaceholder: true,
+    excludedSizes: ["threshold"],
     inkHex: "#5a341c",
     plaqueBgHex: "#f3e5cf",
   },
   {
     id: "out-of-office",
-    samplePetName: "Poppy",
-    name: "Out of Office",
-    collection: "illustrated",
-    collectionLabel: "Storybook Worlds",
+    samplePetName: "Ruby",
+    name: "Beach Wave",
+    collection: "novelties",
+    collectionLabel: "Novelties",
     summary: "Sunlit beach parasols, sea breeze and holiday calm all year round.",
     atmosphere: "Bright living spaces, conservatories and coastal homes.",
     palette: "Sunset coral, seafoam & sand",
-    images: {
-      alcove: "/pets/home/catalog/out-of-office.jpg",
-      suite: "/pets/home/catalog/out-of-office.jpg",
-    },
-    isPlaceholder: true,
+    ...finalAlcovePhotography("16-out-of-office", { alcove: "16-beach-wave-clean-v2", roomAlcove: "16-beach-wave-room-alcove" }),
     inkHex: "#244c63",
     plaqueBgHex: "#f6ecd9",
   },
   {
     id: "garden-pavilion",
-    samplePetName: "Otis",
+    samplePetName: "Ivy",
     name: "Garden Pavilion",
     collection: "illustrated",
-    collectionLabel: "Storybook Worlds",
+    collectionLabel: "Illustrated",
     summary: "Trellis archways and topiary framing a quiet conservatory retreat.",
     atmosphere: "Period terraces, garden rooms and classic British interiors.",
     palette: "Boxwood green, stone & chalk",
-    images: {
-      alcove: "/pets/home/catalog/garden-pavilion.jpg",
-      suite: "/pets/home/catalog/garden-pavilion.jpg",
-    },
-    isPlaceholder: true,
+    ...finalAlcovePhotography("34-garden-pavilion"),
     inkHex: "#2e4a38",
     plaqueBgHex: "#f3ecdc",
   },
@@ -360,16 +638,12 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     id: "dogs-at-the-seaside",
     samplePetName: "Willow",
     name: "Dogs at the Seaside",
-    collection: "illustrated",
-    collectionLabel: "Storybook Worlds",
+    collection: "novelties",
+    collectionLabel: "Novelties",
     summary: "Striped bathing huts, gulls and promenading hounds along the shore.",
     atmosphere: "Family homes, coastal cottages and cheerful guest rooms.",
     palette: "Harbour blue, deckchair red & sand",
-    images: {
-      alcove: "/pets/home/catalog/dogs-at-the-seaside.jpg",
-      suite: "/pets/home/catalog/dogs-at-the-seaside.jpg",
-    },
-    isPlaceholder: true,
+    ...finalAlcovePhotography("18-dogs-at-the-seaside", { alcove: "18-dogs-seaside-alcove" }),
     inkHex: "#244363",
     plaqueBgHex: "#f5ecd8",
   },
@@ -378,15 +652,11 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     samplePetName: "Margot",
     name: "Library Cat",
     collection: "illustrated",
-    collectionLabel: "Storybook Worlds",
+    collectionLabel: "Illustrated",
     summary: "Floor-to-ceiling book spines, brass lamps and a warm shelf of their own.",
     atmosphere: "Reading nooks, studies and book-filled flats.",
     palette: "Oxblood, forest leather & gilt",
-    images: {
-      alcove: "/pets/home/catalog/library-cat.jpg",
-      suite: "/pets/home/catalog/library-cat.jpg",
-    },
-    isPlaceholder: true,
+    ...finalAlcovePhotography("35-library-cat"),
     inkHex: "#572622",
     plaqueBgHex: "#f2e5d0",
   },
@@ -395,17 +665,66 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     samplePetName: "Teddy",
     name: "Night Train",
     collection: "illustrated",
-    collectionLabel: "Storybook Worlds",
+    collectionLabel: "Illustrated",
     summary: "First-class sleeper carriage windows looking out onto a starlit alpine pass.",
     atmosphere: "Snugs, bedrooms and rich evening palettes.",
     palette: "Midnight blue, brass & warm amber",
-    images: {
-      alcove: "/pets/home/catalog/night-train.jpg",
-      suite: "/pets/home/catalog/night-train.jpg",
-    },
-    isPlaceholder: true,
+    ...finalAlcovePhotography("36-night-train"),
     inkHex: "#1f314d",
     plaqueBgHex: "#f2e7d3",
+  },
+  {
+    id: "london",
+    samplePetName: "Alfie",
+    name: "London",
+    collection: "cities",
+    collectionLabel: "Cities",
+    summary: "London landmarks and familiar red icons in an illustrated cityscape.",
+    atmosphere: "Townhouses, studies and city flats.",
+    palette: "Pillar-box red and warm neutrals",
+    ...finalAlcovePhotography("19-london"),
+    inkHex: "#832d2c",
+    plaqueBgHex: "#f4e5d0",
+  },
+  {
+    id: "marine",
+    samplePetName: "Finn",
+    name: "Marine",
+    collection: "illustrated",
+    collectionLabel: "Illustrated",
+    summary: "Whales, dolphins and sea turtles swim through an illustrated underwater scene.",
+    atmosphere: "Coastal homes and bright family rooms.",
+    palette: "Ocean blue and sea green",
+    ...finalAlcovePhotography("17-marine"),
+    inkHex: "#284e63",
+    plaqueBgHex: "#e3ece0",
+  },
+  {
+    id: "cabana-club",
+    samplePetName: "Coco",
+    name: "Cabana Club",
+    collection: "illustrated",
+    collectionLabel: "Illustrated",
+    summary: "A striped cabana and beach parasol recall summer on the Italian coast.",
+    atmosphere: "Sunrooms, coastal cottages and colour-rich interiors.",
+    palette: "Sun-washed beach tones",
+    ...finalAlcovePhotography("15-cabana-club"),
+    inkHex: "#924b3a",
+    plaqueBgHex: "#f7e8cb",
+  },
+  {
+    id: "cottage-hearth",
+    samplePetName: "Bramble",
+    name: "Cottage Hearth",
+    collection: "illustrated",
+    collectionLabel: "Illustrated",
+    summary: "A brick fireplace beneath a warm oak mantel, brass candlesticks and hearth firelight.",
+    atmosphere: "Country cottages, studies and hearthside corners.",
+    palette: "Red brick, oak timber & warm amber",
+    images: { alcove: `${finalCatalog}/43D-fireplace-cottage-oak-beam.jpg` },
+    excludedSizes: ["suite", "pantry", "threshold"],
+    inkHex: "#5d3421",
+    plaqueBgHex: "#f3e5cf",
   },
 ];
 
@@ -436,6 +755,7 @@ export function getSizeById(id: string): SizeSpec | undefined {
 
 export interface CheckoutItemInput {
   designId: string;
+  colorway?: string;
   sizeId: SizeId;
   quantity: number;
   /** Selects the paid pet-name printing option. */
@@ -463,6 +783,8 @@ export interface CreateCheckoutResponse {
 
 export interface OrderSummaryItem {
   description: string;
+  colorway?: string;
+  colorwayLabel?: string;
   quantity: number;
   unitAmountPence: number;
   amountTotalPence: number;

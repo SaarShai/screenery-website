@@ -72,7 +72,7 @@ function emailHtml(order: OrderSummaryResponse, details: FulfilmentDetails, refe
       <p>Order reference <strong>${esc(reference)}</strong></p>
       ${internal ? `<p>Stripe session ${esc(order.sessionId)}. Verify the delivery address is on mainland Great Britain before dispatch.</p>` : ""}
       <table style="width:100%;border-collapse:collapse">${itemRows}</table>
-      <p>Delivery ${esc(formatGbp(order.amountShippingPence))}<br><strong>Total paid (including VAT) ${esc(formatGbp(order.amountTotalPence))}</strong></p>
+      <p>Delivery ${order.amountShippingPence === 0 ? "Free (tracked mainland GB courier)" : esc(formatGbp(order.amountShippingPence))}<br><strong>Total paid (including VAT) ${esc(formatGbp(order.amountTotalPence))}</strong></p>
       ${destination ? `<p><strong>Delivery address</strong><br>${destination}</p>` : ""}
       ${internal && order.customerEmail ? `<p>Customer email ${esc(order.customerEmail)}</p>` : ""}
       ${internal && details.phone ? `<p>Courier phone ${esc(details.phone)}</p>` : ""}
@@ -82,7 +82,7 @@ function emailHtml(order: OrderSummaryResponse, details: FulfilmentDetails, refe
         : "<p>We’ll contact you to confirm the pet-name update entered at checkout before printing.</p>" : ""}
       <p>${esc(SHOP_COPY.leadTimeNote)} ${esc(SHOP_COPY.notIncludedNote)}</p>
       ${order.hasPersonalisedItems ? "<p>Change-of-mind cancellation ends for personalised surrounds when production begins. Your rights for faulty or damaged goods still apply.</p>" : ""}
-      ${order.items.some((item) => !item.personalised && !item.breed) ? "<p>For a standard surround, you can cancel for any reason within 14 days starting the day after delivery. Email us with your order reference and send it back within 14 days of telling us. You pay the direct return courier cost where it was disclosed before purchase. We refund standard delivery when you cancel the whole order.</p>" : ""}
+      ${order.items.some((item) => !item.personalised && !item.breed) ? "<p>For a standard surround, our 14-day money-back guarantee gives you 14 days starting the day after delivery to cancel for any reason. Email us with your order reference and send it back within 14 days of telling us. You pay the direct return courier cost where it was disclosed before purchase.</p>" : ""}
       <p><a href="${SHOP_ORIGIN}/pets/terms">Terms of sale</a> · <a href="${SHOP_ORIGIN}/pets/delivery-returns">Delivery, care and returns</a></p>
       <p style="border-top:1px solid #d8d0c1;padding-top:16px;font-size:13px">${esc(COMPANY_INFO.legalName)} trading as ${esc(COMPANY_INFO.tradingName)}<br>
       ${esc(COMPANY_INFO.registeredOffice)}<br>Company No. ${esc(COMPANY_INFO.companyNumber)} · VAT ${esc(COMPANY_INFO.vatNumber)}<br>

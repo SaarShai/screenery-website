@@ -1,8 +1,6 @@
 import { Resend } from "resend";
 import { NextResponse } from "next/server";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -53,6 +51,15 @@ export async function POST(request: Request) {
     const fromAddress = process.env.RESEND_FROM_EMAIL || "Screenery <hello@screenery.design>";
     const [n, c, e] = [esc(name), esc(company), esc(email)];
 
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+      console.error("Contact form: missing RESEND_API_KEY");
+      return NextResponse.json(
+        { error: "We could not send your enquiry. Please email alicia@wanderland.london." },
+        { status: 502 }
+      );
+    }
+    const resend = new Resend(apiKey);
     const { data, error } = await resend.emails.send({
       from: fromAddress,
       to: "alicia@wanderland.london",

@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   DOG_BREEDS, MAX_PET_NAME_LENGTH, PERSONALISATION_FEE_PENCE, SHIPPING_CONFIG, SHOP_COPY,
-  formatGbp, getDesignById, getFormatImage, getSizeById, sanitizePetName,
+  formatGbp, getColorway, getDesignById, getFormatImage, getSizeById, isSizeAvailableForDesign, sanitizePetName,
   type CheckoutItemInput, type CreateCheckoutRequest, type CreateCheckoutResponse,
   type OrderSummaryItem, type OrderSummaryResponse, type ShopDesign, type SizeSpec,
 } from "@/data/pets-shop";
@@ -46,7 +46,11 @@ export function validateCheckout(input: unknown): CheckoutCart {
   const items = body.items.map((item): CheckoutItem => {
     const design = typeof item?.designId === "string" ? getDesignById(item.designId) : undefined;
     const size = typeof item?.sizeId === "string" ? getSizeById(item.sizeId) : undefined;
-    if (!design || !size?.availableForOrder) throw new CheckoutValidationError("Choose an available design and size.");
+    if (!design || !size?.availableForOrder || !isSizeAvailableForDesign(design, size.id)) {
+      throw new CheckoutValidationError("Choose an available design and size.");
+    }
+    const colorway = getColorway(design, item.colorway);
+    if (item.colorway !== undefined && !colorway) throw new CheckoutValidationError("Choose an available colourway for this design.");
     if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 10) {
       throw new CheckoutValidationError("Choose a quantity between 1 and 10 per item.");
     }
@@ -60,7 +64,7 @@ export function validateCheckout(input: unknown): CheckoutCart {
     if (personalised && !petName) throw new CheckoutValidationError("Enter a pet’s name for each item with pet-name personalisation.");
     const unitAmountPence = size.pricePence + (personalised ? PERSONALISATION_FEE_PENCE : 0);
     return {
-      designId: design.id, sizeId: size.id, design, size, quantity: item.quantity,
+      designId: design.id, colorway: colorway?.id, sizeId: size.id, design, size, quantity: item.quantity,
       personalised, petName, unitAmountPence, breed, note: cleanText(item.note, 160),
     };
   });
@@ -106,26 +110,30 @@ export function verifyStripeWebhookSignature(
     && /^[\da-f]{64}$/i.test(signature ?? "") && timingSafeEqual(expected, Buffer.from(signature, "hex")));
 }
 
-function productName(designName: string, sizeName: string) {
-  return `Screenery Pet Surround — ${designName} (${sizeName})`;
+function productName(designName: string, sizeName: string, colorwayLabel?: string) {
+  return `Screenery Pet Surround — ${designName}${colorwayLabel ? ` · ${colorwayLabel}` : ""} (${sizeName})`;
 }
 
 export function cartItems(cart: CheckoutCart): OrderSummaryItem[] {
-  return cart.items.map(({ design, size, quantity, personalised, unitAmountPence, petName, breed }) => ({
-    description: productName(design.name, size.name), designName: design.name, sizeName: size.name,
-    quantity, unitAmountPence, amountTotalPence: unitAmountPence * quantity, personalised, petName, breed,
-  }));
+  return cart.items.map(({ design, size, quantity, personalised, unitAmountPence, petName, breed, colorway }) => {
+    const colorwayLabel = getColorway(design, colorway)?.label;
+    return {
+      description: productName(design.name, size.name, colorwayLabel), designName: design.name, sizeName: size.name,
+      quantity, unitAmountPence, amountTotalPence: unitAmountPence * quantity, personalised, petName, breed, colorway, colorwayLabel,
+    };
+  });
 }
 
-type CompactItem = [designId: string, sizeId: string, quantity: number, unitAmountPence: number, petName: string, breed: string, note: string, personalised?: boolean];
+type CompactItem = [designId: string, sizeId: string, quantity: number, unitAmountPence: number, petName: string, breed: string, note: string, personalised?: boolean, colorway?: string];
 
 function compactMetadata(items: CheckoutItem[]): Record<string, string> {
   // Keep every item recoverable within Stripe's per-value metadata limit.
   const metadata: Record<string, string> = {};
   let part = 1;
   let values: string[] = [];
-  for (const { designId, sizeId, unitAmountPence, quantity, petName, breed, note, personalised } of items) {
+  for (const { designId, sizeId, unitAmountPence, quantity, petName, breed, note, personalised, colorway } of items) {
     const item: CompactItem = [designId, sizeId, quantity, unitAmountPence, petName, breed ?? "", note ?? "", personalised];
+    if (colorway) item.push(colorway);
     const entry = JSON.stringify(item);
     if (`[${[...values, entry].join(",")}]`.length > 490 && values.length) {
       metadata[compactKey(part++)] = `[${values.join(",")}]`;
@@ -187,8 +195,9 @@ export function stripeCheckoutForm(cart: CheckoutCart, origin: string, shippingP
         maximum: { unit: "business_day", value: SHIPPING_CONFIG.deliveryEstimateMaxBusinessDays },
       },
     } }],
-    line_items: cart.items.map(({ design, size, quantity, personalised, unitAmountPence, petName, breed, note }, index) => {
-      const imagePath = getFormatImage(design, size.id);
+    line_items: cart.items.map(({ design, size, quantity, personalised, unitAmountPence, petName, breed, note, colorway }, index) => {
+      const colorwayLabel = getColorway(design, colorway)?.label;
+      const imagePath = getFormatImage(design, size.id, false, breed, colorway);
       const images = /^(https:\/\/|http:\/\/localhost(?::\d+)?$)/.test(origin) ? [`${origin}${imagePath}`] : undefined;
       return {
         quantity,
@@ -197,12 +206,13 @@ export function stripeCheckoutForm(cart: CheckoutCart, origin: string, shippingP
           product_data: {
             name: `${multipleNames && personalised ? `Item ${index + 1} · ` : ""}${productName(design.name, size.name)}${personalised ? ` · ${petName}` : ""}`,
             description: [
+              colorwayLabel ? `Colourway: ${colorwayLabel}.` : "",
               personalised ? `Pet name: ${petName} (includes ${formatGbp(PERSONALISATION_FEE_PENCE)} personalisation).` : "",
               breed ? `Breed: ${breed}.` : "",
               "24 mm printed PET felt (UK VAT included).", SHOP_COPY.notIncludedNote,
             ].filter(Boolean).join(" "),
             images,
-            metadata: { design_id: design.id, size_id: size.id, personalised, pet_name: petName, breed, note, item_number: index + 1 },
+            metadata: { design_id: design.id, size_id: size.id, personalised, pet_name: petName, breed, note, colorway, item_number: index + 1 },
           },
         },
       };
@@ -284,23 +294,39 @@ function productMetadata(line: StripeLine | undefined) {
   return typeof product === "object" ? product?.metadata : undefined;
 }
 
+const retiredDesignNames = new Map([
+  ["tinned-fish", "Tinned Fish"],
+  ["raked-sand", "Zen Garden · Raked Sand"],
+]);
+
+const retiredPatchworkColorways = new Map([
+  ["english-country-calico", "English Country Calico"],
+  ["fireside-heritage-plaid", "Fireside Heritage Plaid"],
+]);
+
 function describeLine(line: StripeLine | undefined, compact: CompactItem | undefined): OrderSummaryItem {
   const meta = productMetadata(line);
-  const [designId, sizeId, quantity, price, savedName, breed, , savedPersonalised] = compact ?? [];
-  const designName = getDesignById(meta?.design_id || designId || "")?.name;
+  const [savedDesignId, sizeId, quantity, price, savedName, breed, , savedPersonalised, savedColorway] = compact ?? [];
+  const designId = meta?.design_id || savedDesignId || "";
+  const design = getDesignById(designId);
+  const designName = design?.name ?? retiredDesignNames.get(designId);
+  const colorwayId = meta?.colorway || savedColorway;
+  const colorway = design && getColorway(design, colorwayId);
+  const retiredLabel = design?.id === "patchwork" && colorwayId ? retiredPatchworkColorways.get(colorwayId) : undefined;
+  const colorwayLabel = colorway?.label ?? retiredLabel;
   const sizeName = getSizeById(meta?.size_id || sizeId || "")?.name;
   const count = line?.quantity ?? quantity ?? 0;
   const amountTotalPence = line?.amount_total ?? (price ?? 0) * count;
   const petName = meta?.design_id ? meta.pet_name ?? "" : savedName;
   return {
-    description: designName && sizeName ? productName(designName, sizeName) : line?.description || "Screenery Pet Surround",
+    description: designName && sizeName ? productName(designName, sizeName, colorwayLabel) : line?.description || "Screenery Pet Surround",
     quantity: count,
     unitAmountPence: count ? Math.round(amountTotalPence / count) : 0,
     amountTotalPence,
     personalised: meta?.personalised !== undefined ? meta.personalised === "true" : savedPersonalised ?? Boolean(petName),
     petName,
     breed: meta?.design_id ? meta.breed ?? "" : breed,
-    sizeName, designName,
+    sizeName, designName, colorway: colorway?.id ?? (retiredLabel ? colorwayId : undefined), colorwayLabel,
   };
 }
 
