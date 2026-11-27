@@ -503,32 +503,34 @@ function CollectionRow({
           )}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#d8d0c1] pt-3">
-          <div aria-live="polite" className="min-w-0">
-            <p className="text-[12px] text-[#47423a]">{spec.fit} · {formatDimensions(spec)}</p>
-            <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="font-display text-[24px] leading-tight font-light tabular-nums">{formatGbp(unitPrice)}</span>
-              {compareAtUnit && (
-                <span className="text-[13px] text-[#716a5e] line-through tabular-nums">
-                  <span className="sr-only">Was </span>{compareAtUnit}
-                </span>
-              )}
-              {spec.discountLabel && (
-                <span className="border border-[#2f4170]/30 bg-[#eeedf1] px-1.5 py-0.5 text-[10px] font-medium tracking-[0.08em] text-[#2f4170] uppercase">
-                  {spec.discountLabel}
-                </span>
-              )}
-              {sel.personalised && <span className="text-[11px] text-[#514638]">inc. {nameFee} name</span>}
-            </p>
-            <p className="mt-0.5 text-[11px] text-[#6a6054]">inc. VAT · Free GB delivery</p>
+        <div className="mt-3 border-t border-[#d8d0c1] pt-3">
+          <p className="text-[12px] text-[#47423a]">{spec.fit} · {formatDimensions(spec)}</p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+            <div aria-live="polite" className="min-w-0">
+              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className="font-display text-[24px] leading-tight font-light tabular-nums">{formatGbp(unitPrice)}</span>
+                {compareAtUnit && (
+                  <span className="text-[13px] text-[#716a5e] line-through tabular-nums">
+                    RRP {compareAtUnit}
+                  </span>
+                )}
+                {spec.discountLabel && (
+                  <span className="border border-[#2f4170]/30 bg-[#eeedf1] px-1.5 py-0.5 text-[10px] font-medium tracking-[0.08em] text-[#2f4170] uppercase">
+                    {spec.discountLabel}
+                  </span>
+                )}
+                {sel.personalised && <span className="text-[11px] text-[#514638]">inc. {nameFee} name</span>}
+              </p>
+              <p className="mt-0.5 text-[11px] text-[#6a6054]">inc. VAT · Free GB delivery</p>
+            </div>
+            <button
+              type="submit"
+              disabled={!spec.availableForOrder}
+              className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap bg-[#2f4170] px-5 text-[12px] font-medium tracking-[0.1em] text-[#faf7f1] uppercase transition-colors hover:bg-[#1b1915] motion-reduce:transition-none ${focusRing}`}
+            >
+              <ShoppingBag size={15} strokeWidth={1.5} aria-hidden="true" /> Add to bag
+            </button>
           </div>
-          <button
-            type="submit"
-            disabled={!spec.availableForOrder}
-            className={`inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap bg-[#2f4170] px-5 text-[12px] font-medium tracking-[0.1em] text-[#faf7f1] uppercase transition-colors hover:bg-[#1b1915] motion-reduce:transition-none ${focusRing}`}
-          >
-            <ShoppingBag size={15} strokeWidth={1.5} aria-hidden="true" /> Add to bag
-          </button>
         </div>
       </form>
     </section>
@@ -544,7 +546,7 @@ export default function ShopCollections({ onAdd }: { onAdd: (item: CheckoutItemI
         Choose their surround.
       </h2>
       <p className="mt-4 max-w-xl text-[15px] leading-[1.7] text-[#47423a]">
-        Five freestanding formats: Alcove, Suite, Compact, Pantry and Divider. Add your pet’s name to any design for +{nameFee}.
+        Four freestanding formats: Alcove, Suite, Pantry and Divider. Add your pet’s name to any design for +{nameFee}.
       </p>
       <nav aria-label="Jump to collection" className="mt-6 flex flex-wrap items-center gap-1.5 md:gap-2">
         {SHOP_COLLECTIONS.map((collection) => (

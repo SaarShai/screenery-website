@@ -10,7 +10,7 @@
 
 import { OPTIONAL_CATALOG_PHOTOS } from "./pets-shop-fanout";
 
-export type SizeId = "alcove" | "suite" | "compact" | "pantry" | "threshold";
+export type SizeId = "alcove" | "suite" | "pantry" | "threshold";
 export type CollectionId = "festive" | "ornamental" | "illustrated" | "cities" | "novelties";
 
 export interface SizeSpec {
@@ -144,20 +144,6 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
     bedLimit: { widthCm: 105, depthCm: 75 },
     availableForOrder: true,
   },
-  compact: {
-    id: "compact",
-    name: "The Compact",
-    tagline: "Scaled for cats and small dogs.",
-    pricePence: 29500,
-    priceDisplay: "£295",
-    widthCm: "approx. 78 cm",
-    depthCm: "approx. 52 cm",
-    heightCm: "up to 58 cm",
-    fit: "Beds up to 65 × 50 cm",
-    bedLimit: { widthCm: 65, depthCm: 50 },
-    availableForOrder: true,
-    badge: "Cats & small dogs",
-  },
   pantry: {
     id: "pantry",
     name: "The Pantry",
@@ -189,7 +175,7 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
   },
 };
 
-export const BED_FORMATS = ["alcove", "suite", "compact"] as const;
+export const BED_FORMATS = ["alcove", "suite"] as const;
 export const SIZE_ORDER: SizeId[] = [...BED_FORMATS, "pantry", "threshold"];
 
 export function getAvailableSizes(design: ShopDesign): SizeId[] {
@@ -365,21 +351,6 @@ function breedPhotography(stem: string, studioStem: string) {
 
 export const PETS_SHOP_DESIGNS: ShopDesign[] = [
   {
-    id: "nutcracker-theatre",
-    samplePetName: "Pippin",
-    name: "Nutcracker Theatre",
-    collection: "festive",
-    collectionLabel: "Festive",
-    summary: "A bulldog nutcracker and dancing cat beneath crimson theatre curtains and a lit Christmas tree.",
-    atmosphere: "Drawing rooms, sitting rooms and festive bedrooms.",
-    palette: "Crimson velvet, midnight navy & gold",
-    images: { alcove: `${finalCatalog}/09-nutcracker-theatre-alcove.jpg` },
-    roomImages: { alcove: `${finalCatalog}/09-nutcracker-theatre-room-alcove.jpg` },
-    excludedSizes: ["suite", "pantry", "threshold"],
-    inkHex: "#7b1e23",
-    plaqueBgHex: "#f4e7d2",
-  },
-  {
     id: "christmas-jumper",
     samplePetName: "Biscuit",
     name: "Christmas Jumper",
@@ -395,39 +366,19 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     plaqueBgHex: "#f4ead8",
   },
   {
-    id: "gingerbread",
-    samplePetName: "Maple",
-    name: "Gingerbread House",
+    id: "nutcracker-theatre",
+    samplePetName: "Pippin",
+    name: "Nutcracker Theatre",
     collection: "festive",
     collectionLabel: "Festive",
-    summary: "Piped royal icing, holly wreaths, candy-cane columns and frosted biscuit pets.",
-    atmosphere: "Kitchens, breakfast rooms and lively family homes.",
-    palette: "Gingerbread amber, holly red & sugar icing",
-    images: {
-      alcove: `${finalCatalog}/11-gingerbread-alcove-alcove.jpg`,
-      suite: `${finalCatalog}/12-gingerbread-suite.jpg`,
-    },
-    roomImages: {
-      alcove: `${finalCatalog}/11-gingerbread-alcove-room-alcove.jpg`,
-      suite: `${finalCatalog}/12-gingerbread-room-suite.jpg`,
-    },
-    excludedSizes: ["pantry", "threshold"],
-    inkHex: "#8c3318",
-    plaqueBgHex: "#f7ecd9",
-  },
-  {
-    id: "winter-proscenium",
-    samplePetName: "Snowy",
-    name: "Winter Proscenium",
-    collection: "festive",
-    collectionLabel: "Festive",
-    summary: "Snow-covered village cottages glimpsed through crimson theatre drapes on pale felt.",
-    atmosphere: "Quiet bedrooms, hallways and seasonal corners.",
-    palette: "Burgundy curtain, snow white & warm stone",
-    images: { alcove: `${finalCatalog}/06-winter-proscenium-alcove.jpg` },
+    summary: "A bulldog nutcracker and dancing cat beneath crimson theatre curtains and a lit Christmas tree.",
+    atmosphere: "Drawing rooms, sitting rooms and festive bedrooms.",
+    palette: "Crimson velvet, midnight navy & gold",
+    images: { alcove: `${finalCatalog}/09-nutcracker-theatre-alcove.jpg` },
+    roomImages: { alcove: `${finalCatalog}/09-nutcracker-theatre-room-alcove.jpg` },
     excludedSizes: ["suite", "pantry", "threshold"],
-    inkHex: "#6e252a",
-    plaqueBgHex: "#f4ead8",
+    inkHex: "#7b1e23",
+    plaqueBgHex: "#f4e7d2",
   },
   {
     id: "toile",

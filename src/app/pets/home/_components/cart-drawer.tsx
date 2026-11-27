@@ -224,7 +224,7 @@ export default function CartDrawer({ open, onClose, items }: {
                         <p className="flex items-baseline gap-1.5 text-sm font-medium tabular-nums">
                           {size.compareAtPence && (
                             <span className="text-xs font-normal text-[#716a5e] line-through">
-                              <span className="sr-only">Was </span>{formatGbp((size.compareAtPence + nameFee) * item.quantity)}
+                              RRP {formatGbp((size.compareAtPence + nameFee) * item.quantity)}
                             </span>
                           )}
                           <span>{formatGbp((size.pricePence + nameFee) * item.quantity)}</span>

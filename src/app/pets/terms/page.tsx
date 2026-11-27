@@ -28,7 +28,7 @@ export default function PetsTerms() {
         <article className="mt-10 space-y-7 border-t border-[#d8d0c1] pt-7 leading-relaxed text-[#47423a] [&_h2]:[font-family:var(--font-display),Georgia,serif] [&_h2]:mb-2 [&_h2]:text-2xl [&_h2]:text-[#1b1915]">
           <section>
             <h2>About your surround</h2>
-            <p>We make each format to order in Britain from two bonded 12 mm layers of PET felt, printed on both faces, with a 6 mm bevel on each layer. The grooved felt hinges let the panels stand without tools or wall fixings. {PETS_SIZES.alcove.name}, {PETS_SIZES.suite.name} and {PETS_SIZES.compact.name} frame a pet bed, {PETS_SIZES.pantry.name} frames a feeding corner and the {PETS_SIZES.threshold.name} divides a room. {SHOP_COPY.notIncludedNote} The images are product visualisations. Colour and grain vary slightly in the felt. For cleaning, see <Link href="/pets/delivery-returns#care">our care guide</Link>.</p>
+            <p>We make each format to order in Britain from two bonded 12 mm layers of PET felt, printed on both faces, with a 6 mm bevel on each layer. The grooved felt hinges let the panels stand without tools or wall fixings. {PETS_SIZES.alcove.name} and {PETS_SIZES.suite.name} frame a pet bed, {PETS_SIZES.pantry.name} frames a feeding corner and the {PETS_SIZES.threshold.name} divides a room. {SHOP_COPY.notIncludedNote} The images are product visualisations. Colour and grain vary slightly in the felt. For cleaning, see <Link href="/pets/delivery-returns#care">our care guide</Link>.</p>
           </section>
           <section>
             <h2>Prices and payment</h2>

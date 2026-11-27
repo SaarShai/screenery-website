@@ -33,7 +33,7 @@ function sourceLoader() {
 
 const load = sourceLoader();
 const { cartItems, checkoutMode, encodeStripeForm, gbShippingPence, getStripeOrder, stripeCheckoutForm, validateCheckout, verifyStripeWebhookSignature } = load("lib/pets-shop/stripe");
-const { COLLECTIONS, getAvailableSizes, getColorway, getDesignById, getFormatImage, isSizeAvailableForDesign, LAUNCH_OFFER, PETS_SHOP_DESIGNS, PETS_SIZES, SHIPPING_CONFIG, SIZE_ORDER } = load("data/pets-shop");
+const { COLLECTIONS, getAvailableSizes, getColorway, getDesignById, getFormatImage, getSizeById, isSizeAvailableForDesign, LAUNCH_OFFER, PETS_SHOP_DESIGNS, PETS_SIZES, SHIPPING_CONFIG, SIZE_ORDER } = load("data/pets-shop");
 const checkout = load("app/api/pets-checkout/route");
 const webhook = load("app/api/stripe-webhook/route");
 const interest = load("app/api/pets-interest/route");
@@ -87,17 +87,17 @@ await test("Stripe forms preserve bracketed indices, UTF-8, booleans, empty stri
   assert.match(form.toString(), /items%5B0%5D%5Bamount%5D=0/);
 });
 
-await test("all five formats use catalog prices and add £65 per printed name", async () => {
-  const prices = { alcove: 24900, suite: 29500, compact: 29500, pantry: 19500, threshold: 49500 };
+await test("all four formats use catalog prices and add £65 per printed name", async () => {
+  const prices = { alcove: 24900, suite: 29500, pantry: 19500, threshold: 49500 };
   const discounts = {
     alcove: ["£249", 29500, "£295", "15% off"],
     suite: ["£295", 35000, "£350", "15% off"],
-    compact: ["£295", undefined, undefined, undefined],
     pantry: ["£195", 23000, "£230", "15% off"],
     threshold: ["£495", 62000, "£620", "20% off"],
   };
+  assert.equal(getSizeById("compact"), undefined);
   assert.deepEqual(SIZE_ORDER, Object.keys(prices));
-  assert.deepEqual(SIZE_ORDER.map((id) => PETS_SIZES[id].name), ["The Alcove", "The Suite", "The Compact", "The Pantry", "Divider"]);
+  assert.deepEqual(SIZE_ORDER.map((id) => PETS_SIZES[id].name), ["The Alcove", "The Suite", "The Pantry", "Divider"]);
   for (const [sizeId, basePrice] of Object.entries(prices)) {
     const spec = PETS_SIZES[sizeId];
     assert.equal(spec.pricePence, basePrice);
@@ -136,8 +136,10 @@ await test("catalog collections match their designs and every synced final JPEG 
   const collections = new Map(COLLECTIONS.map(({ id, label }) => [id, label]));
   for (const design of PETS_SHOP_DESIGNS) assert.equal(design.collectionLabel, collections.get(design.collection), design.id);
   assert.deepEqual(PETS_SHOP_DESIGNS.filter(({ collection }) => collection === "festive").map(({ id }) => id), [
-    "nutcracker-theatre", "christmas-jumper", "gingerbread", "winter-proscenium",
+    "christmas-jumper", "nutcracker-theatre",
   ]);
+  assert.equal(getDesignById("gingerbread"), undefined);
+  assert.equal(getDesignById("winter-proscenium"), undefined);
   assert.deepEqual(PETS_SHOP_DESIGNS.filter(({ collection }) => collection === "cities").map(({ id }) => id), ["london"]);
   assert.deepEqual(PETS_SHOP_DESIGNS.filter(({ collection }) => collection === "novelties").map(({ id }) => id).sort(), [
     "dogs-at-the-seaside", "lounging-hound", "out-of-office", "pick-and-mix",
@@ -169,6 +171,13 @@ await test("catalog collections match their designs and every synced final JPEG 
     assert.equal(previousBuf.equals(approvedBuf), true, `${previous} should match approved ${approved}`);
     images.add(previousPath);
   }
+  for (const retired of [
+    "06-winter-proscenium-alcove.jpg",
+    "11-gingerbread-alcove-alcove.jpg",
+    "11-gingerbread-alcove-room-alcove.jpg",
+    "12-gingerbread-room-suite.jpg",
+    "12-gingerbread-suite.jpg",
+  ]) images.add(`${finalCatalog}/${retired}`);
   for (const image of images) assert.ok((await readFile(join(root, "public", image))).length > 0, image);
   const finalPhotos = (await readdir(join(root, "public", finalCatalog))).filter((name) => name.endsWith(".jpg"));
   assert.deepEqual(new Set([...images].filter((image) => image.startsWith(`${finalCatalog}/`))), new Set(finalPhotos.map((name) => `${finalCatalog}/${name}`)));
@@ -195,7 +204,7 @@ await test("Ornamental designs have Studio, Room and named Alcove photography", 
     }
     assert.equal(design.samplePetName, sampleName);
     assert.equal(getFormatImage(design, "alcove", true), `${finalCatalog}/${stem}-alcove-personalised.jpg`);
-    assert.equal(getFormatImage(design, "compact", true), design.images.alcove);
+    assert.equal(getFormatImage(design, "pantry", true), design.images.pantry);
   }
 });
 
@@ -244,12 +253,9 @@ await test("Zen Garden 3-scene switcher and Festive designs respect format avail
     assert.ok(roomAlcove.endsWith(".jpg"));
     assert.equal(getFormatImage(zen, "alcove", false, "", id), studioAlcove);
   }
-  const gingerbread = getDesignById("gingerbread");
-  assert.deepEqual(getAvailableSizes(gingerbread), ["alcove", "suite", "compact"]);
-  assert.throws(() => validateCheckout({ items: [{ ...item, designId: "gingerbread", sizeId: "threshold" }] }), /available design and size/);
-  for (const id of ["nutcracker-theatre", "christmas-jumper", "winter-proscenium", "cottage-hearth"]) {
+  for (const id of ["christmas-jumper", "nutcracker-theatre", "cottage-hearth"]) {
     const design = getDesignById(id);
-    assert.deepEqual(getAvailableSizes(design), ["alcove", "compact"]);
+    assert.deepEqual(getAvailableSizes(design), ["alcove"]);
     assert.throws(() => validateCheckout({ items: [{ ...item, designId: id, sizeId: "suite" }] }), /available design and size/);
   }
 });
@@ -310,7 +316,6 @@ await test("Whole Dog uses the selected breed photos and keeps the generic fallb
     const suite = `${finalCatalog}/${proof}-suite.jpg`;
     assert.equal(getFormatImage(design, "alcove", false, breed), studio);
     assert.equal(getFormatImage(design, "suite", false, breed), suite);
-    assert.equal(getFormatImage(design, "compact", false, breed), studio);
     assert.equal(design.breedImages[breed].room, `${finalCatalog}/${stem}-room-alcove.jpg`);
     for (const [sizeId, image] of [["alcove", studio], ["suite", suite]]) {
       const cart = validateCheckout({ items: [{ ...item, designId: design.id, sizeId, breed }], acceptedPersonalisedTerms: true });
@@ -320,7 +325,7 @@ await test("Whole Dog uses the selected breed photos and keeps the generic fallb
   assert.equal(getFormatImage(design, "alcove", false, "Dachshund"), design.images.alcove);
   assert.equal(getFormatImage(design, "suite", false, "Dachshund"), `${finalCatalog}/03-whole-hound-suite.jpg`);
   assert.equal(isSizeAvailableForDesign(design, "threshold"), false);
-  assert.deepEqual(getAvailableSizes(design), ["alcove", "suite", "compact", "pantry"]);
+  assert.deepEqual(getAvailableSizes(design), ["alcove", "suite", "pantry"]);
   assert.equal(design.images.threshold, undefined);
   assert.equal(design.roomImages.threshold, undefined);
   assert.throws(
@@ -363,6 +368,7 @@ await test("checkout validates colourways against the selected design and sends 
 await test("checkout validates the shared catalog, consent and quantities and ignores client price overrides", () => {
   for (const invalid of [
     { items: [{ ...item, designId: "not-in-the-catalog" }] },
+    { items: [{ ...item, sizeId: "compact" }] },
     { items: [{ ...item, sizeId: "constructor" }] },
     { items: [{ ...item, designId: "lounging-hound" }], acceptedPersonalisedTerms: true },
     { items: [{ ...item, breed: "Unknown breed" }], acceptedPersonalisedTerms: true },
@@ -377,7 +383,7 @@ await test("checkout validates the shared catalog, consent and quantities and ig
 
   const cart = validateCheckout({
     acceptedPersonalisedTerms: true, amountTotalPence: 1, orderNote: "Call before delivery",
-    items: [{ ...item, pricePence: 1 }, { ...namedItem, sizeId: "compact", designId: "lounging-hound", petName: "<Milo>", breed: "Dachshund", unit_amount: 1 }],
+    items: [{ ...item, pricePence: 1 }, { ...namedItem, sizeId: "suite", designId: "lounging-hound", petName: "<Milo>", breed: "Dachshund", unit_amount: 1 }],
   });
   const form = stripeCheckoutForm(cart, "https://www.screenery.design", 0);
   assert.equal(form.get("line_items[0][price_data][unit_amount]"), "24900");

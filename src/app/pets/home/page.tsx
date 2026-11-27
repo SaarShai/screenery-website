@@ -11,10 +11,10 @@ import ShopClient from "./shop-client";
 const title = "Screenery Pets | Printed felt surrounds and room dividers";
 const description = "Printed felt bed surrounds, feeding corners and room dividers made to order in Britain, with free tracked mainland GB delivery and optional pet-name personalisation.";
 const heroImage = {
-  url: "/pets/home/catalog/final/09-nutcracker-theatre-room-alcove.jpg",
+  url: "/pets/home/catalog/final/10-christmas-jumper-room-alcove.jpg",
   width: 1600,
   height: 1067,
-  alt: "Dog resting in a Nutcracker Theatre festive Alcove surround beside a velvet bed and Christmas tree",
+  alt: "Beagle asleep inside a knitted-print Christmas Jumper Alcove surround in a warm timber bedroom",
 };
 
 export const metadata: Metadata = {
@@ -63,7 +63,7 @@ const questions = [
   },
   {
     question: "Which size fits our dog or cat’s bed?",
-    answer: `Compact (${PETS_SIZES.compact.priceDisplay}) fits beds up to 65 × 50 cm for cats and small dogs. Alcove (${PETS_SIZES.alcove.priceDisplay}) fits beds up to 105 × 75 cm. Suite (${PETS_SIZES.suite.priceDisplay}) adds space inside for a 40 × 50 cm bowl tray. Pantry (${PETS_SIZES.pantry.priceDisplay}) frames double-bowl trays up to 58 × 36 cm, and Divider (${PETS_SIZES.threshold.priceDisplay}) spans 225 × 95 cm freestanding.`,
+    answer: `The Alcove (${PETS_SIZES.alcove.priceDisplay}) fits dog or cat beds up to 105 × 75 cm. The Suite (${PETS_SIZES.suite.priceDisplay}) adds space inside for a 40 × 50 cm bowl tray. The Pantry (${PETS_SIZES.pantry.priceDisplay}) frames double-bowl trays up to 58 × 36 cm, and Divider (${PETS_SIZES.threshold.priceDisplay}) spans 225 × 95 cm freestanding.`,
     href: "#bed-fit",
     linkLabel: "Check your bed size",
   },

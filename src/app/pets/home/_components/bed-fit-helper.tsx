@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ArrowUp, Check } from "lucide-react";
 import { COMPANY_INFO, PETS_SIZES, SIZE_ORDER, type SizeId, type SizeSpec } from "@/data/pets-shop";
 
-const FORMAT_PHOTOS: Record<SizeId, { src: string; alt: string }> = {
+const FORMAT_PHOTOS: Partial<Record<SizeId, { src: string; alt: string }>> = {
   alcove: {
     src: "/pets/home/catalog/ornamental/20-toile-alcove.jpg",
     alt: "Blue-and-cream Toile de Jouy Alcove surround around a pet bed",
@@ -13,10 +13,6 @@ const FORMAT_PHOTOS: Record<SizeId, { src: string; alt: string }> = {
   suite: {
     src: "/pets/home/catalog/ornamental/21-chinoiserie-suite.jpg",
     alt: "Sage-green Chinoiserie Suite surround around a pet bed and two bowls",
-  },
-  compact: {
-    src: "/pets/home/catalog/final/35-library-cat-alcove.jpg",
-    alt: "Library Cat Compact surround sized for cats and small dogs",
   },
   pantry: {
     src: "/pets/home/catalog/ornamental/24-modern-graphic-pantry.jpg",
@@ -44,10 +40,8 @@ export default function BedFitHelper() {
   const bedWidth = Number(width);
   const bedDepth = Number(depth);
   const measured = Number.isFinite(bedWidth) && Number.isFinite(bedDepth) && bedWidth > 0 && bedDepth > 0;
-  const standardFit = measured
-    ? (["compact", "alcove"] as const).find((size) => fits(PETS_SIZES[size], bedWidth, bedDepth))
-    : undefined;
-  const recommendation = standardFit && includeBowls ? "suite" : standardFit;
+  const standardFit = measured && fits(PETS_SIZES.alcove, bedWidth, bedDepth);
+  const recommendation = standardFit ? (includeBowls ? "suite" : "alcove") : undefined;
 
   return (
     <section id="sizes" className="scroll-mt-16 border-y border-[#d8d0c1] bg-[#faf7f1] py-20 md:py-28">
@@ -65,6 +59,7 @@ export default function BedFitHelper() {
           {SIZE_ORDER.map((id) => {
             const size = PETS_SIZES[id];
             const photo = FORMAT_PHOTOS[id];
+            if (!photo) return null;
             const best = recommendation === id;
             const willFit = measured && Boolean(size.bedLimit) && fits(size, bedWidth, bedDepth);
             return (
@@ -97,7 +92,7 @@ export default function BedFitHelper() {
                     <span className="font-display text-[22px] font-light tabular-nums">{size.priceDisplay}</span>
                     {size.compareAtDisplay && (
                       <span className="text-[13px] text-[#716a5e] line-through tabular-nums">
-                        <span className="sr-only">Was </span>{size.compareAtDisplay}
+                        RRP {size.compareAtDisplay}
                       </span>
                     )}
                     {size.discountLabel && (
