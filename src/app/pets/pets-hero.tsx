@@ -77,7 +77,7 @@ export default function PetsHero() {
     <section
       aria-roledescription="carousel"
       aria-label="Pet surrounds in hotel rooms"
-      className={`relative isolate flex h-[82svh] min-h-[600px] max-h-[760px] items-end overflow-hidden bg-[#161310] sm:h-[calc(100svh-64px)] sm:min-h-[560px] sm:max-h-[840px] ${paused ? styles.paused : ""}`}
+      className={`relative isolate flex h-[74svh] min-h-[540px] max-h-[680px] items-end overflow-hidden bg-[#161310] sm:h-[calc(90svh-64px)] sm:min-h-[500px] sm:max-h-[740px] ${paused ? styles.paused : ""}`}
       onFocus={(e) => { if (e.target.matches(":focus-visible")) setFocused(true); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
       onMouseEnter={() => setHeld(true)}
@@ -123,15 +123,15 @@ export default function PetsHero() {
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161310]/80 via-[#161310]/26 to-[#161310]/10" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block md:bg-gradient-to-tr md:from-[#161310]/74 md:via-[#161310]/22 to-transparent" />
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-x-8 px-4 pb-8 md:px-12 md:pb-12 lg:flex-row lg:items-end lg:justify-between">
+      <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-x-8 px-4 pb-6 md:px-10 md:pb-10 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <h1 className="max-w-2xl font-display text-[38px] leading-[1.02] font-light tracking-[-0.02em] text-[#f7f3eb] max-[399px]:text-[35px] max-[359px]:text-[32px] sm:text-[52px] lg:text-[66px]">
+          <h1 className="max-w-2xl font-display text-[34px] leading-[1.02] font-light tracking-[-0.02em] text-[#f7f3eb] max-[399px]:text-[32px] max-[359px]:text-[29px] sm:text-[46px] lg:text-[58px]">
             Pet hospitality,<br /><em className="italic text-[#efe4d0]">tailored to your rooms.</em>
           </h1>
-          <p className="mt-3 max-w-md text-[15px] leading-[1.55] text-[#f7f3eb]/85 sm:max-w-none md:text-[17px]">
+          <p className="mt-2.5 max-w-md text-[14px] leading-[1.55] text-[#f7f3eb]/85 sm:max-w-none md:text-[15.5px]">
             Printed PET felt surrounds and dividers. Freestanding, no fixings.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3 md:gap-4">
+          <div className="mt-5 flex flex-wrap items-center gap-3 md:gap-4">
             <a id="hero-enquire" href="#enquire" className={`inline-flex min-h-11 items-center whitespace-nowrap bg-[#f5f0e7] px-2.5 text-[12px] font-medium tracking-[0.04em] text-[#1b1915] transition-colors hover:bg-white motion-reduce:transition-none md:px-5 md:tracking-[0.12em] md:uppercase ${focus}`}>Get a quote</a>
             <a href="#collection" className={`inline-flex min-h-11 items-center whitespace-nowrap border border-[#f5f0e7]/60 px-2.5 text-[12px] font-medium tracking-[0.04em] text-[#f7f3eb] transition-colors hover:border-[#f5f0e7] hover:bg-[#f5f0e7]/10 motion-reduce:transition-none md:px-5 md:tracking-[0.12em] md:uppercase ${focus}`}>View designs</a>
             <p className="text-[13px] tracking-[0.04em] text-[#f7f3eb]/80 md:ml-2">From {data.price.pantry} ex VAT</p>

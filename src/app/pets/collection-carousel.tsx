@@ -37,6 +37,15 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
   const hasMultiple = designs.length > 1;
+  const pad = hasMultiple ? 2 : 0;
+  const total = designs.length;
+  const slides = hasMultiple
+    ? Array.from({ length: total + pad * 2 }, (_, domIndex) => {
+        const realIndex = (((domIndex - pad) % total) + total) % total;
+        const isClone = domIndex < pad || domIndex >= pad + total;
+        return { slide: designs[realIndex], realIndex, domIndex, isClone };
+      })
+    : designs.map((slide, realIndex) => ({ slide, realIndex, domIndex: realIndex, isClone: false }));
   const is3D = hasMultiple && !still;
   const design = designs[active];
   const railId = `${collection.id}-slides`;
@@ -45,7 +54,21 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
     const rail = railRef.current;
     if (!rail || !hasMultiple) return;
     let frame = 0;
+    let settleTimer = 0;
     let width = 0;
+
+    function wrapIfClone() {
+      if (!rail || drag.current?.moved) return;
+      const { firstCenter, step } = slidePositions(rail);
+      if (!step) return;
+      const rawNearest = Math.round((rail.scrollLeft - firstCenter) / step);
+      if (rawNearest < pad || rawNearest >= pad + total) {
+        const realIndex = (((rawNearest - pad) % total) + total) % total;
+        const targetDom = pad + realIndex;
+        requested.current = null;
+        rail.scrollTo({ left: firstCenter + targetDom * step, behavior: "instant" });
+      }
+    }
 
     function schedule() {
       if (frame || !rail) return;
@@ -54,8 +77,10 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
         if (!rail.clientWidth) return;
 
         const { firstCenter, step } = slidePositions(rail);
+        if (!step) return;
         const progress = (rail.scrollLeft - firstCenter) / step;
-        const nearest = Math.max(0, Math.min(designs.length - 1, Math.round(progress)));
+        const rawNearest = Math.max(0, Math.min(slides.length - 1, Math.round(progress)));
+        const realNearest = (((rawNearest - pad) % total) + total) % total;
 
         if (is3D) {
           const isNarrow = rail.clientWidth < 640;
@@ -81,12 +106,20 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
             }
           }
         }
-        if (requested.current !== null && Math.abs(progress - requested.current) < 0.005) {
+        if (requested.current !== null && Math.abs(progress - requested.current) < 0.01) {
           requested.current = null;
+          if (rawNearest < pad || rawNearest >= pad + total) {
+            wrapIfClone();
+            return;
+          }
         }
-        if (centered.current !== nearest) {
-          centered.current = nearest;
-          onSelect(nearest);
+        if (centered.current !== realNearest) {
+          centered.current = realNearest;
+          onSelect(realNearest);
+        }
+        if (rawNearest < pad || rawNearest >= pad + total) {
+          window.clearTimeout(settleTimer);
+          settleTimer = window.setTimeout(wrapIfClone, still ? 20 : 140);
         }
       });
     }
@@ -97,7 +130,7 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
       if (!width) return;
       requested.current = null;
       const { firstCenter, step } = slidePositions(rail);
-      rail.scrollTo({ left: firstCenter + centered.current * step, behavior: "instant" });
+      rail.scrollTo({ left: firstCenter + (pad + centered.current) * step, behavior: "instant" });
       schedule();
     }
 
@@ -109,21 +142,26 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
       resize.disconnect();
       rail.removeEventListener("scroll", schedule);
       cancelAnimationFrame(frame);
+      window.clearTimeout(settleTimer);
     };
-  }, [designs.length, hasMultiple, is3D, onSelect]);
+  }, [slides.length, total, pad, hasMultiple, is3D, still, onSelect]);
 
-  function go(index: number) {
+  function goDom(domIndex: number) {
     const rail = railRef.current;
     if (!rail) return;
-    const target = Math.max(0, Math.min(index, designs.length - 1));
+    const target = Math.max(0, Math.min(domIndex, slides.length - 1));
     const { firstCenter, step } = slidePositions(rail);
     const left = firstCenter + step * target;
     requested.current = Math.abs(rail.scrollLeft - left) < 1 ? null : target;
     rail.scrollTo({ left, behavior: still ? "instant" : "smooth" });
   }
 
+  function go(realIndex: number) {
+    goDom(pad + realIndex);
+  }
+
   function stepBy(direction: number) {
-    go((requested.current ?? centered.current) + direction);
+    goDom((requested.current ?? (pad + centered.current)) + direction);
   }
 
   function onKeyDown(event: KeyboardEvent) {
@@ -166,18 +204,18 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
     const { firstCenter, step } = slidePositions(rail);
     const nearest = Math.round((rail.scrollLeft - firstCenter) / step);
     delete rail.dataset.dragging;
-    go(nearest);
+    goDom(nearest);
   }
 
   return (
     <>
-      {showHeading && <h3 id={`${collection.id}-collection-title`} className="font-display font-light text-[29px] leading-tight tracking-[-0.02em] md:text-[39px]">{collection.name}</h3>}
+      {showHeading && <h3 id={`${collection.id}-collection-title`} className="font-display font-light text-[25px] leading-tight tracking-[-0.02em] md:text-[34px]">{collection.name}</h3>}
       {hasMultiple && (
         <div role="group" aria-label={`Jump to an image in ${collection.name}`} className="flex justify-center">
           {designs.map((slide, index) => (
             <button key={slide.id} type="button" aria-label={`Show ${slide.name}`} aria-current={index === active || undefined} aria-controls={railId}
-              onClick={() => go(index)} className={`group grid h-11 w-7 place-items-center rounded-full sm:w-9 ${controlFocus}`}>
-              <span className={`block h-2 rounded-full transition-[width,background-color] motion-reduce:transition-none ${index === active ? "w-4 bg-[#2f4170]" : "w-2 bg-[#a79a86] group-hover:bg-[#2f4170]"}`} />
+              onClick={() => go(index)} className={`group grid h-8 w-7 place-items-center rounded-full sm:w-8 ${controlFocus}`}>
+              <span className={`block h-1.5 rounded-full transition-[width,background-color] motion-reduce:transition-none ${index === active ? "w-4 bg-[#2f4170]" : "w-1.5 bg-[#a79a86] group-hover:bg-[#2f4170]"}`} />
             </button>
           ))}
         </div>
@@ -196,19 +234,21 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
             suppressClick.current = false;
             event.stopPropagation();
           }}>
-          {designs.map((slide, index) => {
+          {slides.map(({ slide, realIndex, domIndex, isClone }) => {
             const { src, alt } = designPreview(slide, choices.choiceFor(slide));
+            const isActive = !isClone && realIndex === active;
+            const depth = Math.min(2, Math.abs(domIndex - (pad + active)));
             const frame = (
               <span className={styles.frame}>
-                <Image src={src} alt={alt}
+                <Image src={src} alt={isClone ? "" : alt}
                   width={1600} height={1067} sizes="(min-width: 1280px) 550px, (min-width: 640px) 54vw, 68vw" draggable={false} className={styles.photo} />
               </span>
             );
             return (
-              <li key={slide.id} className={styles.slide} data-active={index === active} data-depth={Math.min(2, Math.abs(index - active))}>
+              <li key={`${slide.id}-${domIndex}`} aria-hidden={isClone || undefined} className={styles.slide} data-active={isActive} data-depth={depth}>
                 {hasMultiple ? (
-                  <button type="button" tabIndex={-1} aria-label={`Centre ${slide.name}`} aria-current={index === active || undefined}
-                    onClick={() => go(index)} className={styles.card}>
+                  <button type="button" tabIndex={-1} aria-label={isClone ? undefined : `Centre ${slide.name}`} aria-current={isActive || undefined}
+                    onClick={() => goDom(domIndex)} className={styles.card}>
                     {frame}
                   </button>
                 ) : frame}
@@ -217,7 +257,7 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
           })}
         </ul>
       </div>
-      <div className={`${styles.tag} relative mx-auto mt-2.5 max-w-xl px-3.5 pt-3.5 pb-3 md:px-6 md:py-4`}>
+      <div className={`${styles.tag} relative mx-auto mt-2 max-w-lg px-3 pt-3 pb-2.5 md:px-5 md:py-3.5`}>
         <DesignOptions design={design} choice={choices.choiceFor(design)} onChoose={(choice) => choices.choose(design, choice)}
           quoteItems={quoteItems} onQuote={onQuote} titleAs={showHeading ? "h4" : "h2"} />
       </div>
@@ -235,7 +275,7 @@ function CollectionCarousel({ collection, still, quoteItems }: {
 
   return (
     <section id={`${collection.id}-collection-panel`} aria-labelledby={`${collection.id}-collection-title`}
-      className="border-t border-[#d8d0c1] pt-4 md:pt-6">
+      className="border-t border-[#d8d0c1] pt-3 md:pt-4">
       <SlideTray collection={collection} still={still} showHeading active={active} onSelect={setActive}
         choices={choices} quoteItems={quoteItems} onQuote={enquire} />
     </section>
@@ -253,7 +293,7 @@ export function Collections() {
   }, []);
 
   return (
-    <div className="mt-8 space-y-10 md:mt-10 md:space-y-14">
+    <div className="mt-6 space-y-6 md:mt-7 md:space-y-8">
       {collections.map((collection) => (
         <CollectionCarousel key={collection.id} collection={collection} still={still} quoteItems={quoteItems} />
       ))}

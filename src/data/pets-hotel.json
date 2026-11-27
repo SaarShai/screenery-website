@@ -304,7 +304,7 @@
         },
         {
           "id": "whole-dog",
-          "name": "Whole Dog",
+          "name": "Let Sleeping Dogs Lie",
           "text": "Sculptural silhouettes in four breeds.",
           "breeds": [
             {
@@ -312,7 +312,9 @@
               "name": "Lounging Hound",
               "images": {
                 "alcove": "/pets/hotel/ornamental/03-whole-hound-v4.jpg",
-                "suite": "/pets/hotel/ornamental/03-whole-hound-suite.jpg"
+                "suite": "/pets/hotel/ornamental/03-whole-hound-suite.jpg",
+                "pantry": "/pets/hotel/ornamental/03-whole-hound-pantry.jpg",
+                "threshold": "/pets/hotel/ornamental/03-whole-hound-divider.jpg"
               },
               "detail": "/pets/hotel/details/whole-dog-lounging-hound.jpg"
             },
@@ -321,7 +323,9 @@
               "name": "Pug",
               "images": {
                 "alcove": "/pets/hotel/ornamental/04-whole-pug-v4.jpg",
-                "suite": "/pets/hotel/ornamental/04-whole-pug-suite.jpg"
+                "suite": "/pets/hotel/ornamental/04-whole-pug-suite.jpg",
+                "pantry": "/pets/hotel/ornamental/04-whole-pug-pantry.jpg",
+                "threshold": "/pets/hotel/ornamental/04-whole-pug-divider.jpg"
               },
               "detail": "/pets/hotel/details/whole-dog-pug.jpg"
             },
@@ -330,7 +334,9 @@
               "name": "Golden Retriever",
               "images": {
                 "alcove": "/pets/hotel/ornamental/05-whole-retriever-v4.jpg",
-                "suite": "/pets/hotel/ornamental/05-whole-retriever-suite.jpg"
+                "suite": "/pets/hotel/ornamental/05-whole-retriever-suite.jpg",
+                "pantry": "/pets/hotel/ornamental/05-whole-retriever-pantry.jpg",
+                "threshold": "/pets/hotel/ornamental/05-whole-retriever-divider.jpg"
               },
               "detail": "/pets/hotel/details/whole-dog-golden-retriever.jpg"
             },
@@ -339,7 +345,9 @@
               "name": "Border Collie",
               "images": {
                 "alcove": "/pets/hotel/ornamental/06-whole-collie-v4.jpg",
-                "suite": "/pets/hotel/ornamental/06-whole-collie-suite.jpg"
+                "suite": "/pets/hotel/ornamental/06-whole-collie-suite.jpg",
+                "pantry": "/pets/hotel/ornamental/06-whole-collie-pantry.jpg",
+                "threshold": "/pets/hotel/ornamental/06-whole-collie-divider.jpg"
               },
               "detail": "/pets/hotel/details/whole-dog-border-collie.jpg"
             }

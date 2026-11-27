@@ -1,9 +1,9 @@
 .stage {
   --gutter: 1rem;
   --content-w: calc(100cqw - 2 * var(--gutter));
-  --card-w: calc(var(--content-w) * 0.54);
+  --card-w: calc(var(--content-w) * 0.48);
   --fade-width: 6%;
-  --gap: clamp(12px, 1.6cqw, 16px);
+  --gap: clamp(10px, 1.4cqw, 14px);
   --edge-mask: linear-gradient(to right, transparent, #000 var(--fade-width), #000 calc(100% - var(--fade-width)), transparent);
   position: relative;
   container-type: inline-size;
@@ -106,7 +106,7 @@
 
 @media (width < 640px) {
   .stage {
-    --card-w: 70cqw;
+    --card-w: 63cqw;
     --gap: 0px;
     --fade-width: 13%;
   }
@@ -133,7 +133,7 @@
 
 @media (width >= 1280px) {
   .stage {
-    --card-w: calc(var(--content-w) * 0.46);
+    --card-w: calc(var(--content-w) * 0.41);
   }
 
   .stage[data-motion="3d"] .slide:not(:last-child) {
