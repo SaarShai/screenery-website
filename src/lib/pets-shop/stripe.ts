@@ -225,7 +225,7 @@ export function stripeCheckoutForm(cart: CheckoutCart, origin: string, shippingP
       ...compactMetadata(cart.items),
     },
     success_url: `${origin}/pets/home/order-confirmed?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/pets/home#personalise`,
+    cancel_url: `${origin}/pets/home#collection`,
   });
 }
 

@@ -1,0 +1,113 @@
+.slide {
+  position: absolute;
+  inset: 0;
+  will-change: opacity, transform, filter;
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--portrait-pos, 50% 60%);
+}
+
+@media (min-width: 1024px) {
+  .img {
+    object-position: var(--wide-pos, 50% 60%);
+  }
+}
+
+/* Outgoing frame settles softly into warm depth */
+.leaving {
+  z-index: 1;
+  animation: heroLeave 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Incoming frame glides in like a quiet architectural screen leaf / editorial page */
+.entering {
+  z-index: 2;
+  animation: heroEnter 820ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Resting active frame keeps a whisper-quiet breathing settle */
+.active {
+  z-index: 2;
+}
+
+.hidden {
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes heroEnter {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 0 3.5%);
+    transform: translate3d(1.4%, 0, 0) scale(1.045);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0%);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes heroLeave {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(0.982);
+    filter: brightness(0.76);
+  }
+}
+
+.caption {
+  animation: captionIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes captionIn {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.progressFill {
+  transform-origin: left center;
+  animation: progressFill 2800ms linear forwards;
+}
+
+.paused .progressFill {
+  animation-play-state: paused;
+}
+
+@keyframes progressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entering,
+  .leaving,
+  .caption,
+  .progressFill {
+    animation: none !important;
+  }
+
+  .progressFill {
+    transform: scaleX(1);
+  }
+}

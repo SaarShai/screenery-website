@@ -386,7 +386,7 @@ await test("checkout validates the shared catalog, consent and quantities and ig
   assert.equal(form.get("shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]"), "10");
   assert.equal(form.get("shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]"), "15");
   assert.equal(form.get("success_url"), "https://www.screenery.design/pets/home/order-confirmed?session_id={CHECKOUT_SESSION_ID}");
-  assert.equal(form.get("cancel_url"), "https://www.screenery.design/pets/home#personalise");
+  assert.equal(form.get("cancel_url"), "https://www.screenery.design/pets/home#collection");
   assert.equal([...form.keys()].some((key) => key.startsWith("payment_method_types")), false);
 
   const largeCart = validateCheckout({ acceptedPersonalisedTerms: true, items: Array.from({ length: 20 }, (_, index) => ({

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
-import { BED_FORMATS, PETS_SIZES, type SizeSpec } from "@/data/pets-shop";
-import { field, heading, PriceNotes, shell, smallLabel } from "./shop-details";
+import { ArrowUp, Check } from "lucide-react";
+import { BED_FORMATS, COMPANY_INFO, PETS_SIZES, type SizeSpec } from "@/data/pets-shop";
+import { field, heading, PriceNotes, smallLabel } from "./shop-details";
 
 function fits(size: SizeSpec, width: number, depth: number) {
   return size.bedLimit && width <= size.bedLimit.widthCm && depth <= size.bedLimit.depthCm;
@@ -22,12 +22,12 @@ export default function BedFitHelper() {
   const recommendation = standardFit && includeBowls ? "suite" : standardFit;
 
   return (
-    <section id="sizes" className="scroll-mt-12 bg-[#faf7f1] py-16 md:scroll-mt-0 md:py-24">
-      <div className={shell}>
-        <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-20">
+    <section id="sizes" className="scroll-mt-16 border-y border-[#d8d0c1] bg-[#faf7f1] py-16 md:py-24">
+      <div className="mx-auto max-w-7xl px-4 md:px-12">
+        <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-16">
           <div>
-            <h2 className={heading}>Start with <em className="text-[#2f4170]">their bed.</em></h2>
-            <p className="mt-4 max-w-lg leading-relaxed text-[#5f5448]">Measure the bed you already have at its widest and deepest points, including any bolsters. Enter those dimensions to find your fit.</p>
+            <h2 className={heading}>Formats &amp; <em className="italic text-[#2f4170]">fit.</em></h2>
+            <p className="mt-4 max-w-lg leading-relaxed text-[#5f5448]">Measure the bed you already have at its widest and deepest points, including bolsters.</p>
           </div>
           <div className="border-y border-[#d8d0c1] py-4">
             <div className="grid grid-cols-2 gap-4">
@@ -45,9 +45,9 @@ export default function BedFitHelper() {
               I’d like space for bowls
             </label>
             <p role="status" className="mt-3 min-h-5 text-sm font-medium text-[#2f4170]">
-              {!measured && "Enter both measurements to compare sizes."}
+              {!measured && "Enter both measurements to check your fit."}
               {recommendation && `${PETS_SIZES[recommendation].name} fits ${includeBowls ? "your bed and leaves space for the bowl tray" : "your bed with the smallest footprint"}.`}
-              {measured && !recommendation && <>Your bed exceeds our standard sizes. <a href="#bespoke" className="underline underline-offset-4">Enquire about bespoke.</a></>}
+              {measured && !recommendation && <>Your bed exceeds our standard sizes. Email <a href={`mailto:${COMPANY_INFO.supportEmail}`} className="underline underline-offset-4">{COMPANY_INFO.supportEmail}</a>.</>}
             </p>
           </div>
         </div>
@@ -89,8 +89,8 @@ export default function BedFitHelper() {
             );
           })}
         </div>
-        <a href="#personalise" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#2f4170] underline underline-offset-4">
-          Choose your size in the studio <ArrowRight size={15} aria-hidden="true" />
+        <a href="#collection" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#2f4170] underline underline-offset-4">
+          Back to designs <ArrowUp size={15} aria-hidden="true" />
         </a>
       </div>
     </section>
