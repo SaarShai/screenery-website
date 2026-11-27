@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { LAUNCH_OFFER, PETS_SIZES } from "@/data/pets-shop";
+import { PETS_SIZES } from "@/data/pets-shop";
 import { usePrefersStill } from "@/lib/use-prefers-still";
 import styles from "./shop-hero.module.css";
 
@@ -172,14 +172,14 @@ export default function ShopHero() {
           <h1 className="max-w-2xl font-display text-[36px] leading-[1.02] font-light tracking-[-0.02em] text-[#f7f3eb] sm:text-[52px] lg:text-[64px]">
             A room of their own,<br /><em className="italic text-[#efe4d0]">around the bed they already have.</em>
           </h1>
-          <p className="mt-3 max-w-lg text-[15px] leading-[1.55] text-[#f7f3eb]/85 md:text-[17px]">
-            Printed PET felt surrounds and dividers. Free tracked UK delivery · 14-day returns on standard surrounds.
+          <p className="mt-3 max-w-md text-[15px] leading-[1.55] text-[#f7f3eb]/85 sm:max-w-none md:text-[17px]">
+            Printed PET felt surrounds and dividers. Freestanding, no fixings.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3 md:gap-4">
             <a href="#festive-collection-panel" className={`inline-flex min-h-11 items-center whitespace-nowrap bg-[#f5f0e7] px-4 text-[12px] font-medium tracking-[0.12em] text-[#1b1915] uppercase transition-colors hover:bg-white motion-reduce:transition-none md:px-5 ${focus}`}>Shop Festive</a>
             <a href="#collection" className={`inline-flex min-h-11 items-center whitespace-nowrap border border-[#f5f0e7]/60 px-4 text-[12px] font-medium tracking-[0.12em] text-[#f7f3eb] uppercase transition-colors hover:border-[#f5f0e7] hover:bg-[#f5f0e7]/10 motion-reduce:transition-none md:px-5 ${focus}`}>All designs</a>
             <p className="text-[13px] tracking-[0.04em] text-[#f7f3eb]/85 md:ml-1">
-              From {PETS_SIZES.pantry.priceDisplay} inc. VAT{LAUNCH_OFFER.enabled ? ` · ${LAUNCH_OFFER.badge}` : ""}
+              From {PETS_SIZES.pantry.priceDisplay} inc. VAT
             </p>
           </div>
         </div>

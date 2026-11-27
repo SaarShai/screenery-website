@@ -19,6 +19,9 @@ export interface SizeSpec {
   tagline: string;
   pricePence: number;
   priceDisplay: string;
+  compareAtPence?: number;
+  compareAtDisplay?: string;
+  discountLabel?: string;
   widthCm: string;
   depthCm?: string;
   heightCm: string;
@@ -112,8 +115,11 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
     id: "alcove",
     name: "The Alcove",
     tagline: "Frames the bed.",
-    pricePence: 39500,
-    priceDisplay: "£395",
+    pricePence: 24900,
+    priceDisplay: "£249",
+    compareAtPence: 29500,
+    compareAtDisplay: "£295",
+    discountLabel: "15% off",
     widthCm: "approx. 115 cm",
     depthCm: "approx. 64 cm",
     heightCm: "up to 75 cm",
@@ -126,8 +132,11 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
     id: "suite",
     name: "The Suite",
     tagline: "Frames the bed, two bowls and a toy.",
-    pricePence: 39500,
-    priceDisplay: "£395",
+    pricePence: 29500,
+    priceDisplay: "£295",
+    compareAtPence: 35000,
+    compareAtDisplay: "£350",
+    discountLabel: "15% off",
     widthCm: "approx. 163 cm",
     depthCm: "approx. 51 cm",
     heightCm: "up to 75 cm",
@@ -153,8 +162,11 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
     id: "pantry",
     name: "The Pantry",
     tagline: "Feeding-corner surround with splayed wings and a pill-shaped lifting cutout for one hand.",
-    pricePence: 24500,
-    priceDisplay: "£245",
+    pricePence: 19500,
+    priceDisplay: "£195",
+    compareAtPence: 23000,
+    compareAtDisplay: "£230",
+    discountLabel: "15% off",
     widthCm: "approx. 74 cm",
     depthCm: "approx. 35 cm",
     heightCm: "34 cm",
@@ -165,8 +177,11 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
     id: "threshold",
     name: "Divider",
     tagline: "Four-leaf freestanding concertina divider with three alternating V-groove hinges. No drilling or wall fixings.",
-    pricePence: 54500,
-    priceDisplay: "£545",
+    pricePence: 49500,
+    priceDisplay: "£495",
+    compareAtPence: 62000,
+    compareAtDisplay: "£620",
+    discountLabel: "20% off",
     widthCm: "225 cm",
     heightCm: "95 cm",
     fit: "Freestanding room divider",
@@ -728,7 +743,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
   },
 ];
 
-/** Maximum characters printed cleanly on a pet name plaque/topper. */
+/** Maximum characters printed cleanly on a pet name plaque. */
 export const MAX_PET_NAME_LENGTH = 18;
 
 /** Cleans a visitor-entered pet name (strips control characters, collapses spaces, trims). */

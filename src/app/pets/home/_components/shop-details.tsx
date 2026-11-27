@@ -10,7 +10,14 @@ export const isFreeShipping = SHIPPING_CONFIG.defaultGbShippingPence === 0;
 export const shippingPrice = isFreeShipping ? "Free" : formatGbp(SHIPPING_CONFIG.defaultGbShippingPence);
 export const shippingSurcharge = isFreeShipping ? "Free tracked mainland GB delivery" : `+ ${shippingPrice} mainland GB delivery`;
 export const careNote = "Use indoors on a clean, dry floor. Lift dust or pet hair with a soft brush or vacuum attachment. Blot spills and spot-clean with a lightly damp cloth (or dab stubborn marks lightly with isopropyl alcohol) and air-dry. Do not soak, scrub with harsh cleaners, machine wash, or dry clean.";
-export const personalisationTerms = "14-day money-back guarantee on standard surrounds: cancel within 14 days starting the day after delivery (direct return courier cost applies). Printed names, custom breed editions and bespoke surrounds are made to your specification and are exempt from statutory change-of-mind cancellation under the UK Consumer Contracts Regulations 2013, Reg. 28(1)(b) once production starts. Statutory rights for faulty or damaged goods always apply.";
+export const careBullets = [
+  "Place indoors on a clean, dry floor.",
+  "Lift dust or pet hair with a soft brush or vacuum attachment.",
+  "Blot spills with a lightly damp cloth, or dab stubborn marks lightly with isopropyl alcohol, and air-dry.",
+  "Do not soak, machine wash, or dry clean.",
+  "Keep away from open flames and heaters.",
+] as const;
+export const personalisationTerms = "14-day returns on standard surrounds: cancel within 14 days starting the day after delivery (direct return courier cost applies). Printed names and custom breed editions are made to your specification and are exempt from statutory change-of-mind cancellation under the UK Consumer Contracts Regulations 2013, Reg. 28(1)(b) once production starts. Statutory rights for faulty or damaged goods always apply.";
 
 export function PriceNotes() {
   return <p className="text-xs leading-relaxed text-[#5f5448]">UK VAT included · {shippingSurcharge}.</p>;

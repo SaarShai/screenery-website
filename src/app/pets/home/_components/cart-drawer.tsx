@@ -221,7 +221,14 @@ export default function CartDrawer({ open, onClose, items }: {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
                         <h3 className="font-display text-[22px] leading-tight font-light">{design.name}</h3>
-                        <p className="text-sm font-medium tabular-nums">{formatGbp((size.pricePence + nameFee) * item.quantity)}</p>
+                        <p className="flex items-baseline gap-1.5 text-sm font-medium tabular-nums">
+                          {size.compareAtPence && (
+                            <span className="text-xs font-normal text-[#716a5e] line-through">
+                              <span className="sr-only">Was </span>{formatGbp((size.compareAtPence + nameFee) * item.quantity)}
+                            </span>
+                          )}
+                          <span>{formatGbp((size.pricePence + nameFee) * item.quantity)}</span>
+                        </p>
                       </div>
                       <p className="mt-1 text-sm text-[#5f5448]">{[size.name, colorway?.label, item.personalised ? "Pet-name personalisation" : item.breed ? "Custom breed" : "Standard"].filter(Boolean).join(" · ")}</p>
                       {item.personalised && <p className="mt-1 text-xs text-[#5f5448]">Includes +{formatGbp(nameFee)} per surround</p>}

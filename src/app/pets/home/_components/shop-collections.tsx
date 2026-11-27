@@ -24,7 +24,7 @@ import {
 } from "@/data/pets-shop";
 import { usePrefersStill } from "@/lib/use-prefers-still";
 import { NamePlaque } from "./felt-engine-slot";
-import { field, PriceNotes } from "./shop-details";
+import { field } from "./shop-details";
 import styles from "./shop-carousel.module.css";
 
 type Drag = { id: number; x: number; left: number; moved: boolean };
@@ -245,6 +245,11 @@ function CollectionRow({
   const selectedColorway = getColorway(design, sel.colorway);
   const roomSrc = getRoomImage(design, activeSize, sel.breed, selectedColorway?.id);
   const unitPrice = spec.pricePence + (sel.personalised ? PERSONALISATION_FEE_PENCE : 0);
+  const compareAtUnit = spec.compareAtPence
+    ? formatGbp(spec.compareAtPence + (sel.personalised ? PERSONALISATION_FEE_PENCE : 0))
+    : !sel.personalised
+      ? spec.compareAtDisplay
+      : undefined;
 
   function handleAdd(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -373,18 +378,25 @@ function CollectionRow({
             <p className="mt-1 text-[14px] leading-snug text-[#47423a]">{design.summary}</p>
           </div>
           {roomSrc && (
-            <div role="group" aria-label={`Photo view for ${design.name}`} className="inline-flex shrink-0 border border-[#c9bfae]">
-              {(["studio", "room"] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  aria-pressed={sel.view === mode}
-                  onClick={() => updateChoice(design, { view: mode })}
-                  className={`min-h-9 px-2.5 text-[11px] font-medium ${focusRing} ${sel.view === mode ? "bg-[#1b1915] text-[#faf7f1]" : "text-[#47423a] hover:text-[#2f4170]"}`}
-                >
-                  {mode === "studio" ? "Studio" : "In a room"}
-                </button>
-              ))}
+            <div role="group" aria-label={`Photo view for ${design.name}`} className="inline-flex shrink-0 items-center gap-3.5 text-[12px]">
+              {(["studio", "room"] as const).map((mode) => {
+                const activeMode = sel.view === mode;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={activeMode}
+                    onClick={() => updateChoice(design, { view: mode })}
+                    className={`min-h-9 border-b pb-0.5 transition-colors motion-reduce:transition-none ${focusRing} ${
+                      activeMode
+                        ? "border-[#2f4170] font-medium text-[#2f4170]"
+                        : "border-transparent font-light text-[#6a6054] hover:text-[#1b1915]"
+                    }`}
+                  >
+                    {mode === "studio" ? "Studio" : "In a room"}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -466,22 +478,24 @@ function CollectionRow({
           </div>
         )}
 
-        <div className="mt-2.5 border-t border-[#d8d0c1] pt-2.5">
-          <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-[13px] font-medium text-[#1b1915]">
-            <input
-              type="checkbox"
-              checked={sel.personalised}
-              onChange={(event) => updateChoice(design, { personalised: event.target.checked })}
-              className="size-4 shrink-0 accent-[#2f4170]"
-            />
-            <span>Personalise with pet&apos;s name (+{nameFee})</span>
-          </label>
+        <div className={sel.personalised ? "mt-3 border-t border-[#d8d0c1] pt-3" : "mt-2.5"}>
+          <button
+            type="button"
+            aria-expanded={sel.personalised}
+            onClick={() => updateChoice(design, { personalised: !sel.personalised })}
+            className={`inline-flex min-h-9 items-center gap-1.5 text-[12.5px] transition-colors motion-reduce:transition-none ${focusRing} ${
+              sel.personalised ? "font-medium text-[#2f4170]" : "text-[#514638] hover:text-[#2f4170]"
+            }`}
+          >
+            <span aria-hidden="true" className="text-[14px] leading-none">{sel.personalised ? "×" : "+"}</span>
+            <span>{sel.personalised ? `Remove pet’s name (+${nameFee})` : `Add pet’s name (+${nameFee})`}</span>
+          </button>
           {sel.personalised && (
             <input
               maxLength={MAX_PET_NAME_LENGTH}
               value={sel.petName}
               onChange={(event) => updateChoice(design, { petName: event.target.value })}
-              className={`${field} mt-1.5`}
+              className={`${field} mt-2`}
               placeholder={`Pet's name (e.g. ${design.samplePetName}) — or enter in bag`}
               aria-label={`Pet's name for ${design.name}`}
               autoComplete="off"
@@ -490,13 +504,23 @@ function CollectionRow({
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#d8d0c1] pt-3">
-          <div aria-live="polite">
+          <div aria-live="polite" className="min-w-0">
             <p className="text-[12px] text-[#47423a]">{spec.fit} · {formatDimensions(spec)}</p>
-            <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
+            <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <span className="font-display text-[24px] leading-tight font-light tabular-nums">{formatGbp(unitPrice)}</span>
+              {compareAtUnit && (
+                <span className="text-[13px] text-[#716a5e] line-through tabular-nums">
+                  <span className="sr-only">Was </span>{compareAtUnit}
+                </span>
+              )}
+              {spec.discountLabel && (
+                <span className="border border-[#2f4170]/30 bg-[#eeedf1] px-1.5 py-0.5 text-[10px] font-medium tracking-[0.08em] text-[#2f4170] uppercase">
+                  {spec.discountLabel}
+                </span>
+              )}
               {sel.personalised && <span className="text-[11px] text-[#514638]">inc. {nameFee} name</span>}
             </p>
-            <PriceNotes />
+            <p className="mt-0.5 text-[11px] text-[#6a6054]">inc. VAT · Free GB delivery</p>
           </div>
           <button
             type="submit"
@@ -515,13 +539,24 @@ export default function ShopCollections({ onAdd }: { onAdd: (item: CheckoutItemI
   const still = usePrefersStill();
 
   return (
-    <section id="collection" className="mx-auto max-w-7xl scroll-mt-16 px-4 pt-14 pb-16 md:px-12 md:pt-20 md:pb-24">
-      <h2 className="font-display text-[34px] leading-[1.02] font-light tracking-[-0.01em] md:text-[54px]">
-        Choose their <em className="italic text-[#2f4170]">surround.</em>
+    <section id="collection" className="mx-auto max-w-7xl scroll-mt-16 px-4 pt-16 pb-20 md:px-12 md:pt-24 md:pb-28">
+      <h2 className="font-display text-[34px] leading-[1.02] font-light tracking-[-0.01em] md:text-[56px]">
+        Choose their surround.
       </h2>
-      <p className="mt-4 max-w-xl text-[15px] leading-[1.65] text-[#47423a]">
+      <p className="mt-4 max-w-xl text-[15px] leading-[1.7] text-[#47423a]">
         Five freestanding formats: Alcove, Suite, Compact, Pantry and Divider. Add your pet’s name to any design for +{nameFee}.
       </p>
+      <nav aria-label="Jump to collection" className="mt-6 flex flex-wrap items-center gap-1.5 md:gap-2">
+        {SHOP_COLLECTIONS.map((collection) => (
+          <a
+            key={collection.id}
+            href={`#${collection.id}-collection-panel`}
+            className={`${pill} ${plainPill} inline-flex items-center`}
+          >
+            {collection.label}
+          </a>
+        ))}
+      </nav>
       <div className="mt-8 space-y-12 md:mt-10 md:space-y-16">
         {SHOP_COLLECTIONS.map((collection) => (
           <CollectionRow key={collection.id} collection={collection} still={still} onAdd={onAdd} />

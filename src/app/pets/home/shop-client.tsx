@@ -18,8 +18,7 @@ const navigation = [
   ["#questions", "Questions"],
 ];
 
-export default function ShopClient({ guarantees, children, footer }: {
-  guarantees: ReactNode;
+export default function ShopClient({ children, footer }: {
   children: ReactNode;
   footer: ReactNode;
 }) {
@@ -38,7 +37,7 @@ export default function ShopClient({ guarantees, children, footer }: {
       <header className="sticky top-0 z-40 h-16 border-b border-[#d8d0c1]/70 bg-[#f5f0e7]/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-12">
           <Link href="/pets/home" aria-label="Screenery Pets home" className="flex shrink-0 items-center gap-3 py-2">
-            <Image src="/images/screenery-logo-dark.svg" alt="Screenery" width={200} height={41} className="h-5 w-auto md:h-6" />
+            <Image src="/images/screenery-logo-dark.svg" alt="Screenery" width={200} height={41} className="h-6 w-auto md:h-7" />
             <span className={`${smallLabel} border-l border-[#b3a693] pl-3 text-[#2f4170]`}>Pets</span>
           </Link>
           <nav aria-label="Shop navigation" className="hidden items-center gap-6 whitespace-nowrap text-[12px] tracking-[0.18em] text-[#47423a] uppercase lg:flex xl:gap-9">
@@ -46,23 +45,19 @@ export default function ShopClient({ guarantees, children, footer }: {
               <a key={href} href={href} className="hover:text-[#1b1915]">{label}</a>
             ))}
           </nav>
-          <div className="flex shrink-0 items-center gap-3 md:gap-5">
-            <Link href="/pets" className="hidden text-[12px] tracking-[0.12em] whitespace-nowrap text-[#5f5448] uppercase hover:text-[#1b1915] sm:inline">For hotels</Link>
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => setBagOpen(true)}
-              className="inline-flex min-h-11 items-center gap-2 border border-[#1b1915] px-3.5 text-[11px] font-medium tracking-[0.16em] whitespace-nowrap uppercase transition-colors hover:bg-[#1b1915] hover:text-[#f5f0e7] md:px-4 md:text-[12px]"
-            >
-              <ShoppingBag size={15} strokeWidth={1.5} aria-hidden="true" /> Bag ({count})
-            </button>
-          </div>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setBagOpen(true)}
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 border border-[#1b1915] px-4 text-[11px] font-medium tracking-[0.16em] whitespace-nowrap uppercase transition-colors hover:bg-[#1b1915] hover:text-[#f5f0e7] md:px-5 md:text-[12px]"
+          >
+            <ShoppingBag size={15} strokeWidth={1.5} aria-hidden="true" /> Bag ({count})
+          </button>
         </div>
       </header>
 
       <main id="shop-main">
         <ShopHero />
-        {guarantees}
         <ShopCollections onAdd={addToBag} />
         {children}
       </main>

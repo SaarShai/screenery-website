@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { COMPANY_INFO, SHOP_COPY, formatGbp } from "@/data/pets-shop";
+import { COMPANY_INFO, PERSONALISATION_FEE_PENCE, SHOP_COPY, formatGbp } from "@/data/pets-shop";
 import { gbShippingPence } from "@/lib/pets-shop/stripe";
 
 const title = "Delivery, Care & Returns — Screenery for Pets";
@@ -36,7 +36,7 @@ export default function PetsDeliveryReturns() {
             <p>We make your surround to order in Britain and aim to dispatch it within <strong>two to three weeks</strong>. {shippingPence === 0
               ? <>Tracked courier delivery across mainland Great Britain is <strong>free on every order</strong>.</>
               : <>Tracked courier delivery to mainland Great Britain costs <strong>{formatGbp(shippingPence)}</strong> per order. You’ll see the delivery charge before payment.</>}</p>
-            <p className="mt-3">Your surround arrives as one hinged piece in a protective carton and stands without tools or wall fixings. The Alcove, Suite and Compact come with three toppers. {SHOP_COPY.notIncludedNote} Keep the carton if you can, in case you need to send the surround back.</p>
+            <p className="mt-3">Your surround arrives as one hinged piece in a protective carton and stands without tools or wall fixings. {SHOP_COPY.notIncludedNote} Keep the carton if you can, in case you need to send the surround back.</p>
           </section>
           <section id="returns">
             <h2>14-day money-back guarantee &amp; returns</h2>
@@ -48,7 +48,7 @@ export default function PetsDeliveryReturns() {
             </ol>
             <p className="mt-3">We refund the returned items and the original standard delivery charge if you cancel the whole order.</p>
             <h3>Personalised surrounds</h3>
-            <p className="mt-2">Pet-name printing is optional and costs £65 per surround including VAT. Surrounds with a printed name, custom breed artwork or a bespoke specification are exempt from statutory change-of-mind cancellation under Regulation 28(1)(b) of the Consumer Contracts Regulations 2013. Email us with your order reference to cancel before production starts. Your rights for faulty or damaged goods under the Consumer Rights Act 2015 still apply.</p>
+            <p className="mt-2">Pet-name printing is optional and costs {formatGbp(PERSONALISATION_FEE_PENCE)} per surround including VAT. Surrounds with a printed name, custom breed artwork or a bespoke specification are exempt from statutory change-of-mind cancellation under Regulation 28(1)(b) of the Consumer Contracts Regulations 2013. Email us with your order reference to cancel before production starts. Your rights for faulty or damaged goods under the Consumer Rights Act 2015 still apply.</p>
             <h3>Transit damage or a fault</h3>
             <p className="mt-2">If your surround arrives damaged, please email us within 48 hours if possible, with photos of the carton and the damage and your order reference. You retain your statutory rights after 48 hours. We’ll arrange the appropriate repair, replacement or refund and cover reasonable return costs.</p>
           </section>

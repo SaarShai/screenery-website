@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Plus } from "lucide-react";
 import { COMPANY_INFO, PERSONALISATION_FEE_PENCE, PETS_SIZES, SHOP_COPY, formatGbp } from "@/data/pets-shop";
 import { PetsCookieSettings } from "@/components/pets-cookie-banner";
 import BedFitHelper from "./_components/bed-fit-helper";
-import { careNote, heading, personalisationTerms } from "./_components/shop-details";
+import ConstructionDiagram from "./_components/construction-diagram";
+import { careBullets, careNote, personalisationTerms } from "./_components/shop-details";
 import ShopClient from "./shop-client";
 
 const title = "Screenery Pets | Printed felt surrounds and room dividers";
@@ -25,83 +25,57 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images: [heroImage.url] },
 };
 
-const construction = [
-  {
-    image: "/pets/hotel/detail-edge-toile.jpg",
-    title: "24 mm bonded PET felt",
-    alt: "Close-up of the bevelled edge of a Toile de Jouy felt panel",
-    description: "Two bonded 12 mm layers of solid PET felt, printed both sides with a 6 mm bevel on each layer. No stuffing.",
-  },
-  {
-    image: "/pets/hotel/detail-corner-toile.jpg",
-    title: "Grooved felt hinges",
-    alt: "Grooved hinge where two printed felt panels meet",
-    description: "Stands freely around your pet’s bed or corner without tools, brackets or wall fixings.",
-  },
-  {
-    image: "/pets/hotel/detail-toppers-toile.jpg",
-    title: "Slot-in felt toppers",
-    alt: "Printed felt toppers fitted along the top of a panel",
-    description: "Alcove, Suite and Compact bed surrounds include three felt toppers. Pet-name printing is optional (+£65).",
-  },
-];
+const materialSpecs = [
+  ["Material", "24 mm bonded PET felt (2 × 12 mm)"],
+  ["Edges", "6 mm bevel on each layer"],
+  ["Fill", "Solid felt — no stuffing"],
+  ["Print", "Printed both faces"],
+  ["Assembly", "Grooved felt hinges. Freestanding without tools or wall fixings."],
+] as const;
 
-const guarantees = [
-  {
-    title: "Free tracked GB delivery",
-    detail: "Free tracked courier on every mainland Great Britain order.",
-  },
-  {
-    title: "14-day money-back guarantee",
-    detail: "Return standard surrounds within 14 days of delivery. Personalised names and custom breeds exempt once production starts.",
-  },
+const orderingNotes = [
   {
     title: "Made to order in Britain",
-    detail: `${SHOP_COPY.leadTimeNote} ${SHOP_COPY.christmasCutoffNote}`,
+    detail: `Dispatched within 2–3 weeks. ${SHOP_COPY.christmasCutoffNote}`,
   },
-];
+  {
+    title: "Free tracked GB delivery",
+    detail: "Free tracked courier delivery across mainland Great Britain on every order.",
+  },
+  {
+    title: "14-day returns",
+    detail: "14-day returns on standard surrounds. Personalised names and custom breeds are exempt once production starts.",
+  },
+] as const;
 
 const questions = [
-  [
-    "How does delivery work, and will it arrive for Christmas?",
-    `${SHOP_COPY.shippingRegionNote} ${SHOP_COPY.leadTimeNote} ${SHOP_COPY.christmasCutoffNote} Your surround arrives in one protective carton and stands without tools or wall fixings.`,
-  ],
-  [
-    "How does the 14-day money-back guarantee work?",
-    "For standard, unpersonalised surrounds, you can cancel for any reason within 14 calendar days starting the day after delivery. Keep the surround unused apart from reasonable inspection and send it back within 14 days of telling us (direct return courier cost applies; see Delivery & Returns). Your statutory rights for faulty or damaged goods under the Consumer Rights Act 2015 always apply.",
-  ],
-  [
-    "Can I print my pet’s name, or choose a custom breed?",
-    `Yes. Tick pet-name personalisation (+${formatGbp(PERSONALISATION_FEE_PENCE)} inc. VAT) and enter up to 18 characters, or choose your dog’s breed on Whole Dog — Breed Edition. ${personalisationTerms}`,
-  ],
-  [
-    "Which size fits our dog or cat’s bed?",
-    `Compact (${PETS_SIZES.compact.priceDisplay}) fits beds up to 65 × 50 cm for cats and small dogs. Alcove (${PETS_SIZES.alcove.priceDisplay}) fits beds up to 105 × 75 cm. Suite (${PETS_SIZES.suite.priceDisplay}) adds space inside for a 40 × 50 cm bowl tray. Pantry (${PETS_SIZES.pantry.priceDisplay}) frames double-bowl trays up to 58 × 36 cm, and Divider (${PETS_SIZES.threshold.priceDisplay}) spans 225 × 95 cm freestanding.`,
-  ],
-  [
-    "What is it made of, and how do I care for it?",
-    `Each piece is made from two bonded 12 mm layers of solid PET felt (24 mm total), printed on both faces with a 6 mm bevel and no stuffing. ${careNote}`,
-  ],
-  [
-    "What is included in the box, and where should it sit?",
-    `You receive the printed felt format you order (Alcove, Suite and Compact include three slot-in felt toppers). ${SHOP_COPY.notIncludedNote} Images are product visualisations and felt grain varies slightly. Place indoors on a clean, dry floor away from open flames and heaters.`,
-  ],
+  {
+    question: "How does delivery work, and will it arrive for Christmas?",
+    answer: `${SHOP_COPY.shippingRegionNote} ${SHOP_COPY.leadTimeNote} ${SHOP_COPY.christmasCutoffNote} Your surround arrives in one protective carton and stands without tools or wall fixings.`,
+  },
+  {
+    question: "How do 14-day returns work?",
+    answer: "For standard, unpersonalised surrounds, you can return your order for any reason within 14 calendar days starting the day after delivery. Keep the surround unused apart from reasonable inspection and send it back within 14 days of telling us (direct return courier cost applies; see Delivery & Returns). Your statutory rights for faulty or damaged goods under the Consumer Rights Act 2015 always apply.",
+  },
+  {
+    question: "Can I print my pet’s name, or choose a custom breed?",
+    answer: `Yes. Select Add pet’s name (+${formatGbp(PERSONALISATION_FEE_PENCE)} inc. VAT) on any design and enter up to 18 characters, or choose your dog’s breed on Whole Dog — Breed Edition. ${personalisationTerms}`,
+  },
+  {
+    question: "Which size fits our dog or cat’s bed?",
+    answer: `Compact (${PETS_SIZES.compact.priceDisplay}) fits beds up to 65 × 50 cm for cats and small dogs. Alcove (${PETS_SIZES.alcove.priceDisplay}) fits beds up to 105 × 75 cm. Suite (${PETS_SIZES.suite.priceDisplay}) adds space inside for a 40 × 50 cm bowl tray. Pantry (${PETS_SIZES.pantry.priceDisplay}) frames double-bowl trays up to 58 × 36 cm, and Divider (${PETS_SIZES.threshold.priceDisplay}) spans 225 × 95 cm freestanding.`,
+    href: "#bed-fit",
+    linkLabel: "Check your bed size",
+  },
+  {
+    question: "What is it made of, and how do I care for it?",
+    answer: `Each piece is made from two bonded 12 mm layers of solid PET felt (24 mm total), printed on both faces with a 6 mm bevel and no stuffing. ${careNote}`,
+  },
+  {
+    question: "What is included in the box, and where should it sit?",
+    answer: `You receive the printed felt format you order. ${SHOP_COPY.notIncludedNote} Images are product visualisations and felt grain varies slightly. Place indoors on a clean, dry floor away from open flames and heaters.`,
+  },
 ];
-
-function GuaranteesStrip() {
-  return (
-    <section aria-label="Customer guarantees" className="border-b border-[#d8d0c1] bg-[#faf7f1] py-6">
-      <dl className="mx-auto grid max-w-7xl gap-5 px-4 md:grid-cols-3 md:gap-8 md:px-12">
-        {guarantees.map((item) => (
-          <div key={item.title} className="border-t border-[#d8d0c1] pt-3 md:border-t-0 md:pt-0">
-            <dt className="font-display text-xl font-light text-[#1b1915]">{item.title}</dt>
-            <dd className="mt-1 text-xs leading-relaxed text-[#514638] sm:text-sm">{item.detail}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
 
 function ShopFooter() {
   return (
@@ -127,60 +101,101 @@ function ShopFooter() {
           </p>
         </div>
       </div>
+      <div className="mx-auto max-w-7xl px-4 md:px-12">
+        <div className="flex flex-col justify-between gap-2 border-t border-[#f5f0e7]/10 py-6 text-[12px] sm:flex-row">
+          <span>© 2026 Screenery</span>
+          <span>www.screenery.design</span>
+        </div>
+      </div>
     </footer>
   );
 }
 
 export default function PetsHomePage() {
   return (
-    <ShopClient guarantees={<GuaranteesStrip />} footer={<ShopFooter />}>
-      <section id="object" className="scroll-mt-16 bg-[#ece5d8] py-16 md:py-24">
+    <ShopClient footer={<ShopFooter />}>
+      <section id="object" className="scroll-mt-16 bg-[#ece5d8] py-20 md:py-28">
         <div className="mx-auto max-w-7xl px-4 md:px-12">
-          <div className="grid gap-4 lg:grid-cols-2 lg:items-end">
-            <h2 className={heading}>Material &amp; <em className="italic text-[#2f4170]">care.</em></h2>
-            <p className="max-w-lg text-[15px] leading-[1.7] text-[#47423a]">Solid 24 mm bonded PET felt, printed on both faces so the artwork sits cleanly in the room and around the bed.</p>
+          <div className="max-w-2xl">
+            <p className="text-[11px] tracking-[0.28em] text-[#2f4170] uppercase">Material &amp; care</p>
+            <h2 className="mt-4 font-display text-[34px] leading-[1.05] font-light tracking-[-0.01em] md:text-[52px]">
+              Solid felt. One hinged piece.
+            </h2>
           </div>
-          <div className="mt-8 grid gap-7 sm:grid-cols-3 sm:gap-5 lg:gap-6">
-            {construction.map(({ image, title, alt, description }) => (
-              <figure key={image}>
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#f5f0e7]">
-                  <Image src={image} alt={alt} fill sizes="(min-width: 640px) 32vw, 100vw" className="object-cover" />
-                </div>
-                <figcaption className="pt-3">
-                  <h3 className="font-display text-2xl leading-tight font-light">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#47423a]">{description}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-          <div className="mt-10 border-t border-[#c6b9a7] pt-6">
-            <h3 className="font-display text-2xl font-light">Everyday care</h3>
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#47423a]">{careNote}</p>
-            <p className="mt-2 text-xs text-[#5f5448]">
-              Keep away from open flames and heaters.{" "}
-              <Link href="/pets/delivery-returns#care" className="font-medium text-[#2f4170] underline underline-offset-4">Full care &amp; unpacking guide</Link>.
-            </p>
+
+          <ConstructionDiagram />
+
+          <div className="mt-14 grid gap-10 border-t border-[#c6b9a7] pt-12 md:mt-20 md:grid-cols-12 md:gap-12 md:pt-16">
+            <div className="md:col-span-5">
+              <h3 className="font-display text-[28px] leading-[1.08] font-light md:text-[36px]">Everyday care</h3>
+              <ul className="mt-6 space-y-4 text-[15px] leading-[1.7] text-[#47423a]">
+                {careBullets.map((item) => (
+                  <li key={item} className="flex gap-4">
+                    <span aria-hidden="true" className="font-display text-[#2f4170]">—</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 text-[13px] text-[#5f5448]">
+                <Link href="/pets/delivery-returns#care" className="font-medium text-[#2f4170] underline underline-offset-4 hover:text-[#1b1915]">
+                  Full care &amp; unpacking guide
+                </Link>
+              </p>
+            </div>
+
+            <div className="md:col-span-6 md:col-start-7">
+              <h3 className="text-[11px] tracking-[0.28em] text-[#716a5e] uppercase">Materials</h3>
+              <dl className="mt-4 divide-y divide-[#c6b9a7] border-y border-[#c6b9a7] text-[14px]">
+                {materialSpecs.map(([label, value]) => (
+                  <div key={label} className="grid grid-cols-5 gap-4 py-4">
+                    <dt className="col-span-2 text-[#716a5e]">{label}</dt>
+                    <dd className="col-span-3 text-[#1b1915]">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
         </div>
       </section>
 
       <BedFitHelper />
 
-      <section id="questions" className="scroll-mt-16 bg-[#ece5d8] py-16 md:py-24">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 md:px-12 lg:grid-cols-[.72fr_1.28fr] lg:gap-20">
-          <div>
-            <h2 className={heading}>Questions</h2>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#47423a]">Free tracked mainland GB delivery, 14-day returns on standard surrounds, and personalisation details.</p>
-            <a href={`mailto:${COMPANY_INFO.supportEmail}`} className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-[#2f4170] underline underline-offset-4">{COMPANY_INFO.supportEmail}</a>
+      <section aria-labelledby="ordering-heading" className="mx-auto max-w-7xl px-4 py-16 md:px-12 md:py-20">
+        <h2 id="ordering-heading" className="text-[11px] tracking-[0.28em] text-[#2f4170] uppercase">Ordering &amp; delivery</h2>
+        <div className="mt-8 grid gap-x-8 gap-y-8 md:grid-cols-3">
+          {orderingNotes.map((item) => (
+            <div key={item.title} className="border-t border-[#1b1915] pt-4">
+              <h3 className="font-display text-[26px] leading-tight font-light text-[#1b1915]">{item.title}</h3>
+              <p className="mt-2.5 text-[14px] leading-[1.7] text-[#47423a]">{item.detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="questions" className="scroll-mt-16 bg-[#ece5d8]">
+        <div className="mx-auto max-w-4xl px-4 py-20 md:px-12 md:py-28">
+          <div className="text-center">
+            <h2 className="font-display text-[30px] leading-[1.08] font-light md:text-[44px]">Questions</h2>
+            <p className="mt-3 text-[14px] text-[#47423a]">
+              Questions about formats, designs or delivery? Email{" "}
+              <a href={`mailto:${COMPANY_INFO.supportEmail}`} className="font-medium text-[#2f4170] underline underline-offset-4 hover:text-[#1b1915]">
+                {COMPANY_INFO.supportEmail}
+              </a>.
+            </p>
           </div>
-          <div className="divide-y divide-[#c6b9a7] border-y border-[#1b1915]/60">
-            {questions.map(([question, answer]) => (
-              <details key={question} className="group">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-5 py-4 font-display text-xl font-light [&::-webkit-details-marker]:hidden">
-                  {question}
-                  <Plus size={20} strokeWidth={1.5} aria-hidden="true" className="shrink-0 text-[#2f4170] transition-transform group-open:rotate-45 motion-reduce:transition-none" />
+          <div className="mt-12 border-t border-[#1b1915]/80">
+            {questions.map((item, index) => (
+              <details key={item.question} open={index === 0} className="group border-b border-[#c6b9a7]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 [&::-webkit-details-marker]:hidden">
+                  <span className="font-display text-[19px] font-light md:text-[22px]">{item.question}</span>
+                  <span aria-hidden="true" className="shrink-0 text-[22px] text-[#2f4170] transition-transform group-open:rotate-45 motion-reduce:transition-none">+</span>
                 </summary>
-                <p className="max-w-[68ch] pb-5 text-sm leading-relaxed text-[#47423a]">{answer}</p>
+                <p className="max-w-2xl pb-6 text-[15px] leading-[1.8] text-[#47423a]">{item.answer}</p>
+                {item.href && item.linkLabel && (
+                  <a href={item.href} className="-mt-3 mb-4 inline-flex min-h-11 items-center text-[14px] text-[#2f4170] underline underline-offset-4 hover:text-[#1b1915]">
+                    {item.linkLabel}
+                  </a>
+                )}
               </details>
             ))}
           </div>

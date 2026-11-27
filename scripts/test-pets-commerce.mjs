@@ -88,10 +88,23 @@ await test("Stripe forms preserve bracketed indices, UTF-8, booleans, empty stri
 });
 
 await test("all five formats use catalog prices and add £65 per printed name", async () => {
-  const prices = { alcove: 39500, suite: 39500, compact: 29500, pantry: 24500, threshold: 54500 };
+  const prices = { alcove: 24900, suite: 29500, compact: 29500, pantry: 19500, threshold: 49500 };
+  const discounts = {
+    alcove: ["£249", 29500, "£295", "15% off"],
+    suite: ["£295", 35000, "£350", "15% off"],
+    compact: ["£295", undefined, undefined, undefined],
+    pantry: ["£195", 23000, "£230", "15% off"],
+    threshold: ["£495", 62000, "£620", "20% off"],
+  };
   assert.deepEqual(SIZE_ORDER, Object.keys(prices));
   assert.deepEqual(SIZE_ORDER.map((id) => PETS_SIZES[id].name), ["The Alcove", "The Suite", "The Compact", "The Pantry", "Divider"]);
   for (const [sizeId, basePrice] of Object.entries(prices)) {
+    const spec = PETS_SIZES[sizeId];
+    assert.equal(spec.pricePence, basePrice);
+    assert.deepEqual(
+      [spec.priceDisplay, spec.compareAtPence, spec.compareAtDisplay, spec.discountLabel],
+      discounts[sizeId],
+    );
     const cart = validateCheckout({
       items: [{ ...patchworkItem, sizeId }, { ...patchworkItem, sizeId, quantity: 2, personalised: true, petName: "OTIS" }],
       acceptedPersonalisedTerms: true,
@@ -336,7 +349,7 @@ await test("checkout validates colourways against the selected design and sends 
   const ids = ["indigo-sashiko", "terracotta-ochre", "sage-olive", "claret-rose"];
   const form = stripeCheckoutForm(cart, base, 2500);
   assert.deepEqual(cartItems(cart).map((line) => line.colorwayLabel), labels);
-  assert.deepEqual(cartItems(cart).map((line) => line.unitAmountPence), [39500, 39500, 39500, 46000]);
+  assert.deepEqual(cartItems(cart).map((line) => line.unitAmountPence), [24900, 24900, 24900, 31400]);
   assert.deepEqual(JSON.parse(form.get("metadata[items_compact_json]")).map((entry) => entry[8]), ids);
   for (const [index, id] of ids.entries()) {
     const product = `line_items[${index}][price_data][product_data]`;
@@ -367,7 +380,7 @@ await test("checkout validates the shared catalog, consent and quantities and ig
     items: [{ ...item, pricePence: 1 }, { ...namedItem, sizeId: "compact", designId: "lounging-hound", petName: "<Milo>", breed: "Dachshund", unit_amount: 1 }],
   });
   const form = stripeCheckoutForm(cart, "https://www.screenery.design", 0);
-  assert.equal(form.get("line_items[0][price_data][unit_amount]"), "39500");
+  assert.equal(form.get("line_items[0][price_data][unit_amount]"), "24900");
   assert.equal(form.get("line_items[1][price_data][unit_amount]"), "36000");
   assert.match(form.get("line_items[1][price_data][product_data][name]"), /Milo/);
   assert.match(form.get("line_items[1][price_data][product_data][description]"), /Milo.*£65/);
@@ -448,14 +461,14 @@ try {
     assert.equal(persisted.status, 200);
     assert.equal(persisted.headers.get("cache-control"), "no-store");
     const order = await persisted.json();
-    assert.equal(order.amountTotalPence, 101_500);
+    assert.equal(order.amountTotalPence, 76_900);
     assert.equal(order.amountShippingPence, 0);
     assert.equal(order.paymentStatus, "paid");
     assert.equal(order.customerEmail, null);
     assert.equal(order.items.length, 2);
     assert.equal(order.items[0].personalised, false);
     assert.equal(order.items[1].personalised, true);
-    assert.equal(order.items[1].unitAmountPence, 31000);
+    assert.equal(order.items[1].unitAmountPence, 26000);
     assert.deepEqual(order.items.map(({ colorway, colorwayLabel }) => [colorway, colorwayLabel]), [
       ["indigo-sashiko", "Indigo Sashiko"], ["claret-rose", "Claret & Muted Rose"],
     ]);
@@ -486,7 +499,7 @@ try {
     let failSheet = true;
     let sessionReads = 0;
     let lineReads = 0;
-    const stripeLines = [{ description: "Patchwork Quilt surround · Milo", quantity: 1, amount_total: 46000, price: { product: "prod_fixture" } }];
+    const stripeLines = [{ description: "Patchwork Quilt surround · Milo", quantity: 1, amount_total: 31400, price: { product: "prod_fixture" } }];
     globalThis.fetch = async (url, init) => {
       if (url === "https://api.stripe.com/v1/checkout/sessions") {
         assert.equal(init.method, "POST");
@@ -497,7 +510,7 @@ try {
       if (url === `${sessionUrl}?expand[]=line_items.data.price.product`) {
         sessionReads++;
         return Response.json({
-          id: sessionId, status: "complete", payment_status: "paid", amount_subtotal: 46000, amount_total: 48500, currency: "gbp", created: 1_700_000_000,
+          id: sessionId, status: "complete", payment_status: "paid", amount_subtotal: 31400, amount_total: 33900, currency: "gbp", created: 1_700_000_000,
           total_details: { amount_shipping: 2500 },
           custom_fields: [{ key: "petnameconfirm", text: { value: "Mylo" } }],
           metadata: Object.fromEntries([...createdForm].filter(([key]) => key.startsWith("metadata[")).map(([key, value]) => [key.slice(9, -1), value])),
@@ -515,11 +528,11 @@ try {
         const row = JSON.parse(init.body);
         assert.equal(row.sessionId, sessionId);
         assert.equal(row.customerEmail, "ava@example.test");
-        assert.equal(row.amountTotalGbp, 485);
+        assert.equal(row.amountTotalGbp, 339);
         assert.equal(row.items[0].petName, "Mylo");
         assert.equal(row.items[0].colorway, "sage-olive");
         assert.equal(row.items[0].colorwayLabel, "Forest Sage & Olive");
-        assert.equal(row.items[0].unitAmountPence, 46000);
+        assert.equal(row.items[0].unitAmountPence, 31400);
         assert.equal(init.body.includes("Private Street"), false);
         if (failSheet) {
           failSheet = false;
@@ -536,7 +549,7 @@ try {
     assert.deepEqual(await retiredCheckout.json(), { error: "Choose an available design and size." });
     assert.equal(createdForm, undefined);
     assert.deepEqual(await (await submit(cart)).json(), { sessionId, url: checkoutUrl, mode: "stripe" });
-    assert.equal(createdForm.get("line_items[0][price_data][unit_amount]"), "46000");
+    assert.equal(createdForm.get("line_items[0][price_data][unit_amount]"), "31400");
     const summaryResponse = await lookup(sessionId);
     const summary = await summaryResponse.text();
     assert.equal(summaryResponse.status, 200);
