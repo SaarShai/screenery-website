@@ -292,7 +292,7 @@ const info = [
   { h: "Ordering", p: ["Prices as listed; bespoke themes, hotel crests, colour palettes and custom dimensions on request. Production & global delivery lead time 4–6 weeks."] },
 ];
 
-const kicker = "font-[family-name:var(--font-poppins)] text-[11px] tracking-[0.28em] uppercase text-[#1D5B5C] font-medium";
+const kicker = "font-[family-name:var(--font-poppins)] text-[10px] tracking-[0.24em] uppercase text-[#1D5B5C] font-medium";
 const rule = "border-t border-[#d9d3c7]";
 
 export default function RamadanPage() {
@@ -300,22 +300,28 @@ export default function RamadanPage() {
     <main className={`${bitter.variable} ${poppins.variable} bg-[#f7f4ee] text-[#1f1d1a] font-[family-name:var(--font-poppins)] font-light`}>
       {/* Header */}
       <header className="sticky top-0 z-40 bg-[#f7f4ee]/90 backdrop-blur-md border-b border-[#e6e0d4]">
-        <div className="mx-auto max-w-6xl px-6 md:px-10 py-4 flex items-center justify-between gap-4">
+        <div className="mx-auto max-w-5xl px-5 md:px-8 h-14 flex items-center justify-between gap-4">
           <Link href="/" aria-label="Screenery home">
-            <Image src="/images/screenery-logo-dark.svg" alt="Screenery" width={200} height={41} className="h-6 md:h-7 w-auto" priority />
+            <Image src="/images/screenery-logo-dark.svg" alt="Screenery" width={180} height={37} className="h-5 md:h-6 w-auto" priority />
           </Link>
-          <div className="flex items-center gap-3 md:gap-5">
-            <span className="hidden lg:inline text-[11px] tracking-[0.28em] uppercase text-[#6f695e]">Ramadan &amp; Eid Collection</span>
+          <nav className="hidden lg:flex items-center gap-5 whitespace-nowrap text-[10px] tracking-[0.18em] uppercase text-[#47423a]">
+            <a href="#dividers" className="hover:text-[#1D5B5C]">Dividers</a>
+            <a href="#bed-wrappers" className="hover:text-[#1D5B5C]">Bed Wrappers</a>
+            <a href="#pods" className="hover:text-[#1D5B5C]">Play Pods</a>
+            <a href="#accessories" className="hover:text-[#1D5B5C]">Accessories</a>
+            <a href="#bespoke" className="hover:text-[#1D5B5C]">Bespoke</a>
+          </nav>
+          <div className="flex items-center gap-2.5 md:gap-3">
             <a
               href="/ramadan/Ramadan-Eid-Screenery-Catalogue-2026.pdf"
               download
-              className="text-[11px] tracking-[0.18em] uppercase font-medium border border-[#1D5B5C] text-[#1D5B5C] px-4 py-2.5 rounded-full hover:bg-[#1D5B5C] hover:text-white transition-colors"
+              className="text-[10px] tracking-[0.16em] uppercase font-medium border border-[#1D5B5C] text-[#1D5B5C] px-3.5 py-2 rounded-full hover:bg-[#1D5B5C] hover:text-white transition-colors whitespace-nowrap"
             >
               Download PDF
             </a>
             <Link
               href="/#contact"
-              className="text-[11px] tracking-[0.2em] uppercase font-medium bg-[#1f1d1a] text-white px-4 py-2.5 rounded-full hover:bg-[#1D5B5C] transition-colors"
+              className="text-[10px] tracking-[0.18em] uppercase font-medium bg-[#1f1d1a] text-white px-3.5 py-2 rounded-full hover:bg-[#1D5B5C] transition-colors whitespace-nowrap"
             >
               Request quote
             </Link>
@@ -324,72 +330,72 @@ export default function RamadanPage() {
       </header>
 
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-6 md:px-10 pt-10 md:pt-16 pb-12 md:pb-20">
-        <div className="grid gap-8 lg:grid-cols-[1fr_310px] lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-8">
-          <div className="relative aspect-[3/2] overflow-hidden rounded-[10px] lg:col-start-1 lg:row-start-1 xl:row-span-2 xl:aspect-auto xl:h-full xl:min-h-[540px]">
+      <section className="mx-auto max-w-5xl px-5 md:px-8 pt-7 md:pt-10 pb-8 md:pb-12">
+        <div className="grid gap-6 lg:grid-cols-[1fr_275px] lg:grid-rows-[auto_auto] lg:gap-x-8 lg:gap-y-5">
+          <div className="relative aspect-[3/2] overflow-hidden rounded-[8px] lg:col-start-1 lg:row-start-1 xl:row-span-2 xl:aspect-auto xl:h-full xl:min-h-[430px]">
             <Image
               src="/ramadan/cover-hero.jpg"
               alt="Screenery Ramadan & Eid Collection in a luxury hotel suite"
               fill
               priority
-              sizes="(min-width:1024px) 800px, 100vw"
+              sizes="(min-width:1024px) 720px, 100vw"
               className="object-cover"
             />
           </div>
           <div className="lg:col-start-2 lg:row-start-1">
             <p className={kicker}>Ramadan &amp; Eid Collection</p>
-            <h1 className="font-[family-name:var(--font-bitter)] font-normal text-[34px] md:text-[40px] leading-[1.1] mt-3">
+            <h1 className="font-[family-name:var(--font-bitter)] font-normal text-[28px] md:text-[34px] leading-[1.1] mt-2">
               A Ramadan &amp; Eid sanctuary, set up within minutes.
             </h1>
-            <p className="mt-5 text-[15px] leading-[1.65] text-[#3f3b35]">
+            <p className="mt-3.5 text-[13.5px] leading-[1.6] text-[#3f3b35]">
               Transform hotel suites, lobbies, kids clubs and Iftar dining spaces into an enchanting world for your youngest guests. Hand-illustrated Modular Room Dividers, Bed Wrappers, Walk-in Play Pods and accessory sets in 100% recyclable acoustic felt — delivered flat, assembled in minutes, and packed away cleanly after the season.
             </p>
-            <p className="mt-4 text-[13px] text-[#3f3b35]">
+            <p className="mt-3 text-[12px] text-[#3f3b35]">
               <b className="font-medium text-[#1D5B5C]">Production &amp; global delivery:</b> 4–6 weeks.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-6 lg:col-start-1 lg:row-start-2 xl:col-start-2 xl:row-start-2 xl:grid-cols-1 xl:self-end [&_figure]:max-w-[300px] xl:[&_figure]:max-w-[240px]">
+          <div className="grid grid-cols-2 gap-4 lg:col-start-1 lg:row-start-2 xl:col-start-2 xl:row-start-2 xl:grid-cols-1 xl:self-end [&_figure]:max-w-[260px] xl:[&_figure]:max-w-[215px]">
             <figure>
               <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
-                <Image src="/ramadan/venue-lobby.jpg" alt="Royal Courtyard Play Pod in a 5-star hotel lobby" fill sizes="(min-width:1280px) 240px, (min-width:640px) 300px, 50vw" quality={90} className="object-cover" />
+                <Image src="/ramadan/venue-lobby.jpg" alt="Royal Courtyard Play Pod in a 5-star hotel lobby" fill sizes="(min-width:1280px) 215px, (min-width:640px) 260px, 50vw" quality={90} className="object-cover" />
               </div>
-              <figcaption className="mt-2 text-[10px] tracking-[0.24em] uppercase text-[#6f695e]">Hotel lobby &amp; reception</figcaption>
+              <figcaption className="mt-1.5 text-[9.5px] tracking-[0.2em] uppercase text-[#6f695e]">Hotel lobby &amp; reception</figcaption>
             </figure>
             <figure>
               <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
-                <Image src="/ramadan/venue-lounge.jpg" alt="Lantern Majlis Play Pod in a luxury hotel Iftar restaurant" fill sizes="(min-width:1280px) 240px, (min-width:640px) 300px, 50vw" quality={90} className="object-cover" />
+                <Image src="/ramadan/venue-lounge.jpg" alt="Lantern Majlis Play Pod in a luxury hotel Iftar restaurant" fill sizes="(min-width:1280px) 215px, (min-width:640px) 260px, 50vw" quality={90} className="object-cover" />
               </div>
-              <figcaption className="mt-2 text-[10px] tracking-[0.24em] uppercase text-[#6f695e]">Iftar dining &amp; family lounge</figcaption>
+              <figcaption className="mt-1.5 text-[9.5px] tracking-[0.2em] uppercase text-[#6f695e]">Iftar dining &amp; family lounge</figcaption>
             </figure>
           </div>
         </div>
       </section>
 
       {/* Items grouped by format */}
-      <section className="mx-auto max-w-6xl px-6 md:px-10 pb-16 md:pb-24 space-y-20">
+      <section className="mx-auto max-w-5xl px-5 md:px-8 pb-10 md:pb-14 space-y-10 md:space-y-12">
         {sections.map((sec, idx) => (
-          <div key={sec.id} id={sec.id} className={idx > 0 ? "pt-12 border-t border-[#d9d3c7]" : ""}>
-            <div className="mb-10 max-w-3xl">
+          <div key={sec.id} id={sec.id} className={idx > 0 ? "pt-8 md:pt-10 border-t border-[#d9d3c7] scroll-mt-16" : "scroll-mt-16"}>
+            <div className="mb-6 max-w-2xl">
               <p className={kicker}>{sec.kicker}</p>
-              <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[28px] md:text-[34px] leading-tight mt-1.5">
+              <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[24px] md:text-[29px] leading-tight mt-1">
                 {sec.heading}
               </h2>
-              <p className="mt-2.5 text-[14.5px] leading-[1.65] text-[#6f695e]">{sec.sub}</p>
+              <p className="mt-1.5 text-[13px] leading-[1.6] text-[#6f695e]">{sec.sub}</p>
             </div>
-            <div className="grid md:grid-cols-2 gap-x-12 gap-y-16">
+            <div className={sec.items.length === 3 ? "grid md:grid-cols-3 gap-x-7 gap-y-9" : "grid md:grid-cols-2 gap-x-9 gap-y-10"}>
               {sec.items.map((it) => (
                 <article key={it.n} className="flex flex-col">
                   <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
-                    <Image src={it.img} alt={it.title} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />
+                    <Image src={it.img} alt={it.title} fill sizes={sec.items.length === 3 ? "(min-width:768px) 33vw, 100vw" : "(min-width:768px) 50vw, 100vw"} className="object-cover" />
                   </div>
-                  <p className={`${kicker} mt-6`}>
+                  <p className={`${kicker} mt-4`}>
                     {it.n} · {it.kicker}
                   </p>
-                  <h3 className="font-[family-name:var(--font-bitter)] font-normal text-[26px] md:text-[28px] leading-tight mt-1">{it.title}</h3>
-                  <p className="mt-3 text-[14px] leading-[1.65] text-[#3f3b35]">{it.copy}</p>
-                  <div className={`${rule} mt-5 pt-3 text-[12px] leading-[1.7] text-[#6f695e] [&_b]:font-medium [&_b]:text-[#1f1d1a]`}>{it.dims}</div>
-                  <div className={`${rule} mt-auto pt-3 text-[13px] leading-[1.7] [&_b]:font-medium`}>{it.price}</div>
-                  <div className="mt-3 flex flex-wrap gap-x-6">
+                  <h3 className="font-[family-name:var(--font-bitter)] font-normal text-[21px] md:text-[23px] leading-tight mt-1">{it.title}</h3>
+                  <p className="mt-2 text-[13px] leading-[1.6] text-[#3f3b35]">{it.copy}</p>
+                  <div className={`${rule} mt-3.5 pt-2.5 text-[11.5px] leading-[1.65] text-[#6f695e] [&_b]:font-medium [&_b]:text-[#1f1d1a]`}>{it.dims}</div>
+                  <div className={`${rule} mt-auto pt-2.5 text-[12px] leading-[1.65] [&_b]:font-medium`}>{it.price}</div>
+                  <div className="mt-2.5 flex flex-wrap gap-x-5 text-[12.5px]">
                     <FestiveEnquire name={`Ramadan: ${it.title}`}>Enquire about {it.title}</FestiveEnquire>
                     {it.bundle && <FestiveEnquire name={`Ramadan: ${it.bundle}`}>Enquire about the Eid Bundle</FestiveEnquire>}
                   </div>
@@ -401,35 +407,35 @@ export default function RamadanPage() {
       </section>
 
       {/* Bespoke */}
-      <section className="mx-auto max-w-6xl px-6 md:px-10 pb-16 md:pb-20">
-        <div className="rounded-[10px] border border-[#d9d3c7] bg-white/75 p-8 md:p-12">
+      <section id="bespoke" className="mx-auto max-w-5xl px-5 md:px-8 pb-10 md:pb-12 scroll-mt-16">
+        <div className="rounded-[8px] border border-[#d9d3c7] bg-white/75 p-6 md:p-8">
           <p className={kicker}>Bespoke designs</p>
-          <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[28px] md:text-[34px] leading-tight mt-2">
+          <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[24px] md:text-[29px] leading-tight mt-1.5">
             Tailored to your <em className="italic text-[#9B6B2F]">property &amp; story.</em>
           </h2>
-          <p className="mt-4 text-[15px] leading-[1.65] text-[#3f3b35] max-w-3xl">
+          <p className="mt-2.5 text-[13.5px] leading-[1.6] text-[#3f3b35] max-w-2xl">
             Every Screenery piece can be custom-illustrated and engineered around your hotel&apos;s architecture, heritage, colour palette and seasonal calendar — from subtle crest integration to entirely original worlds.
           </p>
-          <div className="grid sm:grid-cols-2 gap-8 mt-8 pt-6 border-t border-[#e6e0d4]">
+          <div className="grid sm:grid-cols-2 gap-6 mt-5 pt-5 border-t border-[#e6e0d4]">
             <div>
-              <h3 className="text-[12px] tracking-[0.18em] uppercase font-medium text-[#1D5B5C]">Property &amp; Brand Integration</h3>
-              <p className="mt-2 text-[13.5px] leading-[1.65] text-[#3f3b35]">
+              <h3 className="text-[11px] tracking-[0.18em] uppercase font-medium text-[#1D5B5C]">Property &amp; Brand Integration</h3>
+              <p className="mt-1.5 text-[12.5px] leading-[1.6] text-[#3f3b35]">
                 Incorporate your hotel crest, monogram, façade arches, signature tiling or brand palette seamlessly into any Divider, Bed Wrapper or Walk-in Play Pod.
               </p>
             </div>
             <div>
-              <h3 className="text-[12px] tracking-[0.18em] uppercase font-medium text-[#1D5B5C]">Original Artwork &amp; Custom Footprints</h3>
-              <p className="mt-2 text-[13.5px] leading-[1.65] text-[#3f3b35]">
+              <h3 className="text-[11px] tracking-[0.18em] uppercase font-medium text-[#1D5B5C]">Original Artwork &amp; Custom Footprints</h3>
+              <p className="mt-1.5 text-[12.5px] leading-[1.6] text-[#3f3b35]">
                 Commission regional landmarks or bespoke characters, with custom panel counts and 3D visual mockups placed in your own rooms before production.
               </p>
             </div>
           </div>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-5 flex flex-wrap items-center gap-4 text-[12.5px]">
             <FestiveEnquire name="Ramadan Bespoke Design">Enquire about a bespoke design</FestiveEnquire>
             <a
               href="/ramadan/Ramadan-Eid-Screenery-Catalogue-2026.pdf"
               download
-              className="text-[12px] tracking-[0.16em] uppercase font-medium text-[#1D5B5C] underline underline-offset-4 hover:text-[#9B6B2F]"
+              className="text-[11px] tracking-[0.16em] uppercase font-medium text-[#1D5B5C] underline underline-offset-4 hover:text-[#9B6B2F]"
             >
               Download full Catalogue PDF
             </a>
@@ -438,12 +444,12 @@ export default function RamadanPage() {
       </section>
 
       {/* Trusted by */}
-      <section className="mx-auto max-w-6xl px-6 md:px-10 pb-14 md:pb-16">
-        <p className={`${kicker} mb-6`}>Trusted by</p>
-        <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-8 gap-x-6 sm:gap-x-8 gap-y-6 opacity-60">
+      <section className="mx-auto max-w-5xl px-5 md:px-8 pb-8 md:pb-10">
+        <p className={`${kicker} mb-4`}>Trusted by</p>
+        <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-8 gap-x-5 sm:gap-x-6 gap-y-4 opacity-60">
           {logos.map((l) => (
             <div key={l.src} className="relative aspect-[520/180]">
-              <Image src={l.src} alt={l.alt} fill sizes="160px" className="object-contain" />
+              <Image src={l.src} alt={l.alt} fill sizes="140px" className="object-contain" />
             </div>
           ))}
         </div>
@@ -451,32 +457,32 @@ export default function RamadanPage() {
 
       {/* Information */}
       <section className="bg-white border-t border-[#e6e0d4]">
-        <div className="mx-auto max-w-6xl px-6 md:px-10 py-16 md:py-24">
+        <div className="mx-auto max-w-5xl px-5 md:px-8 py-10 md:py-14">
           <p className={kicker}>General information</p>
-          <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[28px] md:text-[32px] leading-tight mt-2">Durability, material &amp; care.</h2>
-          <p className="mt-3 text-[15px] text-[#3f3b35]">High-performance luxury room divider, made from 100% recyclable PET panels.</p>
-          <div className="grid grid-cols-2 gap-4 mt-8 max-w-2xl">
+          <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[24px] md:text-[28px] leading-tight mt-1.5">Durability, material &amp; care.</h2>
+          <p className="mt-2 text-[13.5px] text-[#3f3b35]">High-performance luxury room divider, made from 100% recyclable PET panels.</p>
+          <div className="grid grid-cols-2 gap-3.5 mt-5 max-w-xl">
             <div className="relative aspect-[1082/367] overflow-hidden rounded-[6px]">
-              <Image src="/festive/felt-orange.jpg" alt="PET felt close-up" fill sizes="340px" className="object-cover" />
+              <Image src="/festive/felt-orange.jpg" alt="PET felt close-up" fill sizes="300px" className="object-cover" />
             </div>
             <div className="relative aspect-[1082/367] overflow-hidden rounded-[6px]">
-              <Image src="/festive/felt-green.jpg" alt="Green PET felt close-up" fill sizes="340px" className="object-cover" />
+              <Image src="/festive/felt-green.jpg" alt="Green PET felt close-up" fill sizes="300px" className="object-cover" />
             </div>
           </div>
-          <div className="mt-10 columns-1 md:columns-2 gap-12 [&>div]:break-inside-avoid">
+          <div className="mt-7 columns-1 md:columns-2 gap-10 [&>div]:break-inside-avoid">
             {info.map((s) => (
-              <div key={s.h} className="mb-6">
-                <h3 className="font-medium text-[13px] tracking-[0.02em] text-[#1f1d1a]">{s.h}</h3>
+              <div key={s.h} className="mb-4">
+                <h3 className="font-medium text-[12px] tracking-[0.02em] text-[#1f1d1a]">{s.h}</h3>
                 {s.p.map((t, i) => (
-                  <p key={i} className={`text-[13px] leading-[1.7] text-[#3f3b35] ${i ? "mt-3" : "mt-1"}`}>
+                  <p key={i} className={`text-[12px] leading-[1.65] text-[#3f3b35] ${i ? "mt-2" : "mt-1"}`}>
                     {t}
                   </p>
                 ))}
               </div>
             ))}
-            <div className="mb-6">
-              <h3 className="font-medium text-[13px] text-[#1f1d1a]">Contact</h3>
-              <p className="text-[13px] leading-[1.7] text-[#3f3b35] mt-1">
+            <div className="mb-4">
+              <h3 className="font-medium text-[12px] text-[#1f1d1a]">Contact</h3>
+              <p className="text-[12px] leading-[1.65] text-[#3f3b35] mt-1">
                 Screenery™ by Wanderland ·{" "}
                 <a href="mailto:alicia@wanderland.london" className="underline underline-offset-2 hover:text-[#1D5B5C]">
                   alicia@wanderland.london
@@ -484,9 +490,9 @@ export default function RamadanPage() {
               </p>
             </div>
           </div>
-          <div className="mt-10 flex flex-wrap items-center gap-6 md:gap-8">
+          <div className="mt-7 flex flex-wrap items-center gap-5 md:gap-6">
             {certs.map(([f, alt]) => (
-              <Image key={f} src={`/festive/${f}.png`} alt={alt} width={140} height={140} className="h-14 md:h-16 w-auto" />
+              <Image key={f} src={`/festive/${f}.png`} alt={alt} width={120} height={120} className="h-11 md:h-13 w-auto" />
             ))}
           </div>
         </div>
