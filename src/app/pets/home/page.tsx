@@ -11,10 +11,10 @@ import ShopClient from "./shop-client";
 const title = "Screenery Pets | Printed felt surrounds and room dividers";
 const description = "Printed felt bed surrounds, feeding corners and room dividers made to order in Britain, with free tracked mainland GB delivery and optional pet-name personalisation.";
 const heroImage = {
-  url: "/pets/home/catalog/final/10-christmas-jumper-room-alcove.jpg",
-  width: 1600,
-  height: 1067,
-  alt: "Beagle asleep inside a knitted-print Christmas Jumper Alcove surround in a warm timber bedroom",
+  url: "/pets/home/lifestyle/01-toile-alcove-home.jpg",
+  width: 1536,
+  height: 1024,
+  alt: "Cavalier King Charles Spaniel asleep on a forest-green velvet bed inside a Toile de Jouy Alcove surround in a sunlit panelled sitting room",
 };
 
 export const metadata: Metadata = {

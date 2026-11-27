@@ -303,7 +303,13 @@ const patchworkColorways = [
   };
 });
 
-function ornamentalPhotography(stem: string, alcove = `/pets/home/catalog/ornamental/${stem}-alcove.jpg`): Pick<ShopDesign, "images" | "roomImages" | "personalisedImages"> {
+const homeLifestyle = "/pets/home/lifestyle";
+
+function ornamentalPhotography(
+  stem: string,
+  alcove = `/pets/home/catalog/ornamental/${stem}-alcove.jpg`,
+  roomOverrides?: Partial<Record<SizeId, string>>,
+): Pick<ShopDesign, "images" | "roomImages" | "personalisedImages"> {
   const base = `/pets/home/catalog/ornamental/${stem}`;
   return {
     images: {
@@ -317,6 +323,7 @@ function ornamentalPhotography(stem: string, alcove = `/pets/home/catalog/orname
       suite: `${base}-room-suite.jpg`,
       pantry: `${base}-room-pantry.jpg`,
       threshold: `${base}-room-divider.jpg`,
+      ...roomOverrides,
     },
     personalisedImages: { alcove: `${finalCatalog}/${stem}-alcove-personalised.jpg` },
   };
@@ -389,7 +396,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     summary: "The romance of the country house, drawn in cobalt blue on warm cream felt.",
     atmosphere: "Country houses, panelled rooms and classic interiors.",
     palette: "Cobalt ink on natural cream",
-    ...ornamentalPhotography("20-toile"),
+    ...ornamentalPhotography("20-toile", undefined, { alcove: `${homeLifestyle}/01-toile-alcove-home.jpg` }),
     inkHex: "#2c3f5f",
     plaqueBgHex: "#f4ead9",
   },
@@ -402,7 +409,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     summary: "Blossom branches, songbirds and garden pavilions on celadon-tinted ground.",
     atmosphere: "Townhouses, drawing rooms and layered decorative spaces.",
     palette: "Celadon, coral blossom & warm ink",
-    ...ornamentalPhotography("21-chinoiserie"),
+    ...ornamentalPhotography("21-chinoiserie", undefined, { suite: `${homeLifestyle}/02-chinoiserie-suite-home.jpg` }),
     inkHex: "#5d2d24",
     plaqueBgHex: "#f3e7d3",
   },
@@ -428,7 +435,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     summary: "Carved leaves and stems give the print the rhythm of a hand-cut block.",
     atmosphere: "Light-filled studios, garden rooms and natural timber.",
     palette: "Ink and warm cream",
-    ...ornamentalPhotography("22-linocut"),
+    ...ornamentalPhotography("22-linocut", undefined, { pantry: `${homeLifestyle}/03-linocut-pantry-home.jpg` }),
     inkHex: "#30392d",
     plaqueBgHex: "#f1e6ca",
   },
@@ -441,7 +448,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     summary: "A stag beneath a canopy of leaves, drawn in the style of a verdure tapestry.",
     atmosphere: "Panelled rooms, libraries and layered traditional interiors.",
     palette: "Midnight teal and ochre",
-    ...ornamentalPhotography("23-verdure"),
+    ...ornamentalPhotography("23-verdure", undefined, { threshold: `${homeLifestyle}/04-verdure-divider-home.jpg` }),
     inkHex: "#24433e",
     plaqueBgHex: "#ead7ac",
   },

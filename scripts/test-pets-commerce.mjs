@@ -186,7 +186,21 @@ await test("catalog collections match their designs and every synced final JPEG 
   assert.equal(LAUNCH_OFFER.enabled, true);
 });
 
-await test("Ornamental designs have Studio, Room and named Alcove photography", () => {
+await test("Ornamental designs have Studio, Room and named Alcove photography", async () => {
+  const homeLifestyle = "/pets/home/lifestyle";
+  const lifestyleOverrides = {
+    toile: { alcove: `${homeLifestyle}/01-toile-alcove-home.jpg` },
+    chinoiserie: { suite: `${homeLifestyle}/02-chinoiserie-suite-home.jpg` },
+    linocut: { pantry: `${homeLifestyle}/03-linocut-pantry-home.jpg` },
+    verdure: { threshold: `${homeLifestyle}/04-verdure-divider-home.jpg` },
+  };
+  const lifestyleFiles = (await readdir(join(root, "public", homeLifestyle))).filter((name) => name.endsWith(".jpg")).sort();
+  assert.deepEqual(lifestyleFiles, [
+    "01-toile-alcove-home.jpg",
+    "02-chinoiserie-suite-home.jpg",
+    "03-linocut-pantry-home.jpg",
+    "04-verdure-divider-home.jpg",
+  ]);
   const ornamental = [
     ["toile", "20-toile", "Milo"], ["chinoiserie", "21-chinoiserie", "Luna"],
     ["linocut", "22-linocut", "Max"], ["verdure", "23-verdure", "Buddy"],
@@ -199,8 +213,9 @@ await test("Ornamental designs have Studio, Room and named Alcove photography", 
     const base = `/pets/home/catalog/ornamental/${stem}`;
     for (const [size, format] of Object.entries(formats)) {
       const studio = id === "azulejo" && size === "alcove" ? `${finalCatalog}/27-azulejo-perspective-fixed-v3.jpg` : `${base}-${format}.jpg`;
+      const room = lifestyleOverrides[id]?.[size] ?? `${base}-room-${format}.jpg`;
       assert.equal(getFormatImage(design, size), studio);
-      assert.equal(design.roomImages[size], `${base}-room-${format}.jpg`);
+      assert.equal(design.roomImages[size], room);
     }
     assert.equal(design.samplePetName, sampleName);
     assert.equal(getFormatImage(design, "alcove", true), `${finalCatalog}/${stem}-alcove-personalised.jpg`);
