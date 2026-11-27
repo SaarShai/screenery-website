@@ -45,205 +45,245 @@ const P = ({ gbp, usd, eur }: { gbp: string; usd: string; eur: string }) => (
   </>
 );
 
-const items: Item[] = [
+type Section = {
+  id: string;
+  kicker: string;
+  heading: string;
+  sub: string;
+  items: Item[];
+};
+
+const sections: Section[] = [
   {
-    n: "01",
-    kicker: "Modular room divider",
-    title: "Eid Garden",
-    img: "/ramadan/01-eid-garden.jpg",
-    copy:
-      "A serene courtyard gazebo inspired by classical Persian and Andalusian miniature gardens. Hand-painted celadon domes, pomegranates, climbing damask roses, fountains and perched nightingales with an opening arched double door.",
-    dims: (
-      <>
-        <b>Width</b> 225 cm · <b>Height</b> 154 cm · <b>Depth</b> 35 cm
-        <br />
-        3 double-sided panels + 4 slotted stabiliser fins · Bespoke branding available
-      </>
-    ),
-    price: (
-      <>
-        <p>
-          <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
-        </p>
-        <p className="text-[#6f695e] text-[0.92em]">
-          Additional panel: <P gbp="£350" usd="$450" eur="€395" /> (each)
-        </p>
-        <p className="mt-3">
-          <b>Eid Bundle</b>{" "}
-          <span className="text-[#6f695e] text-[0.92em]">(Any 3-panel Divider + choice of Accessories Set)</span>{" "}
-          <P gbp="£1,495" usd="$1,895" eur="€1,725" />
-        </p>
-      </>
-    ),
-    bundle: "Eid Bundle",
+    id: "dividers",
+    kicker: "Format 01",
+    heading: "Modular Room Dividers",
+    sub: "Freestanding 3-panel double-sided screens with slotted stabiliser fins and opening doors — quick to assemble in suites, lobbies and family lounges.",
+    items: [
+      {
+        n: "01",
+        kicker: "Modular room divider",
+        title: "Eid Garden",
+        img: "/ramadan/01-eid-garden.jpg",
+        copy:
+          "A serene courtyard gazebo inspired by classical Persian and Andalusian miniature gardens. Hand-painted celadon domes, pomegranates, climbing damask roses, fountains and perched nightingales with an opening arched double door.",
+        dims: (
+          <>
+            <b>Width</b> 225 cm · <b>Height</b> 154 cm · <b>Depth</b> 35 cm
+            <br />
+            3 double-sided panels + 4 slotted stabiliser fins · Bespoke branding available
+          </>
+        ),
+        price: (
+          <>
+            <p>
+              <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
+            </p>
+            <p className="text-[#6f695e] text-[0.92em]">
+              Additional panel: <P gbp="£350" usd="$450" eur="€395" /> (each)
+            </p>
+            <p className="mt-3">
+              <b>Eid Bundle</b>{" "}
+              <span className="text-[#6f695e] text-[0.92em]">(Any 3-panel Divider + choice of Accessories Set)</span>{" "}
+              <P gbp="£1,495" usd="$1,895" eur="€1,725" />
+            </p>
+          </>
+        ),
+        bundle: "Eid Bundle",
+      },
+      {
+        n: "02",
+        kicker: "Modular room divider",
+        title: "Old Town at Night",
+        img: "/ramadan/02-old-town.jpg",
+        copy:
+          "A moonlit Arabian old-town silhouette with sculpted domes, minarets, warm sandstone arches and glowing honey-amber lantern windows. Features a working doorway and shutter for imaginative play in suites and family lounges.",
+        dims: (
+          <>
+            <b>Width</b> 225 cm · <b>Height</b> 155 cm · <b>Depth</b> 35 cm
+            <br />
+            3 double-sided panels + 4 slotted stabiliser fins · Bespoke branding available
+          </>
+        ),
+        price: (
+          <>
+            <p>
+              <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
+            </p>
+            <p className="text-[#6f695e] text-[0.92em]">
+              Additional panel: <P gbp="£350" usd="$450" eur="€395" /> (each)
+            </p>
+          </>
+        ),
+      },
+      {
+        n: "03",
+        kicker: "Modular room divider",
+        title: "Desert Night Caravan",
+        img: "/ramadan/03-desert-caravan.jpg",
+        copy:
+          "Golden desert dunes beneath a starry lapis-indigo night sky, with palm oases, Bedouin tents and a storybook camel caravan. A warm, atmospheric play backdrop for family suites and kids clubs.",
+        dims: (
+          <>
+            <b>Width</b> 225 cm · <b>Height</b> 153 cm · <b>Depth</b> 35 cm
+            <br />
+            3 double-sided panels + 4 slotted stabiliser fins · Bespoke branding available
+          </>
+        ),
+        price: (
+          <>
+            <p>
+              <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
+            </p>
+            <p className="text-[#6f695e] text-[0.92em]">
+              Additional panel: <P gbp="£350" usd="$450" eur="€395" /> (each)
+            </p>
+          </>
+        ),
+      },
+    ],
   },
   {
-    n: "02",
-    kicker: "Modular room divider",
-    title: "Old Town at Night",
-    img: "/ramadan/02-old-town.jpg",
-    copy:
-      "A moonlit Arabian old-town silhouette with sculpted domes, minarets, warm sandstone arches and glowing honey-amber lantern windows. Features a working doorway and shutter for imaginative play in suites and family lounges.",
-    dims: (
-      <>
-        <b>Width</b> 225 cm · <b>Height</b> 155 cm · <b>Depth</b> 35 cm
-        <br />
-        3 double-sided panels + 4 slotted stabiliser fins · Bespoke branding available
-      </>
-    ),
-    price: (
-      <>
-        <p>
-          <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
-        </p>
-        <p className="text-[#6f695e] text-[0.92em]">
-          Additional panel: <P gbp="£350" usd="$450" eur="€395" /> (each)
-        </p>
-      </>
-    ),
+    id: "bed-wrappers",
+    kicker: "Format 02",
+    heading: "Bed Wrappers",
+    sub: "Freestanding 12 mm acoustic felt surrounds that wrap a single or double hotel bed in minutes — no tools, fixings or damage to furniture.",
+    items: [
+      {
+        n: "04",
+        kicker: "Around the bed",
+        title: "Midnight Lanterns Bed Wrapper",
+        img: "/ramadan/08-bed-wrapper-midnight.jpg",
+        copy:
+          "Wrap a child's single or double hotel bed in a serene midnight-indigo sky of crescent moons, golden stars and glowing fanous lanterns. Freestanding 12 mm felt panels slot together in minutes with no tools or fixings.",
+        dims: (
+          <>
+            <b>Single bed</b> 95 × 200 cm · height 75 cm
+            <br />
+            <b>Double bed</b> 151 × 208 cm · height 75 cm
+          </>
+        ),
+        price: (
+          <>
+            <p>
+              <b>Single</b> <P gbp="£1,250" usd="$1,550" eur="€1,450" />
+            </p>
+            <p>
+              <b>Double</b> <P gbp="£1,550" usd="$1,950" eur="€1,795" />
+            </p>
+          </>
+        ),
+      },
+      {
+        n: "05",
+        kicker: "Around the bed",
+        title: "Eid Garden Bed Wrapper",
+        img: "/ramadan/09-bed-wrapper-eid-garden.jpg",
+        copy:
+          "A sunlit botanical courtyard around the bed — soft sage arches, climbing damask roses, fountains and songbirds rendered in delicate mineral-pigment watercolour on warm cream felt.",
+        dims: (
+          <>
+            <b>Single bed</b> 95 × 200 cm · height 75 cm
+            <br />
+            <b>Double bed</b> 151 × 208 cm · height 75 cm
+          </>
+        ),
+        price: (
+          <>
+            <p>
+              <b>Single</b> <P gbp="£1,250" usd="$1,550" eur="€1,450" />
+            </p>
+            <p>
+              <b>Double</b> <P gbp="£1,550" usd="$1,950" eur="€1,795" />
+            </p>
+          </>
+        ),
+      },
+    ],
   },
   {
-    n: "03",
-    kicker: "Modular room divider",
-    title: "Desert Night Caravan",
-    img: "/ramadan/03-desert-caravan.jpg",
-    copy:
-      "Golden desert dunes beneath a starry lapis-indigo night sky, with palm oases, Bedouin tents and a storybook camel caravan. A warm, atmospheric play backdrop for family suites and kids clubs.",
-    dims: (
-      <>
-        <b>Width</b> 225 cm · <b>Height</b> 153 cm · <b>Depth</b> 35 cm
-        <br />
-        3 double-sided panels + 4 slotted stabiliser fins · Bespoke branding available
-      </>
-    ),
-    price: (
-      <>
-        <p>
-          <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
-        </p>
-        <p className="text-[#6f695e] text-[0.92em]">
-          Additional panel: <P gbp="£350" usd="$450" eur="€395" /> (each)
-        </p>
-      </>
-    ),
+    id: "pods",
+    kicker: "Format 03",
+    heading: "Walk-in Play Pods",
+    sub: "Immersive 8-wall octagonal pavilions with tall child-accessible doorways and double-sided illustrated interiors — ideal for hotel lobbies, suites and Iftar dining spaces.",
+    items: [
+      {
+        n: "06",
+        kicker: "Walk-in play pod",
+        title: "Lantern Majlis",
+        img: "/ramadan/05-lantern-majlis.jpg",
+        copy:
+          "An 8-wall walk-in octagonal play pavilion bathed in warm amber lantern light, terracotta arches and mashrabiya details. Designed for hotel lobbies, suites and Iftar dining spaces — tall child-accessible doorway, working shutters and printed interior walls.",
+        dims: (
+          <>
+            <b>Width</b> 230 cm · <b>Depth</b> 252 cm · <b>Height</b> 150 cm
+            <br />
+            8 double-sided walls + 16 printed connectors · Open floor (sits directly on your carpet or rug)
+          </>
+        ),
+        price: (
+          <p>
+            <b>Price</b> <P gbp="£2,450" usd="$3,050" eur="€2,795" />
+          </p>
+        ),
+      },
+      {
+        n: "07",
+        kicker: "Walk-in play pod",
+        title: "Royal Courtyard Pod",
+        img: "/ramadan/06-royal-courtyard.jpg",
+        copy:
+          "A grand emerald-teal and ivory palace pavilion inspired by Andalusian and Persian courtyards. Children step through the scalloped archway into an illustrated interior garden — a signature centrepiece for lobbies, kids clubs and family celebrations.",
+        dims: (
+          <>
+            <b>Width</b> 230 cm · <b>Depth</b> 252 cm · <b>Height</b> 152 cm
+            <br />
+            8 double-sided walls + 16 printed connectors · Open floor (sits directly on your carpet or rug)
+          </>
+        ),
+        price: (
+          <p>
+            <b>Price</b> <P gbp="£2,450" usd="$3,050" eur="€2,795" />
+          </p>
+        ),
+      },
+    ],
   },
   {
-    n: "04",
-    kicker: "Around the bed",
-    title: "Midnight Lanterns Bed Wrapper",
-    img: "/ramadan/08-bed-wrapper-midnight.jpg",
-    copy:
-      "Wrap a child's single or double hotel bed in a serene midnight-indigo sky of crescent moons, golden stars and glowing fanous lanterns. Freestanding 12 mm felt panels slot together in minutes with no tools or fixings.",
-    dims: (
-      <>
-        <b>Single bed</b> 95 × 200 cm · height 75 cm
-        <br />
-        <b>Double bed</b> 151 × 208 cm · height 75 cm
-      </>
-    ),
-    price: (
-      <>
-        <p>
-          <b>Single</b> <P gbp="£1,250" usd="$1,550" eur="€1,450" />
-        </p>
-        <p>
-          <b>Double</b> <P gbp="£1,550" usd="$1,950" eur="€1,795" />
-        </p>
-      </>
-    ),
-  },
-  {
-    n: "05",
-    kicker: "Around the bed",
-    title: "Eid Garden Bed Wrapper",
-    img: "/ramadan/09-bed-wrapper-eid-garden.jpg",
-    copy:
-      "A sunlit botanical courtyard around the bed — soft sage arches, climbing damask roses, fountains and songbirds rendered in delicate mineral-pigment watercolour on warm cream felt.",
-    dims: (
-      <>
-        <b>Single bed</b> 95 × 200 cm · height 75 cm
-        <br />
-        <b>Double bed</b> 151 × 208 cm · height 75 cm
-      </>
-    ),
-    price: (
-      <>
-        <p>
-          <b>Single</b> <P gbp="£1,250" usd="$1,550" eur="€1,450" />
-        </p>
-        <p>
-          <b>Double</b> <P gbp="£1,550" usd="$1,950" eur="€1,795" />
-        </p>
-      </>
-    ),
-  },
-  {
-    n: "06",
-    kicker: "Accessories",
-    title: "Moon & Lanterns Set",
-    img: "/ramadan/04-moon-lanterns.jpg",
-    copy:
-      "A freestanding sculpted crescent moon paired with three graduated brass-inspired fanous lanterns on slotted felt bases. Ideal alongside any Divider or as a photo-worthy Ramadan welcome vignette.",
-    dims: <>Sold as a 4-piece freestanding set (Crescent Moon 85 × 85 cm + 3 graduated lanterns)</>,
-    price: (
-      <p>
-        <b>Price</b> <P gbp="£495" usd="$595" eur="€575" />
-      </p>
-    ),
-  },
-  {
-    n: "07",
-    kicker: "Accessories",
-    title: "Desert Caravan Friends",
-    img: "/ramadan/10-desert-caravan-friends.jpg",
-    copy:
-      "Hand-illustrated freestanding felt figures — mother and baby camel in patterned saddle blankets, date palm tree and falcon — crafted to bring any suite, lobby or kids corner to life.",
-    dims: <>Sold as a freestanding character &amp; palm accessories set on slotted feet</>,
-    price: (
-      <p>
-        <b>Price</b> <P gbp="£495" usd="$595" eur="€575" />
-      </p>
-    ),
-  },
-  {
-    n: "08",
-    kicker: "Walk-in play pod",
-    title: "Lantern Majlis",
-    img: "/ramadan/05-lantern-majlis.jpg",
-    copy:
-      "An 8-wall walk-in octagonal play pavilion bathed in warm amber lantern light, terracotta arches and mashrabiya details. Designed for hotel lobbies, suites and Iftar dining spaces — tall child-accessible doorway, working shutters and printed interior walls.",
-    dims: (
-      <>
-        <b>Width</b> 230 cm · <b>Depth</b> 252 cm · <b>Height</b> 150 cm
-        <br />
-        8 double-sided walls + 16 printed connectors · Open floor (sits directly on your carpet or rug)
-      </>
-    ),
-    price: (
-      <p>
-        <b>Price</b> <P gbp="£2,450" usd="$3,050" eur="€2,795" />
-      </p>
-    ),
-  },
-  {
-    n: "09",
-    kicker: "Walk-in play pod",
-    title: "Royal Courtyard Pod",
-    img: "/ramadan/06-royal-courtyard.jpg",
-    copy:
-      "A grand emerald-teal and ivory palace pavilion inspired by Andalusian and Persian courtyards. Children step through the scalloped archway into an illustrated interior garden — a signature centrepiece for lobbies, kids clubs and family celebrations.",
-    dims: (
-      <>
-        <b>Width</b> 230 cm · <b>Depth</b> 252 cm · <b>Height</b> 152 cm
-        <br />
-        8 double-sided walls + 16 printed connectors · Open floor (sits directly on your carpet or rug)
-      </>
-    ),
-    price: (
-      <p>
-        <b>Price</b> <P gbp="£2,450" usd="$3,050" eur="€2,795" />
-      </p>
-    ),
+    id: "accessories",
+    kicker: "Format 04",
+    heading: "Accessories",
+    sub: "Freestanding slotted felt figures and lanterns — pair with any Divider as part of our Eid Bundle (£1,495) or style as standalone welcome vignettes.",
+    items: [
+      {
+        n: "08",
+        kicker: "Accessories",
+        title: "Moon & Lanterns Set",
+        img: "/ramadan/04-moon-lanterns.jpg",
+        copy:
+          "A freestanding sculpted crescent moon paired with three graduated brass-inspired fanous lanterns on slotted felt bases. Ideal alongside any Divider or as a photo-worthy Ramadan welcome vignette.",
+        dims: <>Sold as a 4-piece freestanding set (Crescent Moon 85 × 85 cm + 3 graduated lanterns)</>,
+        price: (
+          <p>
+            <b>Price</b> <P gbp="£495" usd="$595" eur="€575" />
+          </p>
+        ),
+      },
+      {
+        n: "09",
+        kicker: "Accessories",
+        title: "Desert Caravan Friends",
+        img: "/ramadan/10-desert-caravan-friends.jpg",
+        copy:
+          "Hand-illustrated freestanding felt figures — mother and baby camel in patterned saddle blankets, date palm tree and falcon — crafted to bring any suite, lobby or kids corner to life.",
+        dims: <>Sold as a freestanding character &amp; palm accessories set on slotted feet</>,
+        price: (
+          <p>
+            <b>Price</b> <P gbp="£495" usd="$595" eur="€575" />
+          </p>
+        ),
+      },
+    ],
   },
 ];
 
@@ -325,29 +365,39 @@ export default function RamadanPage() {
         </div>
       </section>
 
-      {/* Items */}
-      <section className="mx-auto max-w-6xl px-6 md:px-10 pb-16 md:pb-24">
-        <p className={`${kicker} mb-8`}>The pieces</p>
-        <div className="grid md:grid-cols-2 gap-x-12 gap-y-16">
-          {items.map((it) => (
-            <article key={it.n} className="flex flex-col">
-              <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
-                <Image src={it.img} alt={it.title} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />
-              </div>
-              <p className={`${kicker} mt-6`}>
-                {it.n} · {it.kicker}
-              </p>
-              <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[26px] md:text-[28px] leading-tight mt-1">{it.title}</h2>
-              <p className="mt-3 text-[14px] leading-[1.65] text-[#3f3b35]">{it.copy}</p>
-              <div className={`${rule} mt-5 pt-3 text-[12px] leading-[1.7] text-[#6f695e] [&_b]:font-medium [&_b]:text-[#1f1d1a]`}>{it.dims}</div>
-              <div className={`${rule} mt-auto pt-3 text-[13px] leading-[1.7] [&_b]:font-medium`}>{it.price}</div>
-              <div className="mt-3 flex flex-wrap gap-x-6">
-                <FestiveEnquire name={`Ramadan: ${it.title}`}>Enquire about {it.title}</FestiveEnquire>
-                {it.bundle && <FestiveEnquire name={`Ramadan: ${it.bundle}`}>Enquire about the Eid Bundle</FestiveEnquire>}
-              </div>
-            </article>
-          ))}
-        </div>
+      {/* Items grouped by format */}
+      <section className="mx-auto max-w-6xl px-6 md:px-10 pb-16 md:pb-24 space-y-20">
+        {sections.map((sec, idx) => (
+          <div key={sec.id} id={sec.id} className={idx > 0 ? "pt-12 border-t border-[#d9d3c7]" : ""}>
+            <div className="mb-10 max-w-3xl">
+              <p className={kicker}>{sec.kicker}</p>
+              <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[28px] md:text-[34px] leading-tight mt-1.5">
+                {sec.heading}
+              </h2>
+              <p className="mt-2.5 text-[14.5px] leading-[1.65] text-[#6f695e]">{sec.sub}</p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-x-12 gap-y-16">
+              {sec.items.map((it) => (
+                <article key={it.n} className="flex flex-col">
+                  <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
+                    <Image src={it.img} alt={it.title} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />
+                  </div>
+                  <p className={`${kicker} mt-6`}>
+                    {it.n} · {it.kicker}
+                  </p>
+                  <h3 className="font-[family-name:var(--font-bitter)] font-normal text-[26px] md:text-[28px] leading-tight mt-1">{it.title}</h3>
+                  <p className="mt-3 text-[14px] leading-[1.65] text-[#3f3b35]">{it.copy}</p>
+                  <div className={`${rule} mt-5 pt-3 text-[12px] leading-[1.7] text-[#6f695e] [&_b]:font-medium [&_b]:text-[#1f1d1a]`}>{it.dims}</div>
+                  <div className={`${rule} mt-auto pt-3 text-[13px] leading-[1.7] [&_b]:font-medium`}>{it.price}</div>
+                  <div className="mt-3 flex flex-wrap gap-x-6">
+                    <FestiveEnquire name={`Ramadan: ${it.title}`}>Enquire about {it.title}</FestiveEnquire>
+                    {it.bundle && <FestiveEnquire name={`Ramadan: ${it.bundle}`}>Enquire about the Eid Bundle</FestiveEnquire>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
       </section>
 
       {/* Bespoke */}
