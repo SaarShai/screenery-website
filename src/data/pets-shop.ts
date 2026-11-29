@@ -76,12 +76,24 @@ export const COMPANY_INFO = {
   hotelEnquiryEmail: "alicia@wanderland.london",
 } as const;
 
+/** Last order time for estimated pre-Christmas delivery, in UK time (GMT in December). Edit this one line to move or switch off the cutoff. */
+export const CHRISTMAS_CUTOFF = { enabled: true, date: "2026-12-14", time: "16:00" } as const;
+
+function cutoffLabel({ date, time }: { date: string; time: string }): string {
+  const [hours, minutes] = time.split(":").map(Number);
+  const clock = `${hours % 12 || 12}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}${hours < 12 ? "am" : "pm"}`;
+  const day = new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  return `${day}, ${clock} UK time`;
+}
+
 export const SHOP_COPY = {
   vatIncludedNote: "UK VAT included. Optional pet-name personalisation +£65.",
   notIncludedNote: "Bed, bowls and toys are not included.",
   visualisationNote: "Product visualisations. Colours and grain vary slightly on natural PET felt.",
   leadTimeNote: "Made to order in Britain · Dispatched within 2–3 weeks.",
-  christmasCutoffNote: "Order early in December for estimated pre-Christmas mainland Great Britain delivery.",
+  christmasCutoffNote: CHRISTMAS_CUTOFF.enabled
+    ? `Order by ${cutoffLabel(CHRISTMAS_CUTOFF)} for estimated pre-Christmas mainland Great Britain delivery.`
+    : "",
   shippingRegionNote: "Free tracked courier delivery across mainland Great Britain on every order.",
   guaranteeNote: "14-day money-back guarantee on standard surrounds.",
   bespokePriceDisplay: "From £895",

@@ -142,8 +142,10 @@ export async function fulfillOrder(order: OrderSummaryResponse, rawEventId?: str
     }
     if (order.mode === "stripe" && order.paymentStatus !== "paid") return;
     if (order.mode === "stripe") {
-      await sendOrderEmails(order, details);
-      await logToSheet(order, details);
+      // Try both channels, so one outage never hides the order from the other. A failure still returns 500 for a Stripe retry.
+      const results = await Promise.allSettled([sendOrderEmails(order, details), logToSheet(order, details)]);
+      const failed = ["email", "sheet"].filter((_, index) => results[index].status === "rejected");
+      if (failed.length) throw new Error(`Order ${failed.join(" and ")} delivery failed`);
     }
     if (local) {
       await mkdir(".data", { recursive: true, mode: 0o700 });

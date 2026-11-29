@@ -30,7 +30,7 @@ export async function POST(request: Request) {
         await fulfillOrder(found.order, event.id, found.details);
       }
     } catch (error) {
-      console.error("Pets order fulfilment failed", error instanceof StripeRequestError ? error.status : undefined);
+      console.error("Pets order fulfilment failed", error instanceof StripeRequestError ? error.status : error instanceof Error ? error.message : undefined);
       return Response.json({ error: "Order fulfilment will be retried." }, { status: 500 });
     }
   }

@@ -52,3 +52,6 @@ next-env.d.ts
 
 # local sign-up stub (pets/home)
 /.data/
+
+# launch audit E2E screenshots (full-res, local review only)
+/review-launch-audit/

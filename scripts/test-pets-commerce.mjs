@@ -33,7 +33,8 @@ function sourceLoader() {
 
 const load = sourceLoader();
 const { cartItems, checkoutMode, encodeStripeForm, gbShippingPence, getStripeOrder, stripeCheckoutForm, validateCheckout, verifyStripeWebhookSignature } = load("lib/pets-shop/stripe");
-const { COLLECTIONS, getAvailableSizes, getColorway, getDesignById, getFormatImage, getSizeById, isSizeAvailableForDesign, LAUNCH_OFFER, PETS_SHOP_DESIGNS, PETS_SIZES, SHIPPING_CONFIG, SIZE_ORDER } = load("data/pets-shop");
+const { CHRISTMAS_CUTOFF, COLLECTIONS, getAvailableSizes, getColorway, getDesignById, getFormatImage, getSizeById, isSizeAvailableForDesign, LAUNCH_OFFER, PETS_SHOP_DESIGNS, PETS_SIZES, SHIPPING_CONFIG, SHOP_COPY, SIZE_ORDER } = load("data/pets-shop");
+const { fulfillOrder } = load("lib/pets-shop/orders");
 const checkout = load("app/api/pets-checkout/route");
 const webhook = load("app/api/stripe-webhook/route");
 const interest = load("app/api/pets-interest/route");
@@ -63,6 +64,11 @@ delete process.env.PETS_GB_SHIPPING_PENCE;
 delete process.env.VERCEL;
 delete process.env.VERCEL_ENV;
 process.env.NODE_ENV = "development";
+
+await test("the Christmas cutoff copy comes from one constant", () => {
+  assert.deepEqual({ ...CHRISTMAS_CUTOFF }, { enabled: true, date: "2026-12-14", time: "16:00" });
+  assert.equal(SHOP_COPY.christmasCutoffNote, "Order by Monday 14 December, 4pm UK time for estimated pre-Christmas mainland Great Britain delivery.");
+});
 
 await test("Stripe HMAC allows rotated signatures and rejects tampering, stale and future replays", () => {
   const body = '{"type":"checkout.session.completed","name":"Français 🐾"}';
@@ -642,6 +648,41 @@ try {
     const unmatched = await getStripeOrder("cs_test_multiple");
     assert.deepEqual(unmatched.order.items.map(({ petName }) => petName), ["Milo", "", "Luna"]);
     assert.equal(unmatched.details.petNameReview, "2: Buddy");
+  });
+
+  await test("a Resend outage still logs the order to the sheet and returns a retryable failure", async () => {
+    process.env.RESEND_API_KEY = "re_test_fixture";
+    process.env.PETS_ORDERS_SHEET_URL = "https://sheet.invalid/orders";
+    let emailOk = false;
+    const sheetRows = [];
+    globalThis.fetch = async (url, init) => {
+      if (String(url).startsWith("https://api.resend.com/")) {
+        return emailOk ? Response.json({ data: [{ id: "email_1" }, { id: "email_2" }] })
+          : Response.json({ name: "application_error", message: "Resend outage", statusCode: 500 }, { status: 500 });
+      }
+      if (url === process.env.PETS_ORDERS_SHEET_URL) {
+        sheetRows.push(JSON.parse(init.body).sessionId);
+        return Response.json({ ok: true });
+      }
+      assert.fail(`Unexpected outbound request to ${url}`);
+    };
+    const order = {
+      sessionId: "cs_live_resend_outage", mode: "stripe", status: "complete", paymentStatus: "paid", currency: "gbp",
+      customerEmail: "ava@example.test", customerName: "Ava Example", shippingName: "Ava Example", shippingCity: "London", shippingPostcode: "N10 1PU",
+      amountSubtotalPence: 24900, amountShippingPence: 0, amountTotalPence: 24900, hasPersonalisedItems: false,
+      items: [{ description: "Screenery Pet Surround — Toile (The Alcove)", quantity: 1, unitAmountPence: 24900, amountTotalPence: 24900, personalised: false }],
+      createdIso: new Date(0).toISOString(),
+    };
+    try {
+      await assert.rejects(fulfillOrder(order), /Order email delivery failed/);
+      assert.deepEqual(sheetRows, [order.sessionId]);
+      emailOk = true;
+      await fulfillOrder(order);
+      assert.equal(sheetRows.length, 2);
+    } finally {
+      process.env.RESEND_API_KEY = "re_dummy";
+      delete process.env.PETS_ORDERS_SHEET_URL;
+    }
   });
 
   await test("the interest endpoint preserves the owner form and ignores honeypot input", async () => {

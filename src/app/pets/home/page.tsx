@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/pets/home" },
-  openGraph: { type: "website", siteName: "Screenery", url: "/pets/home", title, description, images: [heroImage] },
+  openGraph: { type: "website", siteName: "Screenery", locale: "en_GB", url: "/pets/home", title, description, images: [heroImage] },
   twitter: { card: "summary_large_image", title, description, images: [heroImage.url] },
 };
 

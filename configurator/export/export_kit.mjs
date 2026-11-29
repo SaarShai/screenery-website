@@ -16,7 +16,7 @@ import { assembleJoints, foldJoints, bounds as jointBounds } from './joints.mjs'
 
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, all) => (a.startsWith('--') ? [a.slice(2), all[i + 1] ?? true] : [])).filter(Boolean));
 // Geometry, artwork and rules come from the Screenery source checkout.
-const REPO = '/Users/za/Documents/screenery fresh codex';
+const REPO = args.repo ?? process.env.SCREENERY_REPO ?? path.join(os.homedir(), 'Documents/screenery fresh codex');
 const CATALOG = args.catalog ?? path.join(REPO, 'output/catalog-all');
 const OUT = args.out ?? path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../public/configurator/kits');
 const MAX_TEX = 2048;
@@ -98,7 +98,7 @@ async function writePartGLB(io, node, rows, palette, texDir, faces, imageRoot) {
     addPrim(feltTris, doc.createMaterial(`${ply.id}:felt`).setBaseColorFactor([...linRGB(felt), 1]).setMetallicFactor(0).setRoughnessFactor(0.95), null);
     if (artTris.length) {
       const used = new Set(artTris);
-      const imagePath = path.isAbsolute(ply.image) ? ply.image.replace('/Users/za/Documents/screenery fresh codex/', REPO + '/') : path.join(imageRoot, ply.image);
+      const imagePath = path.isAbsolute(ply.image) ? ply.image.replace(/^.*\/screenery fresh codex\//, REPO + '/') : path.join(imageRoot, ply.image);
       const { png, remap, size } = await bakeTexture(imagePath, felt, ply.uv.filter((_, i) => used.has(i)));
       const uv = doc.createAccessor().setType('VEC2').setArray(new Float32Array(ply.uv.flatMap(remap))).setBuffer(buffer);
       const faceId = `${node.id}:${slug(ply.role)}${rows.filter((r) => r.role === ply.role).length > 1 ? '-' + slug(ply.id) : ''}`;
