@@ -380,7 +380,6 @@
           "id": "berlin",
           "name": "Berlin",
           "text": "Brandenburg Gate, the Reichstag dome, Fernsehturm and Berlin Cathedral along the Spree.",
-          "previewFit": "contain",
           "images": {
             "alcove": "/pets/cities/berlin.webp"
           }
