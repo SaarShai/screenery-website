@@ -63,7 +63,7 @@ export default function PetsPage() {
 
 <section aria-labelledby="pets-clients-heading" className="mx-auto max-w-6xl px-4 md:px-10 pt-8 md:pt-10 pb-2 md:pb-3">
   <h2 id="pets-clients-heading" className="text-center text-[11px] tracking-[0.28em] uppercase text-[#716a5e]">Trusted by</h2>
-  <div className="mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:overflow-x-auto motion-reduce:[mask-image:none]">
+  <div className="mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-reduce:[mask-image:none]">
     <ul
       role="list"
       className="flex w-max items-center animate-[marquee_linear_infinite] hover:[animation-play-state:paused] motion-reduce:animate-none"
