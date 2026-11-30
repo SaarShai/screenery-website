@@ -63,20 +63,36 @@ export default function PetsPage() {
 
 <section aria-labelledby="pets-clients-heading" className="mx-auto max-w-6xl px-4 md:px-10 pt-8 md:pt-10 pb-2 md:pb-3">
   <h2 id="pets-clients-heading" className="text-center text-[11px] tracking-[0.28em] uppercase text-[#716a5e]">Trusted by</h2>
-  <ul role="list" className="mt-7 grid grid-cols-3 md:grid-cols-9 items-center justify-items-center gap-x-7 gap-y-6 md:gap-x-9 md:gap-y-7">
-    {logos.map(({ src, alt }) => (
-      <li key={src} className="w-[72px] md:w-[80px]">
-        <Image src={src} alt={alt} width={520} height={180} sizes="(min-width: 768px) 80px, 72px" loading="eager"
-          className={`h-auto w-full ${alt === "Mandarin Oriental" ? "scale-125 opacity-80" : "opacity-75"}`} />
-      </li>
-    ))}
-  </ul>
+  <div className="mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:overflow-x-auto motion-reduce:[mask-image:none]">
+    <ul
+      role="list"
+      className="flex w-max items-center animate-[marquee_linear_infinite] hover:[animation-play-state:paused] motion-reduce:animate-none"
+      style={{ animationDuration: `${logos.length * 2.4}s` }}
+    >
+      {[...logos, ...logos].map(({ src, alt }, k) => (
+        <li
+          key={`${src}-${k}`}
+          aria-hidden={k >= logos.length || undefined}
+          className={`mr-10 w-[76px] shrink-0 md:mr-14 md:w-[88px] ${k >= logos.length ? "motion-reduce:hidden" : ""}`}
+        >
+          <Image
+            src={src}
+            alt={k >= logos.length ? "" : alt}
+            width={520}
+            height={180}
+            sizes="(min-width: 768px) 88px, 76px"
+            loading="eager"
+            className={`h-auto w-full ${alt === "Mandarin Oriental" ? "scale-125 opacity-80" : "opacity-75"}`}
+          />
+        </li>
+      ))}
+    </ul>
+  </div>
 </section>
 
 
 <section id="collection" className="mx-auto max-w-6xl px-4 md:px-10 pt-8 md:pt-10 pb-10 md:pb-12">
   <h2 className="font-display font-light text-[30px] md:text-[48px] leading-[1.02] tracking-[-0.01em]">Curated Collection, or Bespoke Designs</h2>
-  <p className="mt-3.5 text-[14px] leading-[1.65] text-[#47423a] max-w-xl">Four freestanding formats: Alcove, Suite, Pantry and Divider.</p>
 
   <Collections />
 
@@ -221,9 +237,6 @@ export default function PetsPage() {
       <h3 className="text-[11px] tracking-[0.28em] uppercase text-[#716a5e]">Specification</h3>
       <dl className="mt-3 divide-y divide-[#d8d0c1] border-y border-[#d8d0c1] text-[13.5px]">
         <div className="grid grid-cols-5 gap-4 py-3"><dt className="col-span-2 text-[#716a5e]">Designs</dt><dd className="col-span-3">{houseStyles}, or bespoke</dd></div>
-        <div className="grid grid-cols-5 gap-4 py-3"><dt className="col-span-2 text-[#716a5e]">Material</dt><dd className="col-span-3">Printed PET felt</dd></div>
-        <div className="grid grid-cols-5 gap-4 py-3"><dt className="col-span-2 text-[#716a5e]">Wall</dt><dd className="col-span-3">24 mm, printed both faces</dd></div>
-        <div className="grid grid-cols-5 gap-4 py-3"><dt className="col-span-2 text-[#716a5e]">Edge</dt><dd className="col-span-3">6 mm bevel on each layer</dd></div>
         {modelIds.map((id) => (
           <div key={id} className="grid grid-cols-5 gap-4 py-3">
             <dt className="col-span-2 text-[#716a5e]">{data.models[id].shortLabel}</dt>
