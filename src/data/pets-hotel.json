@@ -403,7 +403,6 @@
           "id": "zurich",
           "name": "Zurich",
           "text": "Grossmünster, Fraumünster and St. Peter’s clock tower along the Limmat.",
-          "previewFit": "contain",
           "images": {
             "alcove": "/pets/cities/zurich.webp"
           }
