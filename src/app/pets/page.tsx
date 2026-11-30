@@ -95,7 +95,7 @@ export default function PetsPage() {
     <figure className="mt-8 md:mt-10">
       <div className="overflow-hidden aspect-[4/3] md:aspect-[21/9]">
         <Image src="/pets/hotel/ornamental/30-grand-tour-alcove.jpg" alt="Grand Tour detail: a lakeside grand hotel with a terrier and a cat on the terrace" width={1600} height={1067} quality={90}
-          sizes="(min-width: 1024px) 1600px, (min-width: 768px) 165vw, 200vw" className="w-full h-full object-cover scale-[2] origin-[48%_21%] md:scale-[1.65] md:origin-[55%_4%] md:object-[50%_42%]" />
+          sizes="(min-width: 1280px) 1072px, 100vw" className="w-full h-full object-cover scale-[2] origin-[48%_21%] md:scale-[1.65] md:origin-[55%_4%] md:object-[50%_42%]" />
       </div>
       <figcaption className="mt-2.5 text-[11px] tracking-[0.12em] uppercase text-[#716a5e]">Detail from Grand Tour</figcaption>
     </figure>

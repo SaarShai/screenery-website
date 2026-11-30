@@ -108,7 +108,7 @@ export default function PetsHero() {
                 quality={90}
                 alt={isCur ? s.alt : ""}
                 loading={k === 0 ? "eager" : undefined}
-                fetchPriority={k === 0 ? "high" : undefined}
+                fetchPriority={isCur ? "high" : "low"}
                 ref={(el) => loaded(k, el)}
                 onLoad={(e) => loaded(k, e.currentTarget)}
                 className={styles.img}
