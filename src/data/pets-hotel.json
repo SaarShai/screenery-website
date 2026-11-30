@@ -389,7 +389,6 @@
           "id": "sydney",
           "name": "Sydney",
           "text": "Sydney Harbour Bridge, the Opera House and Sydney Tower above jacaranda gardens.",
-          "previewFit": "contain",
           "images": {
             "alcove": "/pets/cities/sydney.webp"
           }
