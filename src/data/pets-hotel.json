@@ -395,7 +395,6 @@
           "id": "new-york",
           "name": "New York",
           "text": "Brooklyn Bridge, Empire State Building, Chrysler Building and Statue of Liberty.",
-          "previewFit": "contain",
           "images": {
             "alcove": "/pets/cities/new-york.webp"
           }
