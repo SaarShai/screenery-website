@@ -371,7 +371,6 @@
           "id": "paris",
           "name": "Paris",
           "text": "Notre-Dame, the Eiffel Tower, the Grand Palais and Sacré-Cœur above the Seine.",
-          "previewFit": "contain",
           "images": {
             "alcove": "/pets/cities/paris.webp"
           }
