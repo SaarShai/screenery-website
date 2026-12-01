@@ -11,8 +11,8 @@ const poppins = Poppins({ subsets: ["latin"], weight: ["300", "400", "500", "600
 
 const title = "Events Collection — Screenery™";
 const description =
-  "Luxury celebrations, set up in minutes. Hand-illustrated freestanding PET-felt Dividers, play settings, and bespoke themed setups for kids' parties, Bar & Bat Mitzvahs, destination weddings, and seasonal celebrations.";
-const shareImage = { url: "/events/hero-events.jpg", width: 1536, height: 1024, alt: "Screenery Events Collection in a luxury celebration salon" };
+  "Luxury celebrations, set up in minutes. Bespoke freestanding PET-felt entryways, photo-opportunity walls, seating charts, bar surrounds, novelty head-cutout booths, and walk-in play pods for birthdays, weddings, baby showers, Bar & Bat Mitzvahs, brand launches, and ballroom galas.";
+const shareImage = { url: "/events/sets/7B-Ballroom-Autumn-Ball-Charity-Gala.jpg", width: 1264, height: 848, alt: "Screenery Events Collection at a luxury ballroom charity gala" };
 
 export const metadata: Metadata = {
   title,
@@ -22,287 +22,238 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images: [shareImage.url] },
 };
 
-type Item = {
-  n: string;
-  kicker: string;
+type EventSet = {
   title: string;
+  tag: string;
   img: string;
-  copy: string;
-  dims: React.ReactNode;
-  price: React.ReactNode;
+  desc: string;
 };
 
-const Sep = () => <span className="mx-2 text-[#b9b3a6]">|</span>;
-const P = ({ gbp, usd, eur }: { gbp: string; usd: string; eur: string }) => (
-  <>
-    {gbp}
-    <Sep />
-    {usd}
-    <Sep />
-    {eur}
-  </>
-);
-
-type Section = {
+type Category = {
   id: string;
+  nav: string;
   kicker: string;
   heading: string;
   sub: string;
-  items: Item[];
+  accent: string;
+  hero: EventSet;
+  items: EventSet[];
 };
 
-const sections: Section[] = [
+const categories: Category[] = [
   {
-    id: "signature",
-    kicker: "Signature Events Collection",
-    heading: "Freestanding Printed PET-Felt Dividers",
-    sub: "Hand-illustrated 4-leaf freestanding Dividers crafted for kids' parties, Bar & Bat Mitzvahs, luxury weddings, and bespoke celebrations. Product visualisations shown.",
+    id: "birthdays",
+    nav: "Birthdays",
+    kicker: "01 · Birthdays",
+    heading: "Milestone dinners, rooftops & clubs",
+    sub: "From sunlit Italian villa dinners and sunset rooftop 18ths to buzzing 21st cocktail lofts and multi-generational 70th orangeries — personalised with your host's name, palette, and theme.",
+    accent: "#B5522A",
+    hero: {
+      title: "Amalfi Terrace · Sophie",
+      tag: "Outdoor Villa Dinner · 3-Panel Scalloped Divider & Lemon Urn",
+      img: "/events/sets/1A-Amalfi-Sophie-Outdoor.jpg",
+      desc: "Hand-painted majolica ceramic tiles and bright lemon boughs on thick matte PET felt with matching freestanding lemon-urn floor prop.",
+    },
     items: [
-      {
-        n: "01",
-        kicker: "Birthdays & kids' parties",
-        title: "Birthday Pavilion",
-        img: "/events/01-birthday-pavilion.jpg",
-        copy:
-          "A storybook garden marquee illustrated with scalloped stripes, vintage balloons, botanical garlands, and woodland details. Frames a cake table, gift station, or children's play corner in minutes.",
-        dims: (
-          <>
-            <b>Width</b> 225 cm · <b>Height</b> 95 cm (tall 155 cm Modular Divider available)
-            <br />
-            24 mm twin-ply PET felt · Double-sided print · No tools or fixings
-          </>
-        ),
-        price: (
-          <>
-            <p>
-              <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
-            </p>
-            <p className="text-[#6f695e] text-[0.92em]">Custom child&apos;s name, age &amp; colour palette available on request</p>
-          </>
-        ),
-      },
-      {
-        n: "02",
-        kicker: "Luxury & destination weddings",
-        title: "Garden Wedding",
-        img: "/events/02-garden-wedding.jpg",
-        copy:
-          "Heirloom garden roses, silvery eucalyptus, and classical orangery arches on warm ivory felt. Creates an elevated, camera-ready children's corner or styled reception nook that blends effortlessly into estate and marquee decor.",
-        dims: (
-          <>
-            <b>Width</b> 225 cm · <b>Height</b> 95 cm (tall 155 cm Modular Divider available)
-            <br />
-            24 mm twin-ply PET felt · Double-sided print · No tools or fixings
-          </>
-        ),
-        price: (
-          <>
-            <p>
-              <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
-            </p>
-            <p className="text-[#6f695e] text-[0.92em]">Optional couple&apos;s monogram &amp; floral palette matching available</p>
-          </>
-        ),
-      },
-      {
-        n: "03",
-        kicker: "Bar & Bat Mitzvahs · evening galas",
-        title: "Starlight Celebration",
-        img: "/events/03-starlight-celebration.jpg",
-        copy:
-          "Deep midnight-navy PET felt illustrated with glowing brass lanterns, golden constellations, and classical arches. Tailored for Bar & Bat Mitzvah lounges, milestone family dinners, and evening receptions.",
-        dims: (
-          <>
-            <b>Width</b> 225 cm · <b>Height</b> 95 cm (tall 155 cm Modular Divider available)
-            <br />
-            24 mm twin-ply PET felt · Double-sided print · No tools or fixings
-          </>
-        ),
-        price: (
-          <>
-            <p>
-              <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
-            </p>
-            <p className="text-[#6f695e] text-[0.92em]">Personalised lettering, family crest &amp; event date available</p>
-          </>
-        ),
-      },
-      {
-        n: "04",
-        kicker: "Bespoke branded & themed setups",
-        title: "Bespoke Atelier",
-        img: "/events/04-bespoke-atelier.jpg",
-        copy:
-          "Commission a one-of-a-kind illustrated Divider around your client's monogram, family crest, venue architecture, or party theme — from Riviera citrus groves to storybook worlds.",
-        dims: (
-          <>
-            <b>Dimensions</b> 225 × 95 cm or 225 × 155 cm · Custom widths on request
-            <br />
-            Double-sided bespoke artwork · Reusable keepsake after the celebration
-          </>
-        ),
-        price: (
-          <>
-            <p>
-              <b>Price</b> From <P gbp="£1,450" usd="$1,850" eur="€1,695" />
-            </p>
-            <p className="text-[#6f695e] text-[0.92em]">Includes bespoke London illustration studio service &amp; colour proofs</p>
-          </>
-        ),
-      },
+      { title: "Midnight Disco · Chloe", tag: "Indoor Cocktail Salon", img: "/events/sets/1B-Midnight-Disco-Chloe-Indoor.jpg", desc: "Bold 1970s burgundy, tangerine, and gold geometric arches paired with a matching tabletop felt bar arch." },
+      { title: "Secret Garden · David", tag: "Outdoor Marquee Lunch", img: "/events/sets/1C-Secret-Garden-David-Outdoor.jpg", desc: "Painterly English woodland foliage and heritage crest on a 4-panel arched Divider." },
+      { title: "Sunset Rooftop · Mia", tag: "Outdoor Walk-Through Arch", img: "/events/sets/1D-Rooftop-18th-Mia-Outdoor.jpg", desc: "Compact scalloped walk-through photo arch with starburst and disco-cherry floor cutouts." },
+      { title: "Aperitivo Club · Leo's Night", tag: "Indoor Loft & Bar Surround", img: "/events/sets/1E-Cocktail-Loft-21st-Leo-Indoor.jpg", desc: "Stepped photo-booth backdrop, matching bar wrap, and oversized cocktail floor cutouts." },
+      { title: "Grand Orangery · Eleanor", tag: "Multi-Generational Orangery", img: "/events/sets/1F-Grand-Orangery-70th-Eleanor-Indoor.jpg", desc: "Champagne gold and sage chinoiserie vaulted backdrop with matching welcome board." },
     ],
   },
   {
-    id: "festive",
-    kicker: "Seasonal Collection 01",
-    heading: "Festive & Winter Celebrations",
-    sub: "Storybook winter play cottages, gingerbread facades, and freestanding props for Christmas parties, winter wonderlands, and private estate celebrations.",
+    id: "weddings",
+    nav: "Weddings",
+    kicker: "02 · Weddings",
+    heading: "Entryway arches, seating charts & photo walls",
+    sub: "Elevate estate lawns, glasshouses, and twilight courtyards with custom-illustrated PET-felt arrival portals, Order of the Day schedules, and entrance welcome backdrops.",
+    accent: "#2F5E5B",
+    hero: {
+      title: "Tuscan Courtyard · Amara & Luca",
+      tag: "Outdoor Twilight Courtyard · Entryway Arch & Seating Chart",
+      img: "/events/sets/2C-Tuscan-Entryway-SeatingChart-Amara-Luca-Outdoor.jpg",
+      desc: "Emerald-and-gold Renaissance walk-through welcome portal paired with a matching freestanding arched Seating Chart board.",
+    },
     items: [
-      {
-        n: "05",
-        kicker: "Festive play facade",
-        title: "Festive Cottage",
-        img: "/festive/cottage.jpg",
-        copy:
-          "Hand-illustrated alpine chalet play facade with opening windows — ideal for winter holiday parties, seasonal children's corners, and festive afternoon teas.",
-        dims: (
-          <>
-            <b>Standard &amp; XL formats</b> · Freestanding printed PET felt · No tools required
-          </>
-        ),
-        price: (
-          <p>
-            <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
-          </p>
-        ),
-      },
-      {
-        n: "06",
-        kicker: "Festive play facade",
-        title: "Gingerbread House",
-        img: "/festive/gingerbread-house.jpg",
-        copy:
-          "Warm spiced gingerbread house with hand-drawn icing and candy details — a standout centrepiece for winter birthdays and family festive receptions.",
-        dims: (
-          <>
-            <b>Freestanding play facade</b> · Double-sided printed PET felt · Reusable year after year
-          </>
-        ),
-        price: (
-          <p>
-            <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
-          </p>
-        ),
-      },
-      {
-        n: "07",
-        kicker: "Festive photo prop",
-        title: "Santa's Sleigh",
-        img: "/festive/sleigh.jpg",
-        copy:
-          "A freestanding photo-ready festive sleigh in printed PET felt for seasonal photo booths, winter arrivals, and holiday styling.",
-        dims: (
-          <>
-            <b>Freestanding prop</b> · Quick slot-together assembly · No tools required
-          </>
-        ),
-        price: (
-          <p>
-            <b>Price</b> <P gbp="£895" usd="$1,125" eur="€1,025" />
-          </p>
-        ),
-      },
+      { title: "Villa Orangery · Olivia & James", tag: "Estate Lawn · Arch & Order of the Day", img: "/events/sets/2A-Villa-Orangery-Olivia-James-Outdoor.jpg", desc: "French blue chinoiserie 3-panel arch paired with a beautifully lettered freestanding Order of the Day schedule board." },
+      { title: "Modern Glasshouse · Clara & Marcus", tag: "Glasshouse Entrance · Welcome Photo-Op", img: "/events/sets/2B-Modern-Minimalist-Clara-Marcus-Welcome-PhotoOp.jpg", desc: "Matisse-inspired terracotta and olive botanical 3-panel photo backdrop with matching curved entrance welcome sign." },
     ],
   },
   {
-    id: "ramadan",
-    kicker: "Seasonal Collection 02",
-    heading: "Ramadan & Eid Gatherings",
-    sub: "Architectural Dividers, octagonal walk-in play pods, and freestanding lantern sets crafted for Iftar dinners, Suhoor lounges, and Eid family celebrations.",
+    id: "kids",
+    nav: "Kids' Parties",
+    kicker: "03 · Kids' Birthday Parties",
+    heading: "Immersive worlds, photo booths & walk-in play pods",
+    sub: "Turn backyards, playrooms, and marquees into unforgettable worlds children can walk through, pose inside, and keep in their bedroom long after the party ends.",
+    accent: "#2D7A5E",
+    hero: {
+      title: "Safari Explorer · Max Turns 4",
+      tag: "Outdoor Lawn · Walk-Through Arch, Backdrop & Jeep Photo Cutout",
+      img: "/events/sets/4A-Safari-Entryway-Max-4-Outdoor.jpg",
+      desc: "Compact jungle-leaf walk-through entryway, 3-panel safari backdrop, freestanding felt giraffe, and open-window safari jeep photo cutout.",
+    },
     items: [
-      {
-        n: "08",
-        kicker: "Modular room divider",
-        title: "Eid Garden Divider",
-        img: "/ramadan/01-eid-garden.jpg",
-        copy:
-          "A serene courtyard gazebo inspired by classical Persian and Andalusian miniature gardens, with celadon domes, damask roses, and an opening arched double door.",
-        dims: (
-          <>
-            <b>Width</b> 225 cm · <b>Height</b> 154 cm · <b>Depth</b> 35 cm
-          </>
-        ),
-        price: (
-          <p>
-            <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
-          </p>
-        ),
-      },
-      {
-        n: "09",
-        kicker: "Walk-in play pod",
-        title: "Lantern Majlis Pod",
-        img: "/ramadan/05-lantern-majlis.jpg",
-        copy:
-          "An octagonal walk-in play sanctuary with working shutters and glowing lantern artwork — giving younger guests their own dedicated space during Iftar and Eid banquets.",
-        dims: (
-          <>
-            <b>8-wall octagonal pod</b> · Freestanding slotted PET felt · Fast tool-free setup
-          </>
-        ),
-        price: (
-          <p>
-            <b>Price</b> <P gbp="£1,650" usd="$2,095" eur="€1,895" />
-          </p>
-        ),
-      },
-      {
-        n: "10",
-        kicker: "Freestanding accessories",
-        title: "Moon & Lanterns Set",
-        img: "/ramadan/04-moon-lanterns.jpg",
-        copy:
-          "A sculpted crescent moon paired with three graduated brass-inspired lanterns on slotted felt bases — ideal as a welcome vignette or alongside any Divider.",
-        dims: (
-          <>
-            <b>4-piece set</b> · Crescent Moon 85 × 85 cm + 3 graduated lanterns
-          </>
-        ),
-        price: (
-          <p>
-            <b>Price</b> <P gbp="£495" usd="$595" eur="€575" />
-          </p>
-        ),
-      },
+      { title: "Fairy-Tale Castle · Emma Is 6", tag: "Indoor Tea Party · Walk-In Castle", img: "/events/sets/4B-Castle-Playhouse-Emma-6-Indoor.jpg", desc: "4-panel turret playhouse with open doorway and shuttered windows, plus unicorn and crown floor cutouts." },
+      { title: "Blast-Off Space · Noah · 7", tag: "Indoor Party · Porthole Photo-Booth", img: "/events/sets/4C-Space-Photobooth-Noah-7-Indoor.jpg", desc: "Sculpted rocket-ship backdrop with circular porthole photo cutout, paired with freestanding astronaut and Saturn props." },
+      { title: "Lily's Sweet Shop Pod", tag: "Walk-In Octagonal Play Pod", img: "/events/sets/4D-Sweet-Shop-Play-Pod-Lily-Outdoor.jpg", desc: "8-wall Parisian patisserie walk-in PET-felt pod with open doorway and ice-cream serving hatch." },
+      { title: "Oliver's Dino Camp Pod", tag: "Walk-In Octagonal Play Pod", img: "/events/sets/4E-Dino-Camp-Play-Pod-Oliver-Indoor.jpg", desc: "Jungle-leaf octagonal explorer pod with lookout windows and storybook dinosaur artwork." },
+    ],
+  },
+  {
+    id: "baby-showers",
+    nav: "Baby Showers",
+    kicker: "04 · Baby Showers",
+    heading: "Sunlit brunches, nursery charm & pastel arches",
+    sub: "Soft, tactile matte PET-felt backdrops and floor cutouts that frame dessert tables, grazing stations, and gift corners with zero glare in daytime photography.",
+    accent: "#C48A2C",
+    hero: {
+      title: "Little Lemon & Sun · Oh Baby Leo",
+      tag: "Outdoor Garden Brunch · Layered Photo Wall",
+      img: "/events/sets/3A-Lemon-Sun-Baby-Leo-Outdoor.jpg",
+      desc: "Staggered scalloped butter-yellow and sky-blue Mediterranean watercolour arches with freestanding sun and lemon-basket floor props.",
+    },
+    items: [
+      { title: "Storybook Nursery · Welcome Baby Maya", tag: "Indoor Conservatory · Gift-Corner Backdrop", img: "/events/sets/3B-Storybook-Nursery-Maya-Indoor.jpg", desc: "Classic British watercolour hot-air balloons, woodland bears, and bunting with matching slotted felt floor cutouts." },
+      { title: "Modern Pastel Clouds · Baby on the Way", tag: "Indoor Home Brunch · Sculptural Photo Wall", img: "/events/sets/3C-Modern-Pastel-Clouds-Indoor.jpg", desc: "Playful Scandinavian lilac, peach, and mint wavy-top arches paired with freestanding rainbow and teddy-bear props." },
+    ],
+  },
+  {
+    id: "mitzvahs",
+    nav: "Bar & Bat Mitzvahs",
+    kicker: "05 · Bar & Bat Mitzvahs",
+    heading: "From grand banquets to high-energy club lounges",
+    sub: "Switch seamlessly from formal dinner arrival arches and custom family seating charts to buzzing dancefloor photo walls and twilight poolside lounges.",
+    accent: "#263B6A",
+    hero: {
+      title: "Art Deco Heritage · Ariel",
+      tag: "Indoor Candlelit Banquet · Arrival Arch & Seating Chart",
+      img: "/events/sets/5C-Art-Deco-Arrival-Ariel-Indoor.jpg",
+      desc: "Midnight-navy and champagne-gold vaulted arrival arch flanked by gilded celestial side panels and a custom arched family Seating Chart.",
+    },
+    items: [
+      { title: "Club Neon · Ethan Bar Mitzvah", tag: "Indoor Club Dancefloor · Flat 3-Panel Wall", img: "/events/sets/5A-Club-Neon-Flat-Ethan-Indoor.jpg", desc: "High-energy cobalt, magenta, and acid-yellow street-graphic 3-panel photo wall with flat die-cut sneaker and boombox props." },
+      { title: "Riviera Sunset · Talia's Bat Mitzvah", tag: "Outdoor Poolside Terrace · Twilight Photo-Wall", img: "/events/sets/5B-Riviera-Poolside-Talia-Outdoor.jpg", desc: "Coral, hot pink, and turquoise staggered scalloped arches paired with freestanding palm and disco-ball floor cutouts." },
+    ],
+  },
+  {
+    id: "ballrooms",
+    nav: "Ballrooms",
+    kicker: "06 · Large Luxury Ballroom Setups",
+    heading: "Monumental scale for five-star hotel ballrooms",
+    sub: "Designed for grand chandelier-lit ballrooms with fast, tool-free load-ins — combining sweeping multi-panel stage backdrops, schedule boards, DJ booths, and bar surrounds.",
+    accent: "#6E2B42",
+    hero: {
+      title: "Eloise's Magic Forest Gala",
+      tag: "Grand Hotel Ballroom · 5-Panel Stage & Floor Props",
+      img: "/events/sets/7A-Ballroom-Eloises-Magic-Forest-Kids-Gala.jpg",
+      desc: "Sweeping 5-panel fairytale woodland backdrop framing the dessert stage with freestanding felt deer, toadstools, and lanterns.",
+    },
+    items: [
+      { title: "The Autumn Ball · Gala Arrival & Bar", tag: "Palace Ballroom · Charity Gala Suite", img: "/events/sets/7B-Ballroom-Autumn-Ball-Charity-Gala.jpg", desc: "Deep emerald and gold VIP arrival photo wall paired with an Order of the Evening & Live Auction board and matching Champagne Bar wrap." },
+      { title: "Celebrating Layla · Ballroom Suite", tag: "Five-Star Ballroom · Stage, DJ & VIP Lounge", img: "/events/sets/7C-Ballroom-Stage-Lounge-Layla.jpg", desc: "Plum, dusty rose, and champagne-gold stage backdrop coordinated with a printed PET-felt DJ booth front and curved VIP lounge dividers." },
+    ],
+  },
+  {
+    id: "brand-launches",
+    nav: "Brand Launches",
+    kicker: "07 · Brand Launches, Press Days & VIP Pop-Ups",
+    heading: "Tactile brand worlds built for press & guests",
+    sub: "Replace disposable foam-board press walls with reusable, museum-matte printed PET felt — complete with matching product display plinths, tasting bars, and tester counters.",
+    accent: "#A44F2E",
+    hero: {
+      title: "Solaire · Eau de Parfum Launch",
+      tag: "Parisian Gallery · Fragrance Press Wall & Plinths",
+      img: "/events/sets/8A-Solaire-Perfume-Launch-Indoor.jpg",
+      desc: "Sculptural golden flacon artwork across a 3-panel arched press wall with two matching printed PET-felt display plinths for live scent testing.",
+    },
+    items: [
+      { title: "Maison Dorée · Champagne Launch", tag: "Mediterranean Terrace · Tasting Bar & Crest Wall", img: "/events/sets/8B-Maison-Doree-Champagne-Launch-Outdoor.jpg", desc: "Emerald and gold heritage crest photo wall paired with a matching champagne-tasting bar surround for sommelier service." },
+      { title: "Botanica · Botanical Skincare Pop-Up", tag: "Soho Flagship · Pop-Up Wall & Tester Counter", img: "/events/sets/8C-Botanica-Skincare-PopUp-Indoor.jpg", desc: "Bold sage and cobalt dropper-bottle wavy-arch wall paired with a matching printed PET-felt tester counter." },
+    ],
+  },
+  {
+    id: "bridal-hens",
+    nav: "Bridal & Hens",
+    kicker: "08 · Bridal Showers, Engagements & Hen Parties",
+    heading: "Pre-wedding celebrations made for the camera",
+    sub: "Coordinate every chapter leading up to the big day with bespoke couple monograms, Mimosa Bar signage, coastal twilight welcome arches, and poolside hen photo booths.",
+    accent: "#B84A6A",
+    hero: {
+      title: "Miss to Mrs · Hannah",
+      tag: "Sunlit Conservatory · Backdrop & Mimosa Bar",
+      img: "/events/sets/9A-Bridal-Shower-Hannah-Outdoor.jpg",
+      desc: "Watercolour blush peony scalloped backdrop paired with a matching Mimosa Bar sign and champagne-bottle floor cutout beside the live bar.",
+    },
+    items: [
+      { title: "Sophia & Daniel · Engaged", tag: "Twilight Coastal Terrace · Engagement Wall", img: "/events/sets/9B-Engagement-Sophia-Daniel-Outdoor.jpg", desc: "Royal blue and gold Mediterranean olive-grove 3-panel photo wall with matching welcome board under evening string lights." },
+      { title: "Final Fiesta · Zoe", tag: "Poolside Villa · Bachelorette Photo Wall", img: "/events/sets/9C-Hen-Party-Zoe-Poolside-Outdoor.jpg", desc: "Hot pink, tangerine, and turquoise retro-pop scalloped backdrop with oversized felt heart-sunglasses and cocktail floor props." },
+    ],
+  },
+  {
+    id: "novelty",
+    nav: "Photo Cutouts",
+    kicker: "09 · Novelty Head-Cutout Photo Booths",
+    heading: "Playful face-in-hole photo moments for every age",
+    sub: "Guaranteed laughter for weddings, summer birthdays, and children's parties — freestanding thick PET-felt novelty boards with clean oval head cutouts and bespoke illustrations.",
+    accent: "#C06B2E",
+    hero: {
+      title: "The Happy Couple · Regency Tandem",
+      tag: "Outdoor Garden Wedding · 2-Head Cutout Board",
+      img: "/events/sets/6A-Regency-Tandem-Wedding-Cutout-Outdoor.jpg",
+      desc: "Unified storybook gouache illustration of a Regency couple on a tandem bicycle raising champagne coupes in a sunlit English rose garden.",
+    },
+    items: [
+      { title: "Birthday VIP · Riviera Yacht", tag: "Outdoor Summer Birthday · 2-Head Cutout Board", img: "/events/sets/6B-Riviera-Yacht-Birthday-Cutout-Outdoor.jpg", desc: "Cheeky 1960s French Riviera jet-setter illustration on warm cream PET felt with turquoise sea, champagne coupes, and white poodle." },
+      { title: "Step Right Up! · Vintage Circus", tag: "Outdoor Kids' Party · 3-Head Cutout Board", img: "/events/sets/6C-Circus-Kids-Birthday-Cutout-Outdoor.jpg", desc: "Child-height circus-tent board featuring a ringmaster, crowned lion, and strongman with three giggling face cutouts." },
+    ],
+  },
+  {
+    id: "cultural",
+    nav: "Cultural",
+    kicker: "10 · Cultural Celebrations",
+    heading: "Rich heritage palettes for multi-day & family feasts",
+    sub: "Vibrant, deeply saturated matte prints crafted for Sangeet & Mehndi nights, Diwali Festivals of Lights, and Lunar New Year family banquets — alongside our dedicated Ramadan & Eid collection.",
+    accent: "#8E2958",
+    hero: {
+      title: "Priya & Arjun · Sangeet & Mehndi",
+      tag: "Twilight Courtyard · 4-Panel Stage & Welcome Board",
+      img: "/events/sets/10A-Sangeet-Mehndi-Priya-Arjun-Outdoor.jpg",
+      desc: "Hand-illustrated Rajasthani palace arches, marigolds, and peacocks in magenta, saffron, emerald, and gold with matching welcome board.",
+    },
+    items: [
+      { title: "Happy Diwali · Festival of Lights", tag: "Candlelit Ballroom · Arrival Arch & Diya Props", img: "/events/sets/10B-Diwali-Festival-Of-Lights-Indoor.jpg", desc: "Royal plum, crimson, and gold rangoli mandala and lotus 3-panel vaulted arch with freestanding glowing-diya floor cutouts." },
+      { title: "Happy Lunar New Year · Chinoiserie", tag: "Grand Dining Hall · Family Banquet Wall", img: "/events/sets/10C-Lunar-New-Year-Banquet-Indoor.jpg", desc: "Lacquer crimson, imperial gold, and jade lantern-and-blossom 3-panel photo wall with matching family banquet welcome board." },
+    ],
+  },
+  {
+    id: "seasonal",
+    nav: "Seasonal",
+    kicker: "11 · Anniversaries & Seasonal Parties",
+    heading: "Year-round reusable celebration sets",
+    sub: "Invest once and restyle season after season — from golden vineyard vow renewals and black-tie New Year's Eve galas to luxury ballroom Halloween and spring garden Easter hunts.",
+    accent: "#8C632B",
+    hero: {
+      title: "Happy New Year 2027 · NYE Gala",
+      tag: "Black-Tie Ballroom · Photo Wall & Champagne Bar",
+      img: "/events/sets/11B-Happy-New-Year-2027-Ballroom-Indoor.jpg",
+      desc: "Roaring-20s obsidian and champagne-gold Art Deco photo wall paired with a matching 2027 champagne bar surround.",
+    },
+    items: [
+      { title: "Claire & Thomas · Vineyard Anniversary", tag: "Outdoor Vineyard · Backdrop & Schedule", img: "/events/sets/11A-Vineyard-Anniversary-Claire-Thomas-Outdoor.jpg", desc: "Heirloom olive-branch and white-rose 3-panel arch paired with an Order of the Evening schedule board at golden hour." },
+      { title: "Happy Halloween · Ballroom Event", tag: "Grand Ballroom · Halloween Gala", img: "/events/sets/11C-Luxury-Halloween-Event-Ballroom-Indoor.jpg", desc: "Storybook moonlit gothic-arch backdrop, matching cocktail bar wrap, and die-cut pumpkin stack & black cat floor props." },
+      { title: "Easter in the Garden", tag: "Country Garden · Family Easter Hunt", img: "/events/sets/11D-Spring-Garden-Easter-Outdoor.jpg", desc: "Spring botanical watercolour scalloped wall with freestanding giant painted Easter egg and storybook bunny cutouts." },
     ],
   },
 ];
 
-const eventDetails: { h: string; p: string[] }[] = [
-  {
-    h: "Fast venue setup",
-    p: ["Sets up and packs away in 5 to 15 minutes with no tools, screws, or wall fixings — ideal for tight venue load-in windows and heritage properties."],
-  },
-  {
-    h: "Built for repeated events",
-    p: ["Unlike single-use cardboard or foam-board props, thick printed PET felt is designed to be reused across a planner's bookings or kept by families as a playroom keepsake."],
-  },
-  {
-    h: "Bespoke event studio",
-    p: ["Custom monograms, family crests, invitation palettes, venue facades, and children's party themes illustrated to order by our London design team."],
-  },
-  {
-    h: "Venue documentation",
-    p: ["PET-felt supplier material and fire test reports are available on request for venue operations teams and estate managers."],
-  },
-  {
-    h: "Lead times & global shipping",
-    p: ["Standard pieces ship worldwide in 4–6 weeks; bespoke illustrated commissions in 5–7 weeks. Trade pricing available for event agencies and multi-set orders."],
-  },
-  {
-    h: "Material samples",
-    p: ["Request a printed PET-felt sample pack to inspect the thickness, tactile finish, and print clarity before ordering."],
-  },
+const eventDetails: { h: string; p: string }[] = [
+  { h: "5–15 minute setup", p: "Slots together without tools, screws, or wall fixings — ideal for tight venue load-in windows and heritage properties." },
+  { h: "Reusable & keepsake", p: "Built to outlast single-use cardboard or foam boards. Reuse across planner bookings or keep as an heirloom after the event." },
+  { h: "Bespoke studio", p: "Send your invitation suite, brand guidelines, moodboard, or party theme. Our London studio illustrates custom artwork matched to your venue." },
+  { h: "Pricing & trade orders", p: "Standard 3-panel Dividers from £1,150 | $1,450 | €1,325; bespoke illustrated commissions from £1,450. Trade pricing for agencies and multi-set orders." },
+  { h: "Venue documentation", p: "PET-felt supplier material and fire test reports are available on request for hotel and estate operations teams." },
+  { h: "Lead times & samples", p: "Worldwide delivery in 4–6 weeks (bespoke 5–7 weeks). Printed PET-felt sample packs are available on request." },
 ];
 
 const eventCerts = [
@@ -311,26 +262,23 @@ const eventCerts = [
   ["cert-hand-made", "Hand crafted"],
 ];
 
-const kicker = "font-[family-name:var(--font-poppins)] text-[10px] tracking-[0.24em] uppercase text-[#7A2E43] font-medium";
-const rule = "border-t border-[#d9d3c7]";
-
 export default function EventsPage() {
   return (
     <main className={`${bitter.variable} ${poppins.variable} bg-[#f7f4ee] text-[#1f1d1a] font-[family-name:var(--font-poppins)] font-light`}>
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-[#f7f4ee]/90 backdrop-blur-md border-b border-[#e6e0d4]">
-        <div className="mx-auto max-w-5xl px-5 md:px-8 h-14 flex items-center justify-between gap-4">
+      {/* Sticky Header */}
+      <header className="sticky top-0 z-40 bg-[#f7f4ee]/92 backdrop-blur-md border-b border-[#e6e0d4]">
+        <div className="mx-auto max-w-6xl px-5 md:px-8 h-14 flex items-center justify-between gap-4">
           <Link href="/" aria-label="Screenery home">
             <Image src="/images/screenery-logo-dark.svg" alt="Screenery" width={180} height={37} className="h-5 md:h-6 w-auto" priority />
           </Link>
-          <nav className="hidden lg:flex items-center gap-5 whitespace-nowrap text-[10px] tracking-[0.18em] uppercase text-[#47423a]">
-            <a href="#signature" className="hover:text-[#7A2E43]">Signature Events</a>
-            <a href="#bespoke" className="hover:text-[#7A2E43]">Bespoke</a>
-            <a href="#festive" className="hover:text-[#7A2E43]">Festive</a>
-            <a href="#ramadan" className="hover:text-[#7A2E43]">Ramadan &amp; Eid</a>
-            <a href="#details" className="hover:text-[#7A2E43]">Details</a>
+          <nav className="hidden xl:flex items-center gap-4 whitespace-nowrap text-[10px] tracking-[0.16em] uppercase text-[#47423a]">
+            {categories.slice(0, 8).map((c) => (
+              <a key={c.id} href={`#${c.id}`} className="hover:text-[#7A2E43] transition-colors">
+                {c.nav}
+              </a>
+            ))}
           </nav>
-          <div className="flex items-center gap-2.5 md:gap-3">
+          <div className="flex items-center gap-2.5">
             <a
               href="/events/Events-Screenery-Catalogue-2026.pdf"
               download
@@ -349,104 +297,127 @@ export default function EventsPage() {
       </header>
 
       {/* Hero */}
-      <section className="mx-auto max-w-5xl px-5 md:px-8 pt-7 md:pt-10 pb-8 md:pb-12">
-        <div className="grid gap-6 lg:grid-cols-[1fr_285px] lg:grid-rows-[auto_auto] lg:gap-x-8 lg:gap-y-5">
-          <div className="relative aspect-[3/2] overflow-hidden rounded-[8px] lg:col-start-1 lg:row-start-1 xl:row-span-2 xl:aspect-auto xl:h-full xl:min-h-[430px]">
+      <section className="mx-auto max-w-6xl px-5 md:px-8 pt-8 md:pt-11 pb-10 md:pb-14">
+        <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr] items-center">
+          <div className="relative aspect-[3/2] overflow-hidden rounded-[10px]">
             <Image
-              src="/events/hero-events.jpg"
-              alt="Screenery Events Birthday Pavilion Divider in a luxury celebration salon"
+              src="/events/sets/7B-Ballroom-Autumn-Ball-Charity-Gala.jpg"
+              alt="Screenery Events Ballroom Charity Gala Installation"
               fill
               priority
-              sizes="(min-width:1024px) 720px, 100vw"
+              sizes="(min-width:1024px) 60vw, 100vw"
               className="object-cover"
             />
           </div>
-          <div className="lg:col-start-2 lg:row-start-1">
-            <p className={kicker}>Screenery Events Collection</p>
-            <h1 className="font-[family-name:var(--font-bitter)] font-normal text-[28px] md:text-[34px] leading-[1.1] mt-2">
-              Luxury celebrations, set up in minutes.
+          <div>
+            <p className="text-[10px] tracking-[0.26em] uppercase text-[#7A2E43] font-medium">Screenery Events Collection · 2026</p>
+            <h1 className="font-[family-name:var(--font-bitter)] font-normal text-[30px] md:text-[38px] leading-[1.08] mt-2">
+              Luxury celebrations, <em className="italic text-[#7A2E43]">set up in minutes.</em>
             </h1>
-            <p className="mt-3.5 text-[13.5px] leading-[1.6] text-[#3f3b35]">
-              Hand-illustrated freestanding PET-felt Dividers and play settings for luxury kids&apos; parties, Bar &amp; Bat Mitzvahs, destination weddings, and bespoke family celebrations. Delivered ready for fast, tool-free setup — and designed to be reused or kept as an heirloom.
+            <p className="mt-4 text-[14px] leading-[1.65] text-[#3f3b35]">
+              Bespoke freestanding PET-felt entryways, photo-opportunity walls, seating charts, bar surrounds, novelty head-cutout booths, and walk-in play pods — crafted in Britain for luxury weddings, milestone birthdays, Bar &amp; Bat Mitzvahs, brand launches, and grand ballroom galas.
             </p>
-            <p className="mt-3 text-[12px] text-[#3f3b35]">
-              <b className="font-medium text-[#7A2E43]">Production &amp; global delivery:</b> 4–6 weeks (bespoke 5–7 weeks).
+            <div className="mt-5 flex flex-wrap gap-2">
+              {categories.map((c) => (
+                <a
+                  key={c.id}
+                  href={`#${c.id}`}
+                  className="text-[10px] tracking-[0.15em] uppercase px-3 py-1.5 rounded-full border border-[#d9d3c7] text-[#47423a] hover:border-[#7A2E43] hover:text-[#7A2E43] transition-colors"
+                >
+                  {c.nav}
+                </a>
+              ))}
+            </div>
+            <p className="mt-4 text-[11.5px] text-[#6f695e]">
+              Product visualisations shown · Standard 3-panel sets from <b className="font-medium text-[#1f1d1a]">£1,150 | $1,450 | €1,325</b> · Global delivery 4–6 weeks.
             </p>
-          </div>
-          <div className="grid grid-cols-2 gap-4 lg:col-start-1 lg:row-start-2 xl:col-start-2 xl:row-start-2 xl:grid-cols-1 xl:self-end [&_figure]:max-w-[260px] xl:[&_figure]:max-w-[215px]">
-            <figure>
-              <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
-                <Image src="/festive/dining.jpg" alt="Festive celebration dining setup" fill sizes="(min-width:1280px) 215px, (min-width:640px) 260px, 50vw" quality={90} className="object-cover" />
-              </div>
-              <figcaption className="mt-1.5 text-[9.5px] tracking-[0.2em] uppercase text-[#6f695e]">Winter &amp; festive parties</figcaption>
-            </figure>
-            <figure>
-              <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
-                <Image src="/ramadan/venue-lounge.jpg" alt="Ramadan and Eid family celebration lounge" fill sizes="(min-width:1280px) 215px, (min-width:640px) 260px, 50vw" quality={90} className="object-cover" />
-              </div>
-              <figcaption className="mt-1.5 text-[9.5px] tracking-[0.2em] uppercase text-[#6f695e]">Ramadan, Eid &amp; galas</figcaption>
-            </figure>
           </div>
         </div>
       </section>
 
-      {/* Product Sections */}
-      <section className="mx-auto max-w-5xl px-5 md:px-8 pb-10 md:pb-14 space-y-10 md:space-y-12">
-        {sections.map((sec, idx) => (
-          <div key={sec.id} id={sec.id} className={idx > 0 ? "pt-8 md:pt-10 border-t border-[#d9d3c7] scroll-mt-16" : "scroll-mt-16"}>
-            <div className="mb-6 max-w-2xl">
-              <p className={kicker}>{sec.kicker}</p>
-              <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[24px] md:text-[29px] leading-tight mt-1">
-                {sec.heading}
+      {/* All 11 Event Categories */}
+      <div className="mx-auto max-w-6xl px-5 md:px-8 pb-14 space-y-14 md:space-y-18">
+        {categories.map((cat) => (
+          <section key={cat.id} id={cat.id} className="pt-10 border-t border-[#d9d3c7] scroll-mt-16">
+            <div className="max-w-2xl mb-6">
+              <p className="text-[10px] tracking-[0.26em] uppercase font-medium" style={{ color: cat.accent }}>
+                {cat.kicker}
+              </p>
+              <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[25px] md:text-[31px] leading-tight mt-1">
+                {cat.heading}
               </h2>
-              <p className="mt-1.5 text-[13px] leading-[1.6] text-[#6f695e]">{sec.sub}</p>
+              <p className="mt-2 text-[13.5px] leading-[1.6] text-[#5e574e]">{cat.sub}</p>
             </div>
-            <div className={sec.items.length === 3 ? "grid md:grid-cols-3 gap-x-7 gap-y-9" : "grid md:grid-cols-2 gap-x-9 gap-y-10"}>
-              {sec.items.map((it) => (
-                <article key={it.n} className="flex flex-col">
-                  <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
-                    <Image src={it.img} alt={it.title} fill sizes={sec.items.length === 3 ? "(min-width:768px) 33vw, 100vw" : "(min-width:768px) 50vw, 100vw"} className="object-cover" />
+
+            {/* Category Hero */}
+            <article className="grid lg:grid-cols-[1.45fr_1fr] gap-6 items-center mb-8 bg-[#f1ece1] rounded-[10px] p-4 md:p-5">
+              <div className="relative aspect-[3/2] overflow-hidden rounded-[8px]">
+                <Image src={cat.hero.img} alt={cat.hero.title} fill sizes="(min-width:1024px) 58vw, 100vw" className="object-cover" />
+              </div>
+              <div className="px-1 md:px-2">
+                <p className="text-[10px] tracking-[0.22em] uppercase font-medium" style={{ color: cat.accent }}>
+                  {cat.hero.tag}
+                </p>
+                <h3 className="font-[family-name:var(--font-bitter)] font-normal text-[22px] md:text-[26px] leading-tight mt-1.5">
+                  {cat.hero.title}
+                </h3>
+                <p className="mt-2.5 text-[13.5px] leading-[1.6] text-[#3f3b35]">{cat.hero.desc}</p>
+                <div className="mt-4">
+                  <FestiveEnquire name={`Events: ${cat.hero.title}`}>Enquire about this setup</FestiveEnquire>
+                </div>
+              </div>
+            </article>
+
+            {/* Remaining Category Sets */}
+            <div className={cat.items.length === 2 ? "grid md:grid-cols-2 gap-7" : "grid sm:grid-cols-2 lg:grid-cols-3 gap-7"}>
+              {cat.items.map((it) => (
+                <article key={it.title} className="flex flex-col">
+                  <div className="relative aspect-[3/2] overflow-hidden rounded-[8px]">
+                    <Image src={it.img} alt={it.title} fill sizes="(min-width:1024px) 32vw, (min-width:640px) 50vw, 100vw" className="object-cover" />
                   </div>
-                  <p className={`${kicker} mt-4`}>
-                    {it.n} · {it.kicker}
+                  <p className="text-[9.5px] tracking-[0.22em] uppercase font-medium mt-3.5" style={{ color: cat.accent }}>
+                    {it.tag}
                   </p>
-                  <h3 className="font-[family-name:var(--font-bitter)] font-normal text-[21px] md:text-[23px] leading-tight mt-1">{it.title}</h3>
-                  <p className="mt-2 text-[13px] leading-[1.6] text-[#3f3b35]">{it.copy}</p>
-                  <div className={`${rule} mt-3.5 pt-2.5 text-[11.5px] leading-[1.65] text-[#6f695e] [&_b]:font-medium [&_b]:text-[#1f1d1a]`}>{it.dims}</div>
-                  <div className={`${rule} mt-auto pt-2.5 text-[12px] leading-[1.65] [&_b]:font-medium`}>{it.price}</div>
-                  <div className="mt-2.5 flex flex-wrap gap-x-5 text-[12.5px]">
-                    <FestiveEnquire name={`Events: ${it.title}`}>Enquire about {it.title}</FestiveEnquire>
+                  <h3 className="font-[family-name:var(--font-bitter)] font-normal text-[19px] leading-tight mt-1">{it.title}</h3>
+                  <p className="mt-1.5 text-[13px] leading-[1.58] text-[#4a443d]">{it.desc}</p>
+                  <div className="mt-auto pt-2.5">
+                    <FestiveEnquire name={`Events: ${it.title}`}>Enquire</FestiveEnquire>
                   </div>
                 </article>
               ))}
             </div>
-          </div>
+          </section>
         ))}
-      </section>
+      </div>
 
-      {/* Bespoke Studio */}
-      <section id="bespoke" className="scroll-mt-16 border-t border-[#e2dcd0] bg-[#f1ece1]">
-        <div className="mx-auto max-w-5xl px-5 md:px-8 py-12 md:py-16 grid md:grid-cols-[1.1fr_1fr] gap-8 md:gap-12 items-center">
-          <div>
-            <p className={kicker}>Bespoke Events Studio</p>
-            <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[26px] md:text-[32px] leading-[1.12] mt-2">
-              Custom monograms, themes &amp; event worlds.
-            </h2>
-            <p className="mt-3.5 text-[13.5px] leading-[1.65] text-[#3f3b35]">
-              Planning a destination wedding, milestone Bar or Bat Mitzvah, or one-of-a-kind children&apos;s birthday? Send us your invitation suite, colour palette, or moodboard. Our London design studio illustrates bespoke Dividers and play settings that match the event architecture — ready to be reused or treasured afterwards.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <FestiveEnquire name="Events: Bespoke Commission">Start a bespoke brief</FestiveEnquire>
+      {/* Dedicated Seasonal Collections Cross-Links */}
+      <section className="border-t border-[#e2dcd0] bg-[#f1ece1]">
+        <div className="mx-auto max-w-6xl px-5 md:px-8 py-12 grid md:grid-cols-2 gap-7">
+          <Link href="/festive" className="group grid sm:grid-cols-[180px_1fr] gap-5 items-center bg-[#f7f4ee] rounded-[10px] p-4 border border-[#e5dfd3] hover:border-[#7A2E43] transition-colors">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
+              <Image src="/festive/cottage.jpg" alt="Festive Collection" fill sizes="180px" className="object-cover" />
             </div>
-          </div>
-          <div className="relative aspect-[3/2] overflow-hidden rounded-[8px]">
-            <Image src="/events/04-bespoke-atelier.jpg" alt="Bespoke custom monogrammed Screenery Event Divider" fill sizes="(min-width:768px) 45vw, 100vw" className="object-cover" />
-          </div>
+            <div>
+              <p className="text-[9.5px] tracking-[0.22em] uppercase text-[#7A2E43] font-medium">Also available</p>
+              <h3 className="font-[family-name:var(--font-bitter)] text-[20px] mt-1 group-hover:text-[#7A2E43]">Festive Collection →</h3>
+              <p className="text-[12.5px] text-[#5e574e] mt-1">Winter cottages, gingerbread houses, sleighs, and festive props for seasonal parties.</p>
+            </div>
+          </Link>
+          <Link href="/ramadan" className="group grid sm:grid-cols-[180px_1fr] gap-5 items-center bg-[#f7f4ee] rounded-[10px] p-4 border border-[#e5dfd3] hover:border-[#7A2E43] transition-colors">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
+              <Image src="/ramadan/01-eid-garden.jpg" alt="Ramadan and Eid Collection" fill sizes="180px" className="object-cover" />
+            </div>
+            <div>
+              <p className="text-[9.5px] tracking-[0.22em] uppercase text-[#7A2E43] font-medium">Also available</p>
+              <h3 className="font-[family-name:var(--font-bitter)] text-[20px] mt-1 group-hover:text-[#7A2E43]">Ramadan &amp; Eid Collection →</h3>
+              <p className="text-[12.5px] text-[#5e574e] mt-1">Architectural Dividers, octagonal walk-in play pods, and freestanding lantern sets.</p>
+            </div>
+          </Link>
         </div>
       </section>
 
       {/* Trusted by luxury hospitality */}
-      <section className="mx-auto max-w-5xl px-5 md:px-8 py-10 md:py-12 border-t border-[#e2dcd0]">
+      <section className="mx-auto max-w-6xl px-5 md:px-8 py-10 border-t border-[#e2dcd0]">
         <p className="text-[10px] tracking-[0.26em] uppercase text-[#6f695e] mb-5 text-center">
           Trusted by leading luxury hotels &amp; hospitality venues worldwide
         </p>
@@ -458,19 +429,17 @@ export default function EventsPage() {
       </section>
 
       {/* Practical Details */}
-      <section id="details" className="scroll-mt-16 border-t border-[#e2dcd0] bg-[#f7f4ee]">
-        <div className="mx-auto max-w-5xl px-5 md:px-8 py-12 md:py-16">
-          <p className={kicker}>Practical Information</p>
-          <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[24px] md:text-[30px] leading-tight mt-1">
+      <section id="details" className="scroll-mt-16 border-t border-[#e2dcd0]">
+        <div className="mx-auto max-w-6xl px-5 md:px-8 py-12 md:py-16">
+          <p className="text-[10px] tracking-[0.26em] uppercase text-[#7A2E43] font-medium">Practical Information</p>
+          <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[25px] md:text-[30px] leading-tight mt-1">
             Built for real event turnarounds.
           </h2>
           <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-7">
             {eventDetails.map((d) => (
               <div key={d.h} className="border-t border-[#d9d3c7] pt-3.5">
                 <h3 className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#7A2E43]">{d.h}</h3>
-                {d.p.map((para, i) => (
-                  <p key={i} className="mt-2 text-[13px] leading-[1.6] text-[#3f3b35]">{para}</p>
-                ))}
+                <p className="mt-2 text-[13px] leading-[1.6] text-[#3f3b35]">{d.p}</p>
               </div>
             ))}
           </div>
