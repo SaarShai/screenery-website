@@ -12,7 +12,7 @@ const poppins = Poppins({ subsets: ["latin"], weight: ["300", "400", "500", "600
 const title = "Events Collection — Screenery™";
 const description =
   "Luxury celebrations, set up in minutes. Bespoke freestanding PET-felt entryways, photo-opportunity walls, seating charts, bar surrounds, novelty head-cutout booths, and walk-in play pods for birthdays, weddings, baby showers, Bar & Bat Mitzvahs, brand launches, and ballroom galas.";
-const shareImage = { url: "/events/sets/7B-Ballroom-Autumn-Ball-Charity-Gala.jpg", width: 1264, height: 848, alt: "Screenery Events Collection at a luxury ballroom charity gala" };
+const shareImage = { url: "/events/sets/2C-Tuscan-Entryway-SeatingChart-Amara-Luca-Outdoor.jpg", width: 1264, height: 848, alt: "Screenery Events Collection at a luxury Tuscan courtyard wedding" };
 
 export const metadata: Metadata = {
   title,
@@ -45,8 +45,8 @@ const categories: Category[] = [
     id: "birthdays",
     nav: "Birthdays",
     kicker: "01 · Birthdays",
-    heading: "Milestone dinners, rooftops & clubs",
-    sub: "From sunlit Italian villa dinners and sunset rooftop 18ths to buzzing 21st cocktail lofts and multi-generational 70th orangeries — personalised with your host's name, palette, and theme.",
+    heading: "Milestone dinners, rooftops, clubs & photo booths",
+    sub: "From sunlit Italian villa dinners and sunset rooftop 18ths to buzzing 21st cocktail lofts, playful Riviera head-cutout booths, and multi-generational 70th orangeries.",
     accent: "#B5522A",
     hero: {
       title: "Amalfi Terrace · Sophie",
@@ -60,14 +60,15 @@ const categories: Category[] = [
       { title: "Sunset Rooftop · Mia", tag: "Outdoor Walk-Through Arch", img: "/events/sets/1D-Rooftop-18th-Mia-Outdoor.jpg", desc: "Compact scalloped walk-through photo arch with starburst and disco-cherry floor cutouts." },
       { title: "Aperitivo Club · Leo's Night", tag: "Indoor Loft & Bar Surround", img: "/events/sets/1E-Cocktail-Loft-21st-Leo-Indoor.jpg", desc: "Stepped photo-booth backdrop, matching bar wrap, and oversized cocktail floor cutouts." },
       { title: "Grand Orangery · Eleanor", tag: "Multi-Generational Orangery", img: "/events/sets/1F-Grand-Orangery-70th-Eleanor-Indoor.jpg", desc: "Champagne gold and sage chinoiserie vaulted backdrop with matching welcome board." },
+      { title: "Birthday VIP · Riviera Yacht", tag: "Novelty Head-Cutout Booth", img: "/events/sets/6B-Riviera-Yacht-Birthday-Cutout-Outdoor.jpg", desc: "Cheeky 1960s French Riviera jet-setter face-in-hole photo board on warm cream PET felt." },
     ],
   },
   {
     id: "weddings",
     nav: "Weddings",
     kicker: "02 · Weddings",
-    heading: "Entryway arches, seating charts & photo walls",
-    sub: "Elevate estate lawns, glasshouses, and twilight courtyards with custom-illustrated PET-felt arrival portals, Order of the Day schedules, and entrance welcome backdrops.",
+    heading: "Entryways, seating charts & playful photo moments",
+    sub: "Elevate estate lawns, glasshouses, and twilight courtyards with custom-illustrated PET-felt arrival portals, Order of the Day schedules, entrance photo-ops, and novelty head-cutout booths.",
     accent: "#2F5E5B",
     hero: {
       title: "Tuscan Courtyard · Amara & Luca",
@@ -78,26 +79,29 @@ const categories: Category[] = [
     items: [
       { title: "Villa Orangery · Olivia & James", tag: "Estate Lawn · Arch & Order of the Day", img: "/events/sets/2A-Villa-Orangery-Olivia-James-Outdoor.jpg", desc: "French blue chinoiserie 3-panel arch paired with a beautifully lettered freestanding Order of the Day schedule board." },
       { title: "Modern Glasshouse · Clara & Marcus", tag: "Glasshouse Entrance · Welcome Photo-Op", img: "/events/sets/2B-Modern-Minimalist-Clara-Marcus-Welcome-PhotoOp.jpg", desc: "Matisse-inspired terracotta and olive botanical 3-panel photo backdrop with matching curved entrance welcome sign." },
+      { title: "The Happy Couple · Regency Tandem", tag: "Novelty Head-Cutout Booth", img: "/events/sets/6A-Regency-Tandem-Wedding-Cutout-Outdoor.jpg", desc: "Storybook gouache illustration of a Regency couple on a tandem bicycle in a sunlit English rose garden." },
     ],
   },
   {
     id: "kids",
     nav: "Kids' Parties",
     kicker: "03 · Kids' Birthday Parties",
-    heading: "Immersive worlds, photo booths & walk-in play pods",
-    sub: "Turn backyards, playrooms, and marquees into unforgettable worlds children can walk through, pose inside, and keep in their bedroom long after the party ends.",
+    heading: "Play zones, castles, walk-in pods & ballroom galas",
+    sub: "Turn backyards, playrooms, marquees, and five-star ballrooms into unforgettable worlds children can walk through, pose inside, and keep in their bedroom long after the party ends.",
     accent: "#2D7A5E",
     hero: {
-      title: "Safari Explorer · Max Turns 4",
-      tag: "Outdoor Lawn · Walk-Through Arch, Backdrop & Jeep Photo Cutout",
-      img: "/events/sets/4A-Safari-Entryway-Max-4-Outdoor.jpg",
-      desc: "Compact jungle-leaf walk-through entryway, 3-panel safari backdrop, freestanding felt giraffe, and open-window safari jeep photo cutout.",
+      title: "Eloise's Magic Forest Gala",
+      tag: "Grand Hotel Ballroom · 5-Panel Stage & Floor Props",
+      img: "/events/sets/7A-Ballroom-Eloises-Magic-Forest-Kids-Gala.jpg",
+      desc: "Sweeping 5-panel fairytale woodland backdrop framing the dessert stage with freestanding felt deer, toadstools, and lanterns.",
     },
     items: [
-      { title: "Fairy-Tale Castle · Emma Is 6", tag: "Indoor Tea Party · Walk-In Castle", img: "/events/sets/4B-Castle-Playhouse-Emma-6-Indoor.jpg", desc: "4-panel turret playhouse with open doorway and shuttered windows, plus unicorn and crown floor cutouts." },
-      { title: "Blast-Off Space · Noah · 7", tag: "Indoor Party · Porthole Photo-Booth", img: "/events/sets/4C-Space-Photobooth-Noah-7-Indoor.jpg", desc: "Sculpted rocket-ship backdrop with circular porthole photo cutout, paired with freestanding astronaut and Saturn props." },
+      { title: "Safari Explorer · Max Turns 4", tag: "Outdoor Walk-Through & Jeep Cutout", img: "/events/sets/4A-Safari-Entryway-Max-4-Outdoor.jpg", desc: "Compact jungle-leaf walk-through entryway, 3-panel safari backdrop, giraffe, and open-window jeep photo cutout." },
+      { title: "Fairy-Tale Castle · Emma Is 6", tag: "Indoor Walk-In Castle", img: "/events/sets/4B-Castle-Playhouse-Emma-6-Indoor.jpg", desc: "4-panel turret playhouse with open doorway and shuttered windows, plus unicorn and crown floor cutouts." },
+      { title: "Blast-Off Space · Noah · 7", tag: "Porthole Photo-Booth", img: "/events/sets/4C-Space-Photobooth-Noah-7-Indoor.jpg", desc: "Sculpted rocket-ship backdrop with circular porthole photo cutout, paired with astronaut and Saturn props." },
       { title: "Lily's Sweet Shop Pod", tag: "Walk-In Octagonal Play Pod", img: "/events/sets/4D-Sweet-Shop-Play-Pod-Lily-Outdoor.jpg", desc: "8-wall Parisian patisserie walk-in PET-felt pod with open doorway and ice-cream serving hatch." },
       { title: "Oliver's Dino Camp Pod", tag: "Walk-In Octagonal Play Pod", img: "/events/sets/4E-Dino-Camp-Play-Pod-Oliver-Indoor.jpg", desc: "Jungle-leaf octagonal explorer pod with lookout windows and storybook dinosaur artwork." },
+      { title: "Step Right Up! · Vintage Circus", tag: "3-Head Circus Cutout Booth", img: "/events/sets/6C-Circus-Kids-Birthday-Cutout-Outdoor.jpg", desc: "Child-height circus-tent face-in-hole board featuring a ringmaster, crowned lion, and strongman." },
     ],
   },
   {
@@ -122,8 +126,8 @@ const categories: Category[] = [
     id: "mitzvahs",
     nav: "Bar & Bat Mitzvahs",
     kicker: "05 · Bar & Bat Mitzvahs",
-    heading: "From grand banquets to high-energy club lounges",
-    sub: "Switch seamlessly from formal dinner arrival arches and custom family seating charts to buzzing dancefloor photo walls and twilight poolside lounges.",
+    heading: "Banquet halls, ballroom stages & club lounges",
+    sub: "Switch seamlessly from formal dinner arrival arches and custom family seating charts to five-star ballroom DJ stages, dancefloor photo walls, and poolside lounges.",
     accent: "#263B6A",
     hero: {
       title: "Art Deco Heritage · Ariel",
@@ -132,26 +136,27 @@ const categories: Category[] = [
       desc: "Midnight-navy and champagne-gold vaulted arrival arch flanked by gilded celestial side panels and a custom arched family Seating Chart.",
     },
     items: [
+      { title: "Celebrating Layla · Ballroom Suite", tag: "Five-Star Ballroom · Stage, DJ & VIP Lounge", img: "/events/sets/7C-Ballroom-Stage-Lounge-Layla.jpg", desc: "Plum, dusty rose, and champagne-gold stage backdrop coordinated with a printed PET-felt DJ booth front and curved VIP lounge dividers." },
       { title: "Club Neon · Ethan Bar Mitzvah", tag: "Indoor Club Dancefloor · Flat 3-Panel Wall", img: "/events/sets/5A-Club-Neon-Flat-Ethan-Indoor.jpg", desc: "High-energy cobalt, magenta, and acid-yellow street-graphic 3-panel photo wall with flat die-cut sneaker and boombox props." },
       { title: "Riviera Sunset · Talia's Bat Mitzvah", tag: "Outdoor Poolside Terrace · Twilight Photo-Wall", img: "/events/sets/5B-Riviera-Poolside-Talia-Outdoor.jpg", desc: "Coral, hot pink, and turquoise staggered scalloped arches paired with freestanding palm and disco-ball floor cutouts." },
     ],
   },
   {
-    id: "ballrooms",
-    nav: "Ballrooms",
-    kicker: "06 · Large Luxury Ballroom Setups",
-    heading: "Monumental scale for five-star hotel ballrooms",
-    sub: "Designed for grand chandelier-lit ballrooms with fast, tool-free load-ins — combining sweeping multi-panel stage backdrops, schedule boards, DJ booths, and bar surrounds.",
-    accent: "#6E2B42",
+    id: "bridal-hens",
+    nav: "Bridal & Hens",
+    kicker: "06 · Bridal Showers, Engagements & Hen Parties",
+    heading: "Pre-wedding celebrations made for the camera",
+    sub: "Coordinate every chapter leading up to the big day with bespoke couple monograms, Mimosa Bar signage, coastal twilight welcome arches, and poolside hen photo booths.",
+    accent: "#B84A6A",
     hero: {
-      title: "Eloise's Magic Forest Gala",
-      tag: "Grand Hotel Ballroom · 5-Panel Stage & Floor Props",
-      img: "/events/sets/7A-Ballroom-Eloises-Magic-Forest-Kids-Gala.jpg",
-      desc: "Sweeping 5-panel fairytale woodland backdrop framing the dessert stage with freestanding felt deer, toadstools, and lanterns.",
+      title: "Miss to Mrs · Hannah",
+      tag: "Sunlit Conservatory · Backdrop & Live Mimosa Bar",
+      img: "/events/sets/9A-Bridal-Shower-Hannah-Outdoor.jpg",
+      desc: "Watercolour blush peony scalloped backdrop paired with a matching Mimosa Bar sign and champagne-bottle floor cutout beside the live bar.",
     },
     items: [
-      { title: "The Autumn Ball · Gala Arrival & Bar", tag: "Palace Ballroom · Charity Gala Suite", img: "/events/sets/7B-Ballroom-Autumn-Ball-Charity-Gala.jpg", desc: "Deep emerald and gold VIP arrival photo wall paired with an Order of the Evening & Live Auction board and matching Champagne Bar wrap." },
-      { title: "Celebrating Layla · Ballroom Suite", tag: "Five-Star Ballroom · Stage, DJ & VIP Lounge", img: "/events/sets/7C-Ballroom-Stage-Lounge-Layla.jpg", desc: "Plum, dusty rose, and champagne-gold stage backdrop coordinated with a printed PET-felt DJ booth front and curved VIP lounge dividers." },
+      { title: "Sophia & Daniel · Engaged", tag: "Twilight Coastal Terrace · Engagement Wall", img: "/events/sets/9B-Engagement-Sophia-Daniel-Outdoor.jpg", desc: "Royal blue and gold Mediterranean olive-grove 3-panel photo wall with matching welcome board under evening string lights." },
+      { title: "Final Fiesta · Zoe", tag: "Poolside Villa · Bachelorette Photo Wall", img: "/events/sets/9C-Hen-Party-Zoe-Poolside-Outdoor.jpg", desc: "Hot pink, tangerine, and turquoise retro-pop scalloped backdrop with oversized felt heart-sunglasses and cocktail floor props." },
     ],
   },
   {
@@ -173,45 +178,29 @@ const categories: Category[] = [
     ],
   },
   {
-    id: "bridal-hens",
-    nav: "Bridal & Hens",
-    kicker: "08 · Bridal Showers, Engagements & Hen Parties",
-    heading: "Pre-wedding celebrations made for the camera",
-    sub: "Coordinate every chapter leading up to the big day with bespoke couple monograms, Mimosa Bar signage, coastal twilight welcome arches, and poolside hen photo booths.",
-    accent: "#B84A6A",
+    id: "galas-seasonal",
+    nav: "Galas & Seasonal",
+    kicker: "08 · Charity Galas, Anniversaries & Seasonal Events",
+    heading: "Grand balls, vow renewals & year-round holidays",
+    sub: "Invest once and restyle season after season — from black-tie palace charity balls and golden vineyard anniversaries to New Year's Eve, ballroom Halloween, and spring garden Easter hunts.",
+    accent: "#6E2B42",
     hero: {
-      title: "Miss to Mrs · Hannah",
-      tag: "Sunlit Conservatory · Backdrop & Mimosa Bar",
-      img: "/events/sets/9A-Bridal-Shower-Hannah-Outdoor.jpg",
-      desc: "Watercolour blush peony scalloped backdrop paired with a matching Mimosa Bar sign and champagne-bottle floor cutout beside the live bar.",
+      title: "The Autumn Ball · Black-Tie Charity Gala",
+      tag: "Palace Ballroom · Charity Gala Arrival, Schedule & Bar",
+      img: "/events/sets/7B-Ballroom-Autumn-Ball-Charity-Gala.jpg",
+      desc: "Deep emerald and gold VIP arrival photo wall paired with an Order of the Evening & Live Auction board and matching Champagne Bar wrap.",
     },
     items: [
-      { title: "Sophia & Daniel · Engaged", tag: "Twilight Coastal Terrace · Engagement Wall", img: "/events/sets/9B-Engagement-Sophia-Daniel-Outdoor.jpg", desc: "Royal blue and gold Mediterranean olive-grove 3-panel photo wall with matching welcome board under evening string lights." },
-      { title: "Final Fiesta · Zoe", tag: "Poolside Villa · Bachelorette Photo Wall", img: "/events/sets/9C-Hen-Party-Zoe-Poolside-Outdoor.jpg", desc: "Hot pink, tangerine, and turquoise retro-pop scalloped backdrop with oversized felt heart-sunglasses and cocktail floor props." },
-    ],
-  },
-  {
-    id: "novelty",
-    nav: "Photo Cutouts",
-    kicker: "09 · Novelty Head-Cutout Photo Booths",
-    heading: "Playful face-in-hole photo moments for every age",
-    sub: "Guaranteed laughter for weddings, summer birthdays, and children's parties — freestanding thick PET-felt novelty boards with clean oval head cutouts and bespoke illustrations.",
-    accent: "#C06B2E",
-    hero: {
-      title: "The Happy Couple · Regency Tandem",
-      tag: "Outdoor Garden Wedding · 2-Head Cutout Board",
-      img: "/events/sets/6A-Regency-Tandem-Wedding-Cutout-Outdoor.jpg",
-      desc: "Unified storybook gouache illustration of a Regency couple on a tandem bicycle raising champagne coupes in a sunlit English rose garden.",
-    },
-    items: [
-      { title: "Birthday VIP · Riviera Yacht", tag: "Outdoor Summer Birthday · 2-Head Cutout Board", img: "/events/sets/6B-Riviera-Yacht-Birthday-Cutout-Outdoor.jpg", desc: "Cheeky 1960s French Riviera jet-setter illustration on warm cream PET felt with turquoise sea, champagne coupes, and white poodle." },
-      { title: "Step Right Up! · Vintage Circus", tag: "Outdoor Kids' Party · 3-Head Cutout Board", img: "/events/sets/6C-Circus-Kids-Birthday-Cutout-Outdoor.jpg", desc: "Child-height circus-tent board featuring a ringmaster, crowned lion, and strongman with three giggling face cutouts." },
+      { title: "Claire & Thomas · Vineyard Anniversary", tag: "Outdoor Vineyard · Backdrop & Schedule", img: "/events/sets/11A-Vineyard-Anniversary-Claire-Thomas-Outdoor.jpg", desc: "Heirloom olive-branch and white-rose 3-panel arch paired with an Order of the Evening schedule board at golden hour." },
+      { title: "Happy New Year 2027 · NYE Gala", tag: "Black-Tie Ballroom · Photo Wall & Bar", img: "/events/sets/11B-Happy-New-Year-2027-Ballroom-Indoor.jpg", desc: "Roaring-20s obsidian and champagne-gold Art Deco photo wall paired with a matching 2027 champagne bar surround." },
+      { title: "Happy Halloween · Ballroom Event", tag: "Grand Ballroom · Halloween Gala", img: "/events/sets/11C-Luxury-Halloween-Event-Ballroom-Indoor.jpg", desc: "Storybook moonlit gothic-arch backdrop, matching cocktail bar wrap, and die-cut pumpkin stack & black cat floor props." },
+      { title: "Easter in the Garden", tag: "Country Garden · Family Easter Hunt", img: "/events/sets/11D-Spring-Garden-Easter-Outdoor.jpg", desc: "Spring botanical watercolour scalloped wall with freestanding giant painted Easter egg and storybook bunny cutouts." },
     ],
   },
   {
     id: "cultural",
     nav: "Cultural",
-    kicker: "10 · Cultural Celebrations",
+    kicker: "09 · Cultural Celebrations",
     heading: "Rich heritage palettes for multi-day & family feasts",
     sub: "Vibrant, deeply saturated matte prints crafted for Sangeet & Mehndi nights, Diwali Festivals of Lights, and Lunar New Year family banquets — alongside our dedicated Ramadan & Eid collection.",
     accent: "#8E2958",
@@ -224,25 +213,6 @@ const categories: Category[] = [
     items: [
       { title: "Happy Diwali · Festival of Lights", tag: "Candlelit Ballroom · Arrival Arch & Diya Props", img: "/events/sets/10B-Diwali-Festival-Of-Lights-Indoor.jpg", desc: "Royal plum, crimson, and gold rangoli mandala and lotus 3-panel vaulted arch with freestanding glowing-diya floor cutouts." },
       { title: "Happy Lunar New Year · Chinoiserie", tag: "Grand Dining Hall · Family Banquet Wall", img: "/events/sets/10C-Lunar-New-Year-Banquet-Indoor.jpg", desc: "Lacquer crimson, imperial gold, and jade lantern-and-blossom 3-panel photo wall with matching family banquet welcome board." },
-    ],
-  },
-  {
-    id: "seasonal",
-    nav: "Seasonal",
-    kicker: "11 · Anniversaries & Seasonal Parties",
-    heading: "Year-round reusable celebration sets",
-    sub: "Invest once and restyle season after season — from golden vineyard vow renewals and black-tie New Year's Eve galas to luxury ballroom Halloween and spring garden Easter hunts.",
-    accent: "#8C632B",
-    hero: {
-      title: "Happy New Year 2027 · NYE Gala",
-      tag: "Black-Tie Ballroom · Photo Wall & Champagne Bar",
-      img: "/events/sets/11B-Happy-New-Year-2027-Ballroom-Indoor.jpg",
-      desc: "Roaring-20s obsidian and champagne-gold Art Deco photo wall paired with a matching 2027 champagne bar surround.",
-    },
-    items: [
-      { title: "Claire & Thomas · Vineyard Anniversary", tag: "Outdoor Vineyard · Backdrop & Schedule", img: "/events/sets/11A-Vineyard-Anniversary-Claire-Thomas-Outdoor.jpg", desc: "Heirloom olive-branch and white-rose 3-panel arch paired with an Order of the Evening schedule board at golden hour." },
-      { title: "Happy Halloween · Ballroom Event", tag: "Grand Ballroom · Halloween Gala", img: "/events/sets/11C-Luxury-Halloween-Event-Ballroom-Indoor.jpg", desc: "Storybook moonlit gothic-arch backdrop, matching cocktail bar wrap, and die-cut pumpkin stack & black cat floor props." },
-      { title: "Easter in the Garden", tag: "Country Garden · Family Easter Hunt", img: "/events/sets/11D-Spring-Garden-Easter-Outdoor.jpg", desc: "Spring botanical watercolour scalloped wall with freestanding giant painted Easter egg and storybook bunny cutouts." },
     ],
   },
 ];
@@ -301,8 +271,8 @@ export default function EventsPage() {
         <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr] items-center">
           <div className="relative aspect-[3/2] overflow-hidden rounded-[10px]">
             <Image
-              src="/events/sets/7B-Ballroom-Autumn-Ball-Charity-Gala.jpg"
-              alt="Screenery Events Ballroom Charity Gala Installation"
+              src="/events/sets/2C-Tuscan-Entryway-SeatingChart-Amara-Luca-Outdoor.jpg"
+              alt="Screenery Events Tuscan Courtyard Wedding Entryway and Seating Chart"
               fill
               priority
               sizes="(min-width:1024px) 60vw, 100vw"
