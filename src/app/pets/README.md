@@ -7,10 +7,10 @@ Place approved 1600 × 1067 hotel JPEGs in `public/pets/hotel/ornamental/`, `pub
 
    | Format | Image key | Price per set, ex VAT |
    | --- | --- | ---: |
-   | Alcove | `alcove` | £395 |
-   | Suite | `suite` | £475 |
-   | Pantry | `pantry` | £245 |
-   | Divider | `threshold` | £545 |
+   | Alcove | `alcove` | £495 |
+   | Suite | `suite` | £595 |
+   | Pantry | `pantry` | £295 |
+   | Divider | `threshold` | £895 |
 
    When a format changes, update its `models`, `size` and `price` entries together. The `image` entry under each model controls the photo in the Formats section.
 3. Edit `heroSlides` to change the hero room scenes. Give each scene a caption (`name`), `alt` text, crop positions for wide (`pos`) and narrow (`portraitPos`) viewports, and an image `src`, `width` and `height`. The first image also becomes the link preview. Edit `roomGallery` to change the three images and captions in “In the room.”
