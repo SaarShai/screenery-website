@@ -45,7 +45,7 @@ const categories: Category[] = [
     id: "birthdays",
     nav: "Birthdays",
     kicker: "01 · Birthdays",
-    heading: "Milestone dinners, rooftops, clubs & photo booths",
+    heading: "Villa dinners, rooftops, cocktail clubs & photo booths",
     sub: "From sunlit Italian villa dinners and sunset rooftop 18ths to buzzing 21st cocktail lofts, playful Riviera head-cutout booths, and multi-generational 70th orangeries.",
     accent: "#B5522A",
     hero: {
