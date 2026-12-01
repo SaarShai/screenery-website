@@ -259,11 +259,11 @@ const categories: Category[] = [
 
 const eventDetails: { h: string; p: string }[] = [
   { h: "5–15 minute setup", p: "Slots together without tools, screws, or wall fixings — ideal for tight venue load-in windows and heritage properties." },
-  { h: "Reusable & keepsake", p: "Built to outlast single-use cardboard or foam boards. Reuse across planner bookings or keep as an heirloom after the event." },
+  { h: "Sustainable by design", p: "Created to replace single-use foam board, PVC, and disposable event signage. Built from durable PET felt to be reused across bookings or treasured by families long after the event." },
   { h: "Bespoke studio", p: "Send your invitation suite, brand guidelines, moodboard, or party theme. Our London studio illustrates custom artwork matched to your venue." },
-  { h: "Pricing & trade orders", p: "Standard 3-panel Dividers from £1,150 | $1,450 | €1,325; bespoke illustrated commissions from £1,450. Trade pricing for agencies and multi-set orders." },
+  { h: "Pricing & trade orders", p: "Starting from £2,175 | $2,775 | €2,550 for bespoke illustrated sets. Trade pricing available for event agencies and multi-set orders." },
   { h: "Venue documentation", p: "PET-felt supplier material and fire test reports are available on request for hotel and estate operations teams." },
-  { h: "Lead times & samples", p: "Worldwide delivery in 4–6 weeks (bespoke 5–7 weeks). Printed PET-felt sample packs are available on request." },
+  { h: "Lead times & samples", p: "Worldwide delivery in 4–6 weeks. Printed PET-felt sample packs are available on request." },
 ];
 
 const eventCerts = [
@@ -339,7 +339,7 @@ export default function EventsPage() {
               ))}
             </div>
             <p className="mt-4 text-[11.5px] text-[#6f695e]">
-              Product visualisations shown · Standard 3-panel sets from <b className="font-medium text-[#1f1d1a]">£1,150 | $1,450 | €1,325</b> · Global delivery 4–6 weeks.
+              Product visualisations shown · Bespoke illustrated sets starting from <b className="font-medium text-[#1f1d1a]">£2,175 | $2,775 | €2,550</b> · Global delivery 4–6 weeks.
             </p>
           </div>
         </div>
