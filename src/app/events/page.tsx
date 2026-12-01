@@ -219,6 +219,42 @@ const categories: Category[] = [
       { title: "Happy Lunar New Year · Chinoiserie", tag: "Grand Dining Hall · Family Banquet Wall", img: "/events/sets/10C-Lunar-New-Year-Banquet-Indoor.jpg", desc: "Lacquer crimson, imperial gold, and jade lantern-and-blossom 3-panel photo wall with matching family banquet welcome board." },
     ],
   },
+  {
+    id: "festive-events",
+    nav: "Festive Events",
+    kicker: "10 · Seasonal Events",
+    heading: "Hotel kids' Christmas galas, corporate family days & grottos",
+    sub: "Transform five-star hotel ballrooms, corporate headquarters, and winter venues into bustling storybook Christmas celebrations — complete with walk-in play facades, Santa's Sleigh photo-ops, and branded hot-chocolate bars.",
+    accent: "#8B2635",
+    hero: {
+      title: "Winter Wonderland · Hotel Kids' Christmas Gala",
+      tag: "Five-Star Hotel Ballroom · Children's Christmas Gala",
+      img: "/events/sets/F1-Hotel-Ballroom-Kids-Christmas.jpg",
+      desc: "Sweeping printed PET-felt Gingerbread & Alpine Chalet play village with freestanding Santa's Sleigh photo booth and kids-sized banquet seating.",
+    },
+    items: [
+      { title: "Corporate Family Day · Festive Cottage & Bar", tag: "Corporate HQ Atrium · Staff & Families Party", img: "/events/sets/F2-Corporate-Family-Christmas-Party.jpg", desc: "Freestanding Festive Cottage photo wall with pro photographer, Santa's Sleigh cutouts, and matching printed PET-felt hot-chocolate bar." },
+      { title: "Santa's Grotto · Winter Wonderland Entry", tag: "Winter Gala Hall · Walk-Through Arrival Arch", img: "/events/sets/F3-Luxury-Santas-Grotto-Event.jpg", desc: "Doorway-height sculpted alpine-chalet walk-through grotto arch flanked by freestanding snowy pine trees, gingerbread figures, and woodland props." },
+    ],
+  },
+  {
+    id: "ramadan-events",
+    nav: "Ramadan & Eid",
+    kicker: "11 · Seasonal Events",
+    heading: "Grand Iftar banquets, Eid kids' ballrooms & VIP Suhoor tents",
+    sub: "Elevate five-star hotel Iftar banquets, corporate Suhoor lounges, and royal family Eid celebrations with architectural Dividers, octagonal walk-in play pods, and sculpted crescent-and-lantern photo displays.",
+    accent: "#1D5B5C",
+    hero: {
+      title: "Eid Mubarak · Grand Ballroom Arrival",
+      tag: "Five-Star Hotel Ballroom · Grand Iftar & Eid Banquet",
+      img: "/events/sets/R1-Grand-Iftar-Eid-Ballroom-Banquet.jpg",
+      desc: "3-panel Persian garden pavilion Divider paired with freestanding crescent moon and graduated lanterns — framed for family portraits with a pro photographer.",
+    },
+    items: [
+      { title: "Lantern Majlis · Eid Kids' Pavilion", tag: "Luxury Hotel Ballroom · Eid Kids' Play Zone", img: "/events/sets/R2-Luxury-Eid-Kids-Ballroom-Pod.jpg", desc: "8-wall octagonal walk-in PET-felt Play Pod with shuttered windows alongside miniature gold kids' banquet seating and crescent-moon balloons." },
+      { title: "Ramadan Kareem · Twilight Suhoor Pavilion", tag: "Hotel Courtyard Majlis · Corporate & VIP Suhoor", img: "/events/sets/R3-Corporate-VIP-Suhoor-Gathering.jpg", desc: "Moonlit Arabian old-town skyline arrival backdrop with sculpted crescent-and-lantern floor props and a matching printed PET-felt Arabic-coffee bar." },
+    ],
+  },
 ];
 
 const eventDetails: { h: string; p: string }[] = [
