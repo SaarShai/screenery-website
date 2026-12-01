@@ -233,7 +233,7 @@ const categories: Category[] = [
       desc: "Sweeping printed PET-felt Gingerbread & Alpine Chalet play village with freestanding Santa's Sleigh photo booth and kids-sized banquet seating.",
     },
     items: [
-      { title: "Corporate Family Day · Festive Cottage & Bar", tag: "Corporate HQ Atrium · Staff & Families Party", img: "/events/sets/F2-Corporate-Family-Christmas-Party.jpg", desc: "Freestanding Festive Cottage photo wall with pro photographer, Santa's Sleigh cutouts, and matching printed PET-felt hot-chocolate bar." },
+      { title: "Corporate Family Day · Gingerbread House & Bar", tag: "Corporate HQ Atrium · Staff & Families Party", img: "/events/sets/F2-Corporate-Family-Christmas-Party.jpg", desc: "Freestanding Screenery Gingerbread House photo wall with pro photographer, Santa's Sleigh cutouts, and matching printed PET-felt hot-chocolate bar." },
       { title: "Santa's Grotto · Winter Wonderland Entry", tag: "Winter Gala Hall · Walk-Through Arrival Arch", img: "/events/sets/F3-Luxury-Santas-Grotto-Event.jpg", desc: "Doorway-height sculpted alpine-chalet walk-through grotto arch flanked by freestanding snowy pine trees, gingerbread figures, and woodland props." },
     ],
   },
