@@ -79,7 +79,7 @@ const categories: Category[] = [
     },
     items: [
       { title: "Villa Orangery · Olivia & James", tag: "Estate Lawn · Arch & Order of the Day", img: "/events/sets/2A-Villa-Orangery-Olivia-James-Outdoor.jpg", desc: "French blue chinoiserie 3-panel arch paired with a beautifully lettered freestanding Order of the Day schedule board." },
-      { title: "Modern Glasshouse · Clara & Marcus", tag: "Glasshouse Entrance · Welcome Photo-Op", img: "/events/sets/2B-Modern-Minimalist-Clara-Marcus-Welcome-PhotoOp.jpg", desc: "Matisse-inspired terracotta and olive botanical 3-panel photo backdrop with matching curved entrance welcome sign." },
+      { title: "Modern Glasshouse · Zuri & Malik", tag: "Glasshouse Entrance · Welcome Photo-Op", img: "/events/sets/2B-Modern-Minimalist-Clara-Marcus-Welcome-PhotoOp.jpg", desc: "Matisse-inspired terracotta and olive botanical 3-panel photo backdrop with matching curved entrance welcome sign." },
       { title: "The Happy Couple · Regency Tandem", tag: "Novelty Head-Cutout Booth", img: "/events/sets/6A-Regency-Tandem-Wedding-Cutout-Outdoor.jpg", desc: "Storybook gouache illustration of a Regency couple on a tandem bicycle in a sunlit English rose garden." },
       { title: "Palace Courtyard · Nour & Karim", tag: "Dubai Villa Terrace · Arrival & Welcome", img: "/events/sets/2D-Dubai-Villa-Wedding-Nour-Karim-ME.jpg", desc: "Champagne-gold, ivory, and emerald geometric filigree 3-panel wedding arch with matching welcome board." },
     ],
@@ -100,7 +100,7 @@ const categories: Category[] = [
     items: [
       { title: "Safari Explorer · Max Turns 4", tag: "Outdoor Walk-Through & Jeep Cutout", img: "/events/sets/4A-Safari-Entryway-Max-4-Outdoor.jpg", desc: "Compact jungle-leaf walk-through entryway, 3-panel safari backdrop, giraffe, and open-window jeep photo cutout." },
       { title: "Fairy-Tale Castle · Emma Is 6", tag: "Indoor Walk-In Castle", img: "/events/sets/4B-Castle-Playhouse-Emma-6-Indoor.jpg", desc: "4-panel turret playhouse with open doorway and shuttered windows, plus unicorn and crown floor cutouts." },
-      { title: "Blast-Off Space · Noah · 7", tag: "Porthole Photo-Booth", img: "/events/sets/4C-Space-Photobooth-Noah-7-Indoor.jpg", desc: "Sculpted rocket-ship backdrop with circular porthole photo cutout, paired with astronaut and Saturn props." },
+      { title: "Blast-Off Space · Zion · 7", tag: "Porthole Photo-Booth", img: "/events/sets/4C-Space-Photobooth-Noah-7-Indoor.jpg", desc: "Sculpted rocket-ship backdrop with circular porthole photo cutout, paired with astronaut and Saturn props." },
       { title: "Lily's Sweet Shop Pod", tag: "Walk-In Octagonal Play Pod", img: "/events/sets/4D-Sweet-Shop-Play-Pod-Lily-Outdoor.jpg", desc: "8-wall Parisian patisserie walk-in PET-felt pod with open doorway and ice-cream serving hatch." },
       { title: "Oliver's Dino Camp Pod", tag: "Walk-In Octagonal Play Pod", img: "/events/sets/4E-Dino-Camp-Play-Pod-Oliver-Indoor.jpg", desc: "Jungle-leaf octagonal explorer pod with lookout windows and storybook dinosaur artwork." },
       { title: "Step Right Up! · Vintage Circus", tag: "3-Head Circus Cutout Booth", img: "/events/sets/6C-Circus-Kids-Birthday-Cutout-Outdoor.jpg", desc: "Child-height circus-tent face-in-hole board featuring a ringmaster, crowned lion, and strongman." },
@@ -121,7 +121,7 @@ const categories: Category[] = [
       desc: "Staggered scalloped butter-yellow and sky-blue Mediterranean watercolour arches with freestanding sun and lemon-basket floor props.",
     },
     items: [
-      { title: "Storybook Nursery · Welcome Baby Maya", tag: "Indoor Conservatory · Gift-Corner Backdrop", img: "/events/sets/3B-Storybook-Nursery-Maya-Indoor.jpg", desc: "Classic British watercolour hot-air balloons, woodland bears, and bunting with matching slotted felt floor cutouts." },
+      { title: "Storybook Nursery · Welcome Baby Mei", tag: "Indoor Conservatory · Gift-Corner Backdrop", img: "/events/sets/3B-Storybook-Nursery-Maya-Indoor.jpg", desc: "Classic British watercolour hot-air balloons, woodland bears, and bunting with matching slotted felt floor cutouts." },
       { title: "Modern Pastel Clouds · Baby on the Way", tag: "Belgravia Townhouse · Sculptural Photo Wall", img: "/events/sets/3C-Modern-Pastel-Clouds-Indoor.jpg", desc: "Playful Scandinavian lilac, peach, and mint wavy-top arches paired with freestanding rainbow and teddy-bear props." },
       { title: "Tropical Courtyard · Welcome Baby Noah", tag: "Palm Beach Estate Poolside · Tropical Brunch", img: "/events/sets/3D-Palm-Beach-Baby-Shower-Noah-USA.jpg", desc: "Vibrant coral, palm green, turquoise, and butter-yellow scalloped backdrop with felt palm and cradle props." },
     ],
