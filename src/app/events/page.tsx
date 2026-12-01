@@ -82,6 +82,7 @@ const categories: Category[] = [
       { title: "Modern Glasshouse · Zuri & Malik", tag: "Glasshouse Entrance · Welcome Photo-Op", img: "/events/sets/2B-Modern-Minimalist-Clara-Marcus-Welcome-PhotoOp.jpg", desc: "Matisse-inspired terracotta and olive botanical 3-panel photo backdrop with matching curved entrance welcome sign." },
       { title: "The Happy Couple · Regency Tandem", tag: "Novelty Head-Cutout Booth", img: "/events/sets/6A-Regency-Tandem-Wedding-Cutout-Outdoor.jpg", desc: "Storybook gouache illustration of a Regency couple on a tandem bicycle in a sunlit English rose garden." },
       { title: "Palace Courtyard · Nour & Karim", tag: "Dubai Villa Terrace · Arrival & Welcome", img: "/events/sets/2D-Dubai-Villa-Wedding-Nour-Karim-ME.jpg", desc: "Champagne-gold, ivory, and emerald geometric filigree 3-panel wedding arch with matching welcome board." },
+      { title: "Claire & Thomas · Vineyard Vow Renewal", tag: "Outdoor Vineyard · Backdrop & Schedule", img: "/events/sets/11A-Vineyard-Anniversary-Claire-Thomas-Outdoor.jpg", desc: "Heirloom olive-branch and white-rose 3-panel arch paired with an Order of the Evening schedule board at golden hour." },
     ],
   },
   {
@@ -195,7 +196,6 @@ const categories: Category[] = [
       desc: "Deep emerald and gold VIP arrival photo wall paired with an Order of the Evening & Live Auction board and matching Champagne Bar wrap.",
     },
     items: [
-      { title: "Claire & Thomas · Vineyard Anniversary", tag: "Outdoor Vineyard · Backdrop & Schedule", img: "/events/sets/11A-Vineyard-Anniversary-Claire-Thomas-Outdoor.jpg", desc: "Heirloom olive-branch and white-rose 3-panel arch paired with an Order of the Evening schedule board at golden hour." },
       { title: "Happy New Year 2027 · NYE Gala", tag: "Black-Tie Ballroom · Photo Wall & Bar", img: "/events/sets/11B-Happy-New-Year-2027-Ballroom-Indoor.jpg", desc: "Roaring-20s obsidian and champagne-gold Art Deco photo wall paired with a matching 2027 champagne bar surround." },
       { title: "Happy Halloween · Ballroom Event", tag: "Grand Ballroom · Halloween Gala", img: "/events/sets/11C-Luxury-Halloween-Event-Ballroom-Indoor.jpg", desc: "Storybook moonlit gothic-arch backdrop, matching cocktail bar wrap, and die-cut pumpkin stack & black cat floor props." },
       { title: "Easter in the Garden", tag: "Country Garden · Family Easter Hunt", img: "/events/sets/11D-Spring-Garden-Easter-Outdoor.jpg", desc: "Spring botanical watercolour scalloped wall with freestanding giant painted Easter egg and storybook bunny cutouts." },
