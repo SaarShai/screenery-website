@@ -354,6 +354,60 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cities",
+      "name": "Cities",
+      "designs": [
+        {
+          "id": "london",
+          "name": "London",
+          "text": "Tower Bridge, Big Ben, the Shard and the London Eye along the Thames.",
+          "images": {
+            "alcove": "/pets/cities/london.webp"
+          }
+        },
+        {
+          "id": "paris",
+          "name": "Paris",
+          "text": "Notre-Dame, the Eiffel Tower, the Grand Palais and Sacré-Cœur above the Seine.",
+          "images": {
+            "alcove": "/pets/cities/paris.webp"
+          }
+        },
+        {
+          "id": "berlin",
+          "name": "Berlin",
+          "text": "Brandenburg Gate, the Reichstag dome, Fernsehturm and Berlin Cathedral along the Spree.",
+          "images": {
+            "alcove": "/pets/cities/berlin.webp"
+          }
+        },
+        {
+          "id": "sydney",
+          "name": "Sydney",
+          "text": "Sydney Harbour Bridge, the Opera House and Sydney Tower above jacaranda gardens.",
+          "images": {
+            "alcove": "/pets/cities/sydney.webp"
+          }
+        },
+        {
+          "id": "new-york",
+          "name": "New York",
+          "text": "Brooklyn Bridge, Empire State Building, Chrysler Building and Statue of Liberty.",
+          "images": {
+            "alcove": "/pets/cities/new-york.webp"
+          }
+        },
+        {
+          "id": "zurich",
+          "name": "Zurich",
+          "text": "Grossmünster, Fraumünster and St. Peter’s clock tower along the Limmat.",
+          "images": {
+            "alcove": "/pets/cities/zurich.webp"
+          }
+        }
+      ]
     }
   ],
   "heroSlides": [

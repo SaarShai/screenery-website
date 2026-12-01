@@ -1,13 +1,43 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { enquire } from "@/lib/enquiry";
 import { usePrefersStill } from "@/lib/use-prefers-still";
 import { controlFocus, DesignOptions, useDesignChoices } from "./catalog-options";
-import { collections, designPreview, type DesignCollection } from "./pets-catalog";
+import { collections, designCandidateSrcs, designImages, designPreview, formats, type DesignCollection } from "./pets-catalog";
 import { PETS_QUOTE_CHANGE } from "./pets-client";
 import styles from "./collection-carousel.module.css";
+
+const CAROUSEL_IMAGE_SIZES = "(min-width: 1280px) 460px, (min-width: 640px) 52vw, 64vw";
+const predecodedSrcs = new Set<string>();
+const inFlightPreloads = new Set<string>();
+
+/** Fetch and decode the exact next/image srcSet candidate into the browser bitmap cache. */
+export function preloadCarouselSrc(src: string): Promise<void> {
+  if (typeof window === "undefined" || predecodedSrcs.has(src) || inFlightPreloads.has(src)) {
+    return Promise.resolve();
+  }
+  inFlightPreloads.add(src);
+  const { props } = getImageProps({
+    src,
+    alt: "",
+    width: 1600,
+    height: 1067,
+    sizes: CAROUSEL_IMAGE_SIZES,
+    quality: 75,
+  });
+  const img = new window.Image();
+  img.decoding = "async";
+  if (props.sizes) img.sizes = props.sizes;
+  if (props.srcSet) img.srcset = props.srcSet;
+  img.src = props.src;
+  const finish = () => {
+    predecodedSrcs.add(src);
+    inFlightPreloads.delete(src);
+  };
+  return img.decode().then(finish, finish);
+}
 
 type Drag = { id: number; x: number; left: number; moved: boolean };
 
@@ -49,6 +79,34 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
   const is3D = hasMultiple && !still;
   const design = designs[active];
   const railId = `${collection.id}-slides`;
+  const [readyForLayers, setReadyForLayers] = useState(false);
+  const choicesRef = useRef(choices);
+  choicesRef.current = choices;
+
+  useEffect(() => {
+    let timer = 0;
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => setReadyForLayers(true), 60);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!readyForLayers) return;
+    const targets = new Set<number>([active]);
+    if (total > 1) {
+      targets.add((active + 1) % total);
+      targets.add((active - 1 + total) % total);
+    }
+    for (const idx of targets) {
+      for (const src of designCandidateSrcs(designs[idx], choicesRef.current.choiceFor(designs[idx]))) {
+        preloadCarouselSrc(src);
+      }
+    }
+  }, [readyForLayers, active, total, designs]);
 
   useLayoutEffect(() => {
     const rail = railRef.current;
@@ -95,14 +153,14 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
               slide.style.setProperty("--scale", String(1 - Math.min(amount, 1) * 0.1 - Math.max(0, amount - 1) * 0.06));
               slide.style.setProperty("--inset", `${Math.max(-1, Math.min(1, d)) * 2}px`);
               slide.style.setProperty("--drop", `${Math.min(amount, 1) * 13 + Math.max(0, amount - 1) * 5}px`);
-              slide.style.setProperty("--opacity", String(1 - Math.min(amount, 1) * 0.26 - Math.max(0, amount - 1) * 0.44));
+              slide.style.setProperty("--fade", String(Math.min(amount, 1) * 0.46 + Math.max(0, amount - 1) * 0.2));
             } else {
               slide.style.setProperty("--angle", `${Math.max(-18, Math.min(18, d * -16))}deg`);
               slide.style.setProperty("--tilt", "0deg");
               slide.style.setProperty("--scale", String(1 - Math.min(amount, 1) * 0.11 - Math.max(0, amount - 1) * 0.05));
               slide.style.setProperty("--inset", `${Math.max(-1, Math.min(1, d)) * -12}px`);
               slide.style.setProperty("--drop", `${amount * 4}px`);
-              slide.style.setProperty("--opacity", String(1 - Math.min(amount, 1) * 0.18 - Math.max(0, amount - 1) * 0.24));
+              slide.style.setProperty("--fade", String(Math.min(amount, 1) * 0.44 + Math.max(0, amount - 1) * 0.2));
             }
           }
         }
@@ -235,13 +293,34 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
             event.stopPropagation();
           }}>
           {slides.map(({ slide, realIndex, domIndex, isClone }) => {
-            const { src, alt } = designPreview(slide, choices.choiceFor(slide));
+            const slideChoice = choices.choiceFor(slide);
+            const { src, alt, fit } = designPreview(slide, slideChoice);
             const isActive = !isClone && realIndex === active;
             const depth = Math.min(2, Math.abs(domIndex - (pad + active)));
+            const layerSrcs = readyForLayers && realIndex === active
+              ? Array.from(new Set([
+                  src,
+                  ...formats.map((format) => designImages(slide, slideChoice.breed)[format]).filter((u): u is string => !!u),
+                  ...(slide.colorways ?? []).map((cw) => cw.image),
+                ]))
+              : [src];
             const frame = (
               <span className={styles.frame}>
-                <Image src={src} alt={isClone ? "" : alt}
-                  width={1600} height={1067} sizes="(min-width: 1280px) 550px, (min-width: 640px) 54vw, 68vw" draggable={false} className={styles.photo} />
+                <span className={styles.photoBox}>
+                  {layerSrcs.map((layerSrc) => {
+                    const visible = layerSrc === src;
+                    return (
+                      <Image key={layerSrc} src={layerSrc} alt={!isClone && visible ? alt : ""}
+                        aria-hidden={!visible || undefined}
+                        width={1600} height={1067} sizes={CAROUSEL_IMAGE_SIZES} draggable={false}
+                        loading={readyForLayers && realIndex === active ? "eager" : undefined}
+                        fetchPriority={visible ? undefined : "low"}
+                        data-fit={fit === "contain" ? "contain" : undefined}
+                        data-visible={layerSrcs.length > 1 ? String(visible) : undefined}
+                        className={`${styles.photo} ${layerSrcs.length > 1 ? styles.photoLayer : ""}`} />
+                    );
+                  })}
+                </span>
               </span>
             );
             return (

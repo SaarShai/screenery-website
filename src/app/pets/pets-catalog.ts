@@ -10,6 +10,7 @@ export type Design = {
   text: string;
   detail?: string;
   colorwayLabel?: string;
+  previewFit?: string;
 } & (
   | { images: DesignImages; colorways?: Colorway[]; breeds?: never }
   | { breeds: Breed[]; images?: never; colorways?: never }
@@ -45,5 +46,21 @@ export function designPreview(design: Design, { model, colorway, breed }: Design
     src: (shownModel === "alcove" && colorway?.image) || images[shownModel] || images.alcove,
     alt: `${quoteDesignName(design, breed ?? colorway)} · ${data.models[shownModel].shortLabel} studio visualisation`,
     showsAlcove,
+    fit: design.previewFit ?? "cover",
   };
+}
+
+/** Unique preview image URLs for a design's models, colorways, and breeds (current choice first). */
+export function designCandidateSrcs(design: Design, choice?: DesignChoice): string[] {
+  const seen = new Set<string>();
+  const add = (src?: string) => {
+    if (src) seen.add(src);
+  };
+  const images = designImages(design, choice?.breed);
+  for (const format of formats) add(images[format]);
+  for (const cw of design.colorways ?? []) add(cw.image);
+  for (const breed of design.breeds ?? []) {
+    for (const format of formats) add(breed.images[format]);
+  }
+  return [...seen];
 }
