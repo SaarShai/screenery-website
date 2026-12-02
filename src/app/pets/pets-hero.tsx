@@ -126,7 +126,7 @@ export default function PetsHero() {
       <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-x-8 px-4 pb-6 md:px-10 md:pb-10 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <h1 className="max-w-2xl font-display text-[34px] leading-[1.02] font-light tracking-[-0.02em] text-[#f7f3eb] max-[399px]:text-[32px] max-[359px]:text-[29px] sm:text-[46px] lg:text-[58px]">
-            Pet hospitality,<br /><em className="italic text-[#efe4d0]">tailored to your rooms.</em>
+            Part of the Family<br /><em className="italic text-[#efe4d0]">Part of the Welcome</em>
           </h1>
           <p className="mt-2.5 max-w-md text-[14px] leading-[1.55] text-[#f7f3eb]/85 sm:max-w-none md:text-[15.5px]">
             Printed PET felt surrounds and dividers. Freestanding, no fixings.
