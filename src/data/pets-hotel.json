@@ -502,10 +502,10 @@
     "threshold": "225 × 95 cm"
   },
   "price": {
-    "alcove": "£395",
-    "suite": "£475",
-    "pantry": "£245",
-    "threshold": "£545"
+    "alcove": "£495",
+    "suite": "£595",
+    "pantry": "£295",
+    "threshold": "£895"
   },
   "models": {
     "alcove": {
@@ -518,7 +518,7 @@
       "height": "up to 75 cm",
       "fits": "Beds up to 105 × 75 cm",
       "detail": null,
-      "price": "£395",
+      "price": "£495",
       "defaultImage": "/pets/hotel/bespoke-woodblock-alcove.jpg",
       "defaultImageAlt": "Woodblock Alcove around a pet bed",
       "defaultImageNote": null,
@@ -539,7 +539,7 @@
       "height": "up to 75 cm",
       "fits": "Bed up to 105 × 75 cm + 40 × 50 cm tray",
       "detail": null,
-      "price": "£475",
+      "price": "£595",
       "defaultImage": "/pets/hotel/bespoke-woodblock-suite.jpg",
       "defaultImageAlt": "Woodblock Suite around a pet bed, two bowls on a tray and a rope toy",
       "defaultImageNote": null,
@@ -560,7 +560,7 @@
       "height": "34 cm",
       "fits": "Double-bowl feeding tray up to 58 × 36 cm",
       "detail": "Pill-shaped cutout for one-hand lifting.",
-      "price": "£245",
+      "price": "£295",
       "defaultImage": "/pets/hotel/structure-pantry.jpg",
       "defaultImageAlt": "3D felt form study of The Pantry feeding surround with splayed wings and pill-shaped lift cutout",
       "defaultImageNote": null,
@@ -573,7 +573,7 @@
     },
     "threshold": {
       "id": "threshold",
-      "name": "Divider",
+      "name": "The Divider",
       "shortLabel": "Divider",
       "tagline": "Freestanding room divider.",
       "width": "225 cm when straight",
@@ -581,7 +581,7 @@
       "height": "95 cm",
       "fits": "Freestanding W-plan room zoning",
       "detail": "4 leaves, 3 alternating hinges. No drilling or wall fixings.",
-      "price": "£545",
+      "price": "£895",
       "defaultImage": "/pets/hotel/structure-threshold.jpg",
       "defaultImageAlt": "3D felt form study of Divider freestanding four-leaf concertina screen with three alternating V-groove hinges",
       "defaultImageNote": null,

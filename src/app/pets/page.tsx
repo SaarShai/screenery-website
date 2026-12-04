@@ -20,7 +20,7 @@ const formatCount = WORDS[modelIds.length] ?? String(modelIds.length);
 const formats = Object.values(data.models);
 const formatPrices = [data.models.pantry, ...formats.filter(({ id }) => id !== "pantry")]
   .map(({ shortLabel, price }) => `${shortLabel} from ${price}`);
-const bespokePrice = "Bespoke from £895 for the first set";
+const bespokePrice = "Bespoke artwork available (MOQ 3+ units, £495 setup fee)";
 const pricing = `${formatPrices.join(" · ")} per set, ex VAT · ${bespokePrice}`;
 const description = `${formatCount} printed PET felt formats for hotel guest rooms. ${formatPrices.join(", ")} per set, ex VAT. ${bespokePrice}.`;
 
@@ -90,7 +90,7 @@ export default function PetsPage() {
         <p className="text-[11px] tracking-[0.28em] uppercase text-[#2f4170]">Bespoke</p>
         <h2 className="font-display font-light text-[34px] md:text-[56px] leading-[1.02] mt-4 tracking-[-0.01em]">Your property, <em className="italic text-[#2f4170]">illustrated.</em></h2>
       </div>
-      <p className="md:col-span-4 md:col-start-9 text-[15px] md:text-[16px] leading-[1.7] text-[#47423a]">Commission original artwork in any format. From £895 ex VAT.</p>
+      <p className="md:col-span-4 md:col-start-9 text-[15px] md:text-[16px] leading-[1.7] text-[#47423a]">Commission original artwork in any format (MOQ 3+ units per design, £495 ex VAT setup fee).</p>
     </div>
     <figure className="mt-8 md:mt-10">
       <div className="overflow-hidden aspect-[4/3] md:aspect-[21/9]">
