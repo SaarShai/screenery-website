@@ -4,7 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { loadDraft, saveDraft } from "@/lib/enquiry";
 
-export default function Contact() {
+export default function Contact({
+  headingSuffix = "your hotel",
+  companyLabel = "Hotel / Company",
+  companyPlaceholder = "Your hotel or company",
+}: {
+  headingSuffix?: string;
+  companyLabel?: string;
+  companyPlaceholder?: string;
+} = {}) {
   const ref = useRef(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
@@ -99,7 +107,7 @@ export default function Contact() {
           <h2 ref={heading} tabIndex={-1} className="font-display text-3xl md:text-5xl text-white leading-tight mb-6 outline-none">
             Bring Screenery to
             <br />
-            your hotel
+            {headingSuffix}
           </h2>
           <p className="text-white/75 text-base max-w-lg mx-auto">
             Interested in learning more? Our team will be in touch
@@ -139,7 +147,7 @@ export default function Contact() {
               </div>
               <div>
                 <label htmlFor="contact-company" className="text-white/70 text-xs tracking-[0.15em] uppercase block mb-2">
-                  Hotel / Company
+                  {companyLabel}
                 </label>
                 <input
                   type="text"
@@ -148,7 +156,7 @@ export default function Contact() {
                   autoComplete="organization"
                   required
                   className="w-full bg-transparent border-b border-white/20 text-white py-3 text-[15px] font-light focus:outline-none focus:border-[#c4a97d] transition-colors placeholder:text-white/50"
-                  placeholder="Your hotel or company"
+                  placeholder={companyPlaceholder}
                 />
               </div>
             </div>
