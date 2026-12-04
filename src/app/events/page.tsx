@@ -259,11 +259,11 @@ const categories: Category[] = [
 
 const eventDetails: { h: string; p: string }[] = [
   { h: "5–15 minute setup", p: "Slots together without tools, screws, or wall fixings — ideal for tight venue load-in windows and heritage properties." },
-  { h: "Sustainable by design", p: "Created to replace single-use foam board, PVC, and disposable event signage. Built from durable PET felt to be reused across bookings or treasured by families long after the event." },
+  { h: "Durability & reusability", p: "Built from thick 24 mm twin-ply PET felt designed to withstand repeated bookings, travel, and multiple events — replacing single-use foam board and PVC. Packs flat into Wanderland storage boxes between events." },
   { h: "Bespoke studio", p: "Send your invitation suite, brand guidelines, moodboard, or party theme. Our London studio illustrates custom artwork matched to your venue." },
-  { h: "Pricing & trade orders", p: "Starting from £2,175 | $2,775 | €2,550 for bespoke illustrated sets. Trade pricing available for event agencies and multi-set orders." },
-  { h: "Venue documentation", p: "PET-felt supplier material and fire test reports are available on request for hotel and estate operations teams." },
-  { h: "Lead times & samples", p: "Worldwide delivery in 4–6 weeks. Printed PET-felt sample packs are available on request." },
+  { h: "Pricing & trade orders", p: "All prices include bespoke artwork and up to 2 proof rounds (extra rounds £95), ex-shipping: Welcome Boards £875 | $1,230 | €1,075, Bar/DJ & 2-Head Booths £1,095, Plinth Pairs £1,495, 3-Head Booths £1,695, Entryway Arches £1,795, Photo Backdrops £1,895–£2,695, and Walk-In Play Pods £2,295 (oversize freight). Trade pricing available for event agencies & multi-piece orders." },
+  { h: "Lead times & shipping", p: "Production and delivery worldwide in 4–6 weeks, once design approved." },
+  { h: "Samples & venue docs", p: "Printed PET-felt sample packs and supplier material/fire test reports are available on request for hotel and estate operations teams." },
 ];
 
 const eventCerts = [
@@ -339,7 +339,7 @@ export default function EventsPage() {
               ))}
             </div>
             <p className="mt-4 text-[11.5px] text-[#6f695e]">
-              Product visualisations shown · Bespoke illustrated sets starting from <b className="font-medium text-[#1f1d1a]">£2,175 | $2,775 | €2,550</b> · Global delivery 4–6 weeks.
+              Product visualisations shown · Bespoke event pieces from <b className="font-medium text-[#1f1d1a]">£875 – £2,695 ex-shipping</b> (bespoke artwork included) · Global delivery 4–6 weeks.
             </p>
           </div>
         </div>
