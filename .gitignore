@@ -49,3 +49,9 @@ next-env.d.ts
 /configurator/local/
 /data/
 /configurator/export/node_modules/
+
+# local sign-up stub (pets/home)
+/.data/
+
+# launch audit E2E screenshots (full-res, local review only)
+/review-launch-audit/
