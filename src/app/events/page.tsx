@@ -460,15 +460,13 @@ export default function EventsPage() {
       {/* Formats & 3-Currency Pricing — Compact 3×2 Grid (All 6 Visible in One Screen) */}
       <section id="formats" className="scroll-mt-16 border-t border-[#d9d3c7] bg-[#f1ece1]">
         <div className="mx-auto max-w-6xl px-5 md:px-8 py-8 md:py-10">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-2 mb-5">
-            <div>
-              <p className="text-[10px] tracking-[0.26em] uppercase text-[#7A2E43] font-medium">Bespoke Studio · Modular Display Formats</p>
-              <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[26px] md:text-[30px] leading-tight mt-0.5">
-                Formats &amp; Pricing
-              </h2>
-            </div>
-            <p className="text-[12.5px] leading-[1.45] text-[#5e574e] max-w-md md:text-right">
-              Modular 24 mm twin-ply PET-felt structures, tailored to any brief. Bespoke artwork &amp; 2 proof rounds included (extra rounds £95). Ex-shipping.
+          <div className="mb-5">
+            <p className="text-[10px] tracking-[0.26em] uppercase text-[#7A2E43] font-medium">Bespoke Studio · Modular Display Formats</p>
+            <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[26px] md:text-[30px] leading-tight mt-0.5">
+              Formats &amp; Pricing
+            </h2>
+            <p className="mt-1.5 text-[12.5px] leading-[1.45] text-[#5e574e] max-w-3xl">
+              Modular 24 mm twin-ply PET-felt structures, tailored to any brief. Bespoke artwork &amp; 2 proof rounds included (extra rounds £95). <span className="whitespace-nowrap">Ex&#8209;shipping.</span>
             </p>
           </div>
 
@@ -509,16 +507,14 @@ export default function EventsPage() {
                 : "grid sm:grid-cols-2 lg:grid-cols-4 gap-4";
           return (
             <section key={cat.id} id={cat.id} className="pt-8 border-t border-[#d9d3c7] first:border-t-0 first:pt-0 scroll-mt-16">
-              <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-2 mb-4">
-                <div>
-                  <p className="text-[10px] tracking-[0.26em] uppercase font-medium" style={{ color: cat.accent }}>
-                    {cat.kicker}
-                  </p>
-                  <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[23px] md:text-[27px] leading-tight mt-0.5">
-                    {cat.heading}
-                  </h2>
-                </div>
-                <p className="text-[12.5px] leading-[1.45] text-[#5e574e] max-w-md lg:text-right">{cat.sub}</p>
+              <div className="mb-4">
+                <p className="text-[10px] tracking-[0.26em] uppercase font-medium" style={{ color: cat.accent }}>
+                  {cat.kicker}
+                </p>
+                <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[23px] md:text-[27px] leading-tight mt-0.5">
+                  {cat.heading}
+                </h2>
+                <p className="mt-1.5 text-[12.5px] leading-[1.45] text-[#5e574e] max-w-3xl">{cat.sub}</p>
               </div>
 
               <div className={gridCls}>
