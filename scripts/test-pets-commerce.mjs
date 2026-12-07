@@ -103,7 +103,7 @@ await test("all four formats use catalog prices and add £65 per printed name", 
   };
   assert.equal(getSizeById("compact"), undefined);
   assert.deepEqual(SIZE_ORDER, Object.keys(prices));
-  assert.deepEqual(SIZE_ORDER.map((id) => PETS_SIZES[id].name), ["The Alcove", "The Suite", "The Pantry", "Divider"]);
+  assert.deepEqual(SIZE_ORDER.map((id) => PETS_SIZES[id].name), ["The Alcove", "The Suite", "The Pantry", "The Divider"]);
   for (const [sizeId, basePrice] of Object.entries(prices)) {
     const spec = PETS_SIZES[sizeId];
     assert.equal(spec.pricePence, basePrice);
@@ -146,7 +146,14 @@ await test("catalog collections match their designs and every synced final JPEG 
   ]);
   assert.equal(getDesignById("gingerbread"), undefined);
   assert.equal(getDesignById("winter-proscenium"), undefined);
-  assert.deepEqual(PETS_SHOP_DESIGNS.filter(({ collection }) => collection === "cities").map(({ id }) => id), ["london"]);
+  assert.deepEqual(PETS_SHOP_DESIGNS.filter(({ collection }) => collection === "cities").map(({ id }) => id), [
+    "london", "paris", "berlin", "sydney", "new-york", "zurich",
+  ]);
+  for (const city of ["london", "paris", "berlin", "sydney", "new-york", "zurich"]) {
+    const design = getDesignById(city);
+    assert.deepEqual(getAvailableSizes(design), ["alcove"]);
+    assert.equal(getFormatImage(design, "alcove"), `/pets/cities/${city}.webp`);
+  }
   assert.deepEqual(PETS_SHOP_DESIGNS.filter(({ collection }) => collection === "novelties").map(({ id }) => id).sort(), [
     "dogs-at-the-seaside", "lounging-hound", "out-of-office", "pick-and-mix",
   ]);
@@ -248,7 +255,7 @@ await test("Patchwork has four patch-free sashiko colourways and reserves the OT
   assert.equal(getFormatImage(design, "alcove"), indigo.studioAlcove);
   assert.equal(getFormatImage(design, "alcove", true), named);
   assert.equal(getFormatImage(design, "suite"), `${finalCatalog}/26-patchwork-suite.jpg`);
-  assert.equal(getFormatImage(design, "pantry"), indigo.studioAlcove);
+  assert.equal(getFormatImage(design, "pantry"), "/pets/hotel/ornamental/26-patchwork-pantry.jpg");
   assert.equal(getFormatImage(design, "threshold"), `${finalCatalog}/26-patchwork-divider.jpg`);
   assert.deepEqual(design.roomImages, {
     alcove: `${finalCatalog}/26-patchwork-room-alcove.jpg`,
@@ -290,7 +297,6 @@ await test("new Alcove and Wave 12 Studio and Room photos are wired to the right
     "lounging-hound": "03-lounging-hound",
     "out-of-office": "16-out-of-office",
     "library-cat": "35-library-cat",
-    london: "19-london",
     woodblock: "29-japanese-woodblock",
     travelposter: "30-grand-tour",
   };
@@ -335,10 +341,12 @@ await test("Whole Dog uses the selected breed photos and keeps the generic fallb
   ]) {
     const studio = `${finalCatalog}/${proof}-v4.jpg`;
     const suite = `${finalCatalog}/${proof}-suite.jpg`;
+    const pantry = `/pets/hotel/ornamental/${proof}-pantry.jpg`;
     assert.equal(getFormatImage(design, "alcove", false, breed), studio);
     assert.equal(getFormatImage(design, "suite", false, breed), suite);
+    assert.equal(getFormatImage(design, "pantry", false, breed), pantry);
     assert.equal(design.breedImages[breed].room, `${finalCatalog}/${stem}-room-alcove.jpg`);
-    for (const [sizeId, image] of [["alcove", studio], ["suite", suite]]) {
+    for (const [sizeId, image] of [["alcove", studio], ["suite", suite], ["pantry", pantry]]) {
       const cart = validateCheckout({ items: [{ ...item, designId: design.id, sizeId, breed }], acceptedPersonalisedTerms: true });
       assert.equal(stripeCheckoutForm(cart, base, 2500).get("line_items[0][price_data][product_data][images][0]"), `${base}${image}`);
     }
@@ -621,7 +629,7 @@ try {
     });
     const form = stripeCheckoutForm(cart, base, 2500);
     assert.equal(form.has("custom_fields[0][text][default_value]"), false);
-    assert.match(form.get("line_items[2][price_data][product_data][name]"), /^Item 3.*\(Divider\) · Luna$/);
+    assert.match(form.get("line_items[2][price_data][product_data][name]"), /^Item 3.*\(The Divider\) · Luna$/);
     assert.equal(form.get("line_items[2][price_data][product_data][metadata][size_id]"), "threshold");
     const compact = JSON.parse(form.get("metadata[items_compact_json]"));
     compact[0][8] = retiredPatchwork[0][0];

@@ -63,7 +63,7 @@ const questions = [
   },
   {
     question: "Which size fits our dog or cat’s bed?",
-    answer: `The Alcove (${PETS_SIZES.alcove.priceDisplay}) fits dog or cat beds up to 105 × 75 cm. The Suite (${PETS_SIZES.suite.priceDisplay}) adds space inside for a 40 × 50 cm bowl tray. The Pantry (${PETS_SIZES.pantry.priceDisplay}) frames double-bowl trays up to 58 × 36 cm, and Divider (${PETS_SIZES.threshold.priceDisplay}) spans 225 × 95 cm freestanding.`,
+    answer: `The Alcove (${PETS_SIZES.alcove.priceDisplay}) fits dog or cat beds up to 105 × 75 cm. The Suite (${PETS_SIZES.suite.priceDisplay}) adds space inside for a 40 × 50 cm bowl tray. The Pantry (${PETS_SIZES.pantry.priceDisplay}) frames double-bowl trays up to 58 × 36 cm, and ${PETS_SIZES.threshold.name} (${PETS_SIZES.threshold.priceDisplay}) spans 225 × 95 cm freestanding.`,
     href: "#bed-fit",
     linkLabel: "Check your bed size",
   },

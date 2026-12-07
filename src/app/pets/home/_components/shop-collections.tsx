@@ -1,7 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
-import Image from "next/image";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
+import Image, { getImageProps } from "next/image";
 import { ShoppingBag } from "lucide-react";
 import {
   COLLECTIONS,
@@ -26,6 +26,59 @@ import { usePrefersStill } from "@/lib/use-prefers-still";
 import { NamePlaque } from "./felt-engine-slot";
 import { field } from "./shop-details";
 import styles from "./shop-carousel.module.css";
+
+const CAROUSEL_IMAGE_SIZES = "(min-width: 1280px) 550px, (min-width: 640px) 54vw, 68vw";
+const predecodedSrcs = new Set<string>();
+const inFlightPreloads = new Set<string>();
+
+/** Fetch and decode the exact next/image srcSet candidate into the browser bitmap cache. */
+function preloadCarouselSrc(src: string): Promise<void> {
+  if (typeof window === "undefined" || predecodedSrcs.has(src) || inFlightPreloads.has(src)) {
+    return Promise.resolve();
+  }
+  inFlightPreloads.add(src);
+  const { props } = getImageProps({
+    src,
+    alt: "",
+    width: 1600,
+    height: 1067,
+    sizes: CAROUSEL_IMAGE_SIZES,
+    quality: 75,
+  });
+  const img = new window.Image();
+  img.decoding = "async";
+  if (props.sizes) img.sizes = props.sizes;
+  if (props.srcSet) img.srcset = props.srcSet;
+  img.src = props.src;
+  const finish = () => {
+    predecodedSrcs.add(src);
+    inFlightPreloads.delete(src);
+  };
+  return img.decode().then(finish, finish);
+}
+
+function designCandidateSrcs(design: ShopDesign): string[] {
+  const seen = new Set<string>();
+  const add = (src?: string) => {
+    if (src) seen.add(src);
+  };
+  for (const size of getAvailableSizes(design)) add(getFormatImage(design, size));
+  for (const src of Object.values(design.images)) add(src);
+  for (const src of Object.values(design.roomImages ?? {})) add(src);
+  for (const src of Object.values(design.personalisedImages ?? {})) add(src);
+  for (const cw of design.colorways ?? []) {
+    add(cw.studioAlcove);
+    add(cw.roomAlcove);
+  }
+  for (const breed of Object.values(design.breedImages ?? {})) {
+    if (!breed) continue;
+    add(breed.alcove);
+    add(breed.suite);
+    add(breed.pantry);
+    add(breed.room);
+  }
+  return [...seen];
+}
 
 type Drag = { id: number; x: number; left: number; moved: boolean };
 type DesignSelection = {
@@ -106,18 +159,67 @@ function CollectionRow({
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
   const hasMultiple = designs.length > 1;
+  const pad = hasMultiple ? 2 : 0;
+  const total = designs.length;
+  const slides = hasMultiple
+    ? Array.from({ length: total + pad * 2 }, (_, domIndex) => {
+        const realIndex = (((domIndex - pad) % total) + total) % total;
+        const isClone = domIndex < pad || domIndex >= pad + total;
+        return { slide: designs[realIndex], realIndex, domIndex, isClone };
+      })
+    : designs.map((slide, realIndex) => ({ slide, realIndex, domIndex: realIndex, isClone: false }));
   const is3D = hasMultiple && !still;
   const railId = `${collection.id}-slides`;
+  const [readyForLayers, setReadyForLayers] = useState(false);
 
   const choiceFor = (design: ShopDesign): DesignSelection => choices[design.id] ?? defaultSelection(design);
   const updateChoice = (design: ShopDesign, patch: Partial<DesignSelection>) =>
     setChoices((prev) => ({ ...prev, [design.id]: { ...(prev[design.id] ?? defaultSelection(design)), ...patch } }));
 
+  useEffect(() => {
+    let timer = 0;
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => setReadyForLayers(true), 60);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!readyForLayers) return;
+    const targets = new Set<number>([active]);
+    if (total > 1) {
+      targets.add((active + 1) % total);
+      targets.add((active - 1 + total) % total);
+    }
+    for (const idx of targets) {
+      for (const src of designCandidateSrcs(designs[idx])) {
+        preloadCarouselSrc(src);
+      }
+    }
+  }, [readyForLayers, active, total, designs]);
+
   useLayoutEffect(() => {
     const rail = railRef.current;
     if (!rail || !hasMultiple) return;
     let frame = 0;
+    let settleTimer = 0;
     let width = 0;
+
+    function wrapIfClone() {
+      if (!rail || drag.current?.moved) return;
+      const { firstCenter, step } = slidePositions(rail);
+      if (!step) return;
+      const rawNearest = Math.round((rail.scrollLeft - firstCenter) / step);
+      if (rawNearest < pad || rawNearest >= pad + total) {
+        const realIndex = (((rawNearest - pad) % total) + total) % total;
+        const targetDom = pad + realIndex;
+        requested.current = null;
+        rail.scrollTo({ left: firstCenter + targetDom * step, behavior: "instant" });
+      }
+    }
 
     function schedule() {
       if (frame || !rail) return;
@@ -126,8 +228,10 @@ function CollectionRow({
         if (!rail.clientWidth) return;
 
         const { firstCenter, step } = slidePositions(rail);
+        if (!step) return;
         const progress = (rail.scrollLeft - firstCenter) / step;
-        const nearest = Math.max(0, Math.min(designs.length - 1, Math.round(progress)));
+        const rawNearest = Math.max(0, Math.min(slides.length - 1, Math.round(progress)));
+        const realNearest = (((rawNearest - pad) % total) + total) % total;
 
         if (is3D) {
           const isNarrow = rail.clientWidth < 640;
@@ -142,23 +246,31 @@ function CollectionRow({
               slide.style.setProperty("--scale", String(1 - Math.min(amount, 1) * 0.1 - Math.max(0, amount - 1) * 0.06));
               slide.style.setProperty("--inset", `${Math.max(-1, Math.min(1, d)) * 2}px`);
               slide.style.setProperty("--drop", `${Math.min(amount, 1) * 13 + Math.max(0, amount - 1) * 5}px`);
-              slide.style.setProperty("--opacity", String(1 - Math.min(amount, 1) * 0.26 - Math.max(0, amount - 1) * 0.44));
+              slide.style.setProperty("--fade", String(Math.min(amount, 1) * 0.46 + Math.max(0, amount - 1) * 0.2));
             } else {
               slide.style.setProperty("--angle", `${Math.max(-18, Math.min(18, d * -16))}deg`);
               slide.style.setProperty("--tilt", "0deg");
               slide.style.setProperty("--scale", String(1 - Math.min(amount, 1) * 0.11 - Math.max(0, amount - 1) * 0.05));
               slide.style.setProperty("--inset", `${Math.max(-1, Math.min(1, d)) * -12}px`);
               slide.style.setProperty("--drop", `${amount * 4}px`);
-              slide.style.setProperty("--opacity", String(1 - Math.min(amount, 1) * 0.18 - Math.max(0, amount - 1) * 0.24));
+              slide.style.setProperty("--fade", String(Math.min(amount, 1) * 0.44 + Math.max(0, amount - 1) * 0.2));
             }
           }
         }
-        if (requested.current !== null && Math.abs(progress - requested.current) < 0.005) {
+        if (requested.current !== null && Math.abs(progress - requested.current) < 0.01) {
           requested.current = null;
+          if (rawNearest < pad || rawNearest >= pad + total) {
+            wrapIfClone();
+            return;
+          }
         }
-        if (centered.current !== nearest) {
-          centered.current = nearest;
-          setActive(nearest);
+        if (centered.current !== realNearest) {
+          centered.current = realNearest;
+          setActive(realNearest);
+        }
+        if (rawNearest < pad || rawNearest >= pad + total) {
+          window.clearTimeout(settleTimer);
+          settleTimer = window.setTimeout(wrapIfClone, still ? 20 : 140);
         }
       });
     }
@@ -169,7 +281,7 @@ function CollectionRow({
       if (!width) return;
       requested.current = null;
       const { firstCenter, step } = slidePositions(rail);
-      rail.scrollTo({ left: firstCenter + centered.current * step, behavior: "instant" });
+      rail.scrollTo({ left: firstCenter + (pad + centered.current) * step, behavior: "instant" });
       schedule();
     }
 
@@ -181,23 +293,32 @@ function CollectionRow({
       resize.disconnect();
       rail.removeEventListener("scroll", schedule);
       cancelAnimationFrame(frame);
+      window.clearTimeout(settleTimer);
     };
-  }, [designs.length, hasMultiple, is3D]);
+  }, [slides.length, total, pad, hasMultiple, is3D, still]);
 
-  function go(index: number) {
+  function goDom(domIndex: number) {
     const rail = railRef.current;
     if (!rail) return;
-    const target = Math.max(0, Math.min(index, designs.length - 1));
+    const target = Math.max(0, Math.min(domIndex, slides.length - 1));
     const { firstCenter, step } = slidePositions(rail);
     const left = firstCenter + step * target;
     requested.current = Math.abs(rail.scrollLeft - left) < 1 ? null : target;
     rail.scrollTo({ left, behavior: still ? "instant" : "smooth" });
   }
 
+  function go(realIndex: number) {
+    goDom(pad + realIndex);
+  }
+
+  function stepBy(direction: number) {
+    goDom((requested.current ?? (pad + centered.current)) + direction);
+  }
+
   function onKeyDown(event: KeyboardEvent) {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    go((requested.current ?? centered.current) + (event.key === "ArrowLeft" ? -1 : 1));
+    stepBy(event.key === "ArrowLeft" ? -1 : 1);
   }
 
   function onPointerDown(event: PointerEvent<HTMLUListElement>) {
@@ -234,7 +355,7 @@ function CollectionRow({
     const { firstCenter, step } = slidePositions(rail);
     const nearest = Math.round((rail.scrollLeft - firstCenter) / step);
     delete rail.dataset.dragging;
-    go(nearest);
+    goDom(nearest);
   }
 
   const design = designs[active];
@@ -276,7 +397,7 @@ function CollectionRow({
         <h3 id={`${collection.id}-collection-title`} className="font-display text-[29px] leading-tight font-light tracking-[-0.02em] md:text-[39px]">
           {collection.label}
         </h3>
-        {collection.id === "festive" && (
+        {collection.id === "festive" && SHOP_COPY.christmasCutoffNote && (
           <p className="text-xs text-[#514638] sm:text-sm">{SHOP_COPY.christmasCutoffNote}</p>
         )}
       </div>
@@ -323,7 +444,7 @@ function CollectionRow({
             event.stopPropagation();
           }}
         >
-          {designs.map((slide, index) => {
+          {slides.map(({ slide, realIndex, domIndex, isClone }) => {
             const slideChoice = choiceFor(slide);
             const slideSize = isSizeAvailableForDesign(slide, slideChoice.size) ? slideChoice.size : getAvailableSizes(slide)[0];
             const slideColorway = getColorway(slide, slideChoice.colorway);
@@ -333,33 +454,51 @@ function CollectionRow({
             const src = showRoom ? slideRoom! : studioSrc;
             const dedicatedNamed = !showRoom && slideChoice.personalised && studioSrc === slide.personalisedImages?.[slideSize];
             const previewName = sanitizePetName(slideChoice.petName) || slide.samplePetName;
+            const isActive = !isClone && realIndex === active;
+            const depth = Math.min(2, Math.abs(domIndex - (pad + active)));
+            const alt = `${slide.name} · ${PETS_SIZES[slideSize].name} ${showRoom ? "in a room" : "studio visualisation"}`;
+            const layerSrcs = readyForLayers && !isClone && realIndex === active
+              ? Array.from(new Set([src, ...designCandidateSrcs(slide)]))
+              : [src];
             const frame = (
-              <span className={`${styles.frame} relative`}>
-                <Image
-                  src={src}
-                  alt={`${slide.name} · ${PETS_SIZES[slideSize].name} ${showRoom ? "in a room" : "studio visualisation"}`}
-                  width={1600}
-                  height={1067}
-                  sizes="(min-width: 1280px) 550px, (min-width: 640px) 54vw, 68vw"
-                  draggable={false}
-                  className={styles.photo}
-                />
-                {slideChoice.personalised && !showRoom && !dedicatedNamed && (
-                  <span className="pointer-events-none absolute inset-x-3 top-[42%] -translate-y-1/2 text-center">
-                    <NamePlaque design={slide} name={previewName} />
-                  </span>
-                )}
+              <span className={styles.frame}>
+                <span className={styles.photoBox}>
+                  {layerSrcs.map((layerSrc) => {
+                    const visible = layerSrc === src;
+                    return (
+                      <Image
+                        key={layerSrc}
+                        src={layerSrc}
+                        alt={!isClone && visible ? alt : ""}
+                        aria-hidden={!visible || undefined}
+                        width={1600}
+                        height={1067}
+                        sizes={CAROUSEL_IMAGE_SIZES}
+                        draggable={false}
+                        loading={readyForLayers && !isClone && realIndex === active ? "eager" : undefined}
+                        fetchPriority={visible ? undefined : "low"}
+                        data-visible={layerSrcs.length > 1 ? String(visible) : undefined}
+                        className={`${styles.photo} ${layerSrcs.length > 1 ? styles.photoLayer : ""}`}
+                      />
+                    );
+                  })}
+                  {slideChoice.personalised && !showRoom && !dedicatedNamed && (
+                    <span className="pointer-events-none absolute inset-x-3 top-[42%] z-[2] -translate-y-1/2 text-center">
+                      <NamePlaque design={slide} name={previewName} />
+                    </span>
+                  )}
+                </span>
               </span>
             );
             return (
-              <li key={slide.id} className={styles.slide} data-active={index === active} data-depth={Math.min(2, Math.abs(index - active))}>
+              <li key={`${slide.id}-${domIndex}`} aria-hidden={isClone || undefined} className={styles.slide} data-active={isActive} data-depth={depth}>
                 {hasMultiple ? (
                   <button
                     type="button"
                     tabIndex={-1}
-                    aria-label={`Centre ${slide.name}`}
-                    aria-current={index === active || undefined}
-                    onClick={() => go(index)}
+                    aria-label={isClone ? undefined : `Centre ${slide.name}`}
+                    aria-current={isActive || undefined}
+                    onClick={() => goDom(domIndex)}
                     className={styles.card}
                   >
                     {frame}

@@ -54,7 +54,7 @@ export interface ShopDesign {
   personalisedImages?: Partial<Record<SizeId, string>>;
   colorways?: ShopColorway[];
   colorwayLabel?: string;
-  breedImages?: Partial<Record<string, { alcove: string; suite?: string; room: string }>>;
+  breedImages?: Partial<Record<string, { alcove: string; suite?: string; pantry?: string; room: string }>>;
   /** True for Whole Dog series where buyer chooses their dog's breed. */
   requiresBreed?: boolean;
   /** Formats not offered for this design (e.g. Whole Dog is not offered as a Divider). */
@@ -173,7 +173,7 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
   },
   threshold: {
     id: "threshold",
-    name: "Divider",
+    name: "The Divider",
     tagline: "Four-leaf freestanding concertina divider with three alternating V-groove hinges. No drilling or wall fixings.",
     pricePence: 49500,
     priceDisplay: "£495",
@@ -214,7 +214,7 @@ export function getFormatImage(design: ShopDesign, size: SizeId, personalised = 
   const colorway = colorwayId === undefined ? defaultColorway : getColorway(design, colorwayId) ?? defaultColorway;
   if (colorway && colorway !== defaultColorway) return colorway.studioAlcove;
   const breedPhotos = design.breedImages?.[breed];
-  const breedPhoto = size === "alcove" || size === "suite" ? breedPhotos?.[size] : undefined;
+  const breedPhoto = size === "alcove" || size === "suite" || size === "pantry" ? breedPhotos?.[size] : undefined;
   return (personalised ? design.personalisedImages?.[size] : undefined)
     ?? (size === "alcove" ? colorway?.studioAlcove : undefined)
     ?? breedPhoto
@@ -364,6 +364,7 @@ function breedPhotography(stem: string, studioStem: string) {
   return {
     alcove: `${finalCatalog}/${studioStem}-v4.jpg`,
     suite: `${finalCatalog}/${studioStem}-suite.jpg`,
+    pantry: `/pets/hotel/ornamental/${studioStem}-pantry.jpg`,
     room: `${finalCatalog}/${stem}-room-alcove.jpg`,
   };
 }
@@ -490,6 +491,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     images: {
       alcove: patchworkColorways[0].studioAlcove,
       suite: `${finalCatalog}/26-patchwork-suite.jpg`,
+      pantry: "/pets/hotel/ornamental/26-patchwork-pantry.jpg",
       threshold: `${finalCatalog}/26-patchwork-divider.jpg`,
     },
     roomImages: {
@@ -664,12 +666,83 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     name: "London",
     collection: "cities",
     collectionLabel: "Cities",
-    summary: "London landmarks and familiar red icons in an illustrated cityscape.",
-    atmosphere: "Townhouses, studies and city flats.",
-    palette: "Pillar-box red and warm neutrals",
-    ...finalAlcovePhotography("19-london"),
+    summary: "Tower Bridge, Big Ben, the Shard and the London Eye along the Thames.",
+    atmosphere: "Townhouses, studies and classic city flats.",
+    palette: "1950s travel-poster ochre, Thames teal & vermilion",
+    images: { alcove: "/pets/cities/london.webp" },
+    excludedSizes: ["suite", "pantry", "threshold"],
     inkHex: "#832d2c",
     plaqueBgHex: "#f4e5d0",
+  },
+  {
+    id: "paris",
+    samplePetName: "Fleur",
+    name: "Paris",
+    collection: "cities",
+    collectionLabel: "Cities",
+    summary: "Notre-Dame, the Eiffel Tower, the Grand Palais and Sacré-Cœur above the Seine.",
+    atmosphere: "Drawing rooms, apartments and sunlit studies.",
+    palette: "1950s travel-poster limestone, sage & Seine teal",
+    images: { alcove: "/pets/cities/paris.webp" },
+    excludedSizes: ["suite", "pantry", "threshold"],
+    inkHex: "#24495c",
+    plaqueBgHex: "#f4ead7",
+  },
+  {
+    id: "berlin",
+    samplePetName: "Bruno",
+    name: "Berlin",
+    collection: "cities",
+    collectionLabel: "Cities",
+    summary: "Brandenburg Gate, the Reichstag dome, Fernsehturm and Berlin Cathedral along the Spree.",
+    atmosphere: "Contemporary lofts, libraries and warm timber rooms.",
+    palette: "1950s travel-poster terracotta, verdigris & mustard",
+    images: { alcove: "/pets/cities/berlin.webp" },
+    excludedSizes: ["suite", "pantry", "threshold"],
+    inkHex: "#6f2f23",
+    plaqueBgHex: "#f4e8d2",
+  },
+  {
+    id: "sydney",
+    samplePetName: "Banjo",
+    name: "Sydney",
+    collection: "cities",
+    collectionLabel: "Cities",
+    summary: "Sydney Harbour Bridge, the Opera House and Sydney Tower above jacaranda gardens.",
+    atmosphere: "Bright living spaces, garden rooms and coastal homes.",
+    palette: "1950s travel-poster sandstone, jacaranda lilac & harbour teal",
+    images: { alcove: "/pets/cities/sydney.webp" },
+    excludedSizes: ["suite", "pantry", "threshold"],
+    inkHex: "#244d59",
+    plaqueBgHex: "#f4ead6",
+  },
+  {
+    id: "new-york",
+    samplePetName: "Olive",
+    name: "New York",
+    collection: "cities",
+    collectionLabel: "Cities",
+    summary: "Brooklyn Bridge, Empire State Building, Chrysler Building and Statue of Liberty.",
+    atmosphere: "Lofts, studies and city apartments.",
+    palette: "1950s travel-poster brownstone, copper verdigris & amber",
+    images: { alcove: "/pets/cities/new-york.webp" },
+    excludedSizes: ["suite", "pantry", "threshold"],
+    inkHex: "#1f4252",
+    plaqueBgHex: "#f4e9d4",
+  },
+  {
+    id: "zurich",
+    samplePetName: "Lotti",
+    name: "Zurich",
+    collection: "cities",
+    collectionLabel: "Cities",
+    summary: "Grossmünster, Fraumünster and St. Peter’s clock tower along the Limmat.",
+    atmosphere: "Quiet bedrooms, oak floors and understated living rooms.",
+    palette: "1950s travel-poster sandstone, pine green & river blue",
+    images: { alcove: "/pets/cities/zurich.webp" },
+    excludedSizes: ["suite", "pantry", "threshold"],
+    inkHex: "#274759",
+    plaqueBgHex: "#f3e7d1",
   },
   {
     id: "marine",
