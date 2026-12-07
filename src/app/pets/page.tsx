@@ -92,13 +92,22 @@ export default function PetsPage() {
       </div>
       <p className="md:col-span-4 md:col-start-9 text-[15px] md:text-[16px] leading-[1.7] text-[#47423a]">Commission original artwork in any format (MOQ 3+ units per design, £495 ex VAT setup fee).</p>
     </div>
-    <figure className="mt-8 md:mt-10">
-      <div className="overflow-hidden aspect-[4/3] md:aspect-[21/9]">
-        <Image src="/pets/hotel/ornamental/30-grand-tour-alcove.jpg" alt="Grand Tour detail: a lakeside grand hotel with a terrier and a cat on the terrace" width={1600} height={1067} quality={90}
-          sizes="(min-width: 1280px) 1072px, 100vw" className="w-full h-full object-cover scale-[2] origin-[48%_21%] md:scale-[1.65] md:origin-[55%_4%] md:object-[50%_42%]" />
-      </div>
-      <figcaption className="mt-2.5 text-[11px] tracking-[0.12em] uppercase text-[#716a5e]">Detail from Grand Tour</figcaption>
-    </figure>
+    <div className="grid md:grid-cols-2 gap-6 mt-8 md:mt-10">
+      <figure>
+        <div className="overflow-hidden aspect-[3/2] bg-[#f5f0e7]">
+          <Image src="/pets/hotel/room-travelposter-lobby.jpg" alt="Bespoke lakeside grand hotel façade Alcove in a hotel lobby" width={1600} height={1067} quality={90}
+            sizes="(min-width: 768px) 50vw, 100vw" className="w-full h-full object-contain" />
+        </div>
+        <figcaption className="mt-2.5 text-[11px] tracking-[0.12em] uppercase text-[#716a5e]">Lakeside Grand Hotel · The Alcove</figcaption>
+      </figure>
+      <figure>
+        <div className="overflow-hidden aspect-[3/2] bg-[#f5f0e7]">
+          <Image src="/pets/hotel/bespoke-palace-suite.jpg" alt="Bespoke Parisian limestone palace hotel façade on The Suite" width={1600} height={1067} quality={90}
+            sizes="(min-width: 768px) 50vw, 100vw" className="w-full h-full object-contain" />
+        </div>
+        <figcaption className="mt-2.5 text-[11px] tracking-[0.12em] uppercase text-[#716a5e]">Palace Hotel Façade · The Suite</figcaption>
+      </figure>
+    </div>
     <div className="grid md:grid-cols-12 gap-8 md:gap-10 mt-8 md:mt-10">
       <div className="md:col-span-5">
         <h3 className="text-[11px] tracking-[0.28em] uppercase text-[#716a5e]">Artwork details</h3>
@@ -165,7 +174,7 @@ export default function PetsPage() {
       <h2 className="font-display font-light text-[30px] md:text-[42px] leading-[1.05] mt-4">Materials</h2>
     </div>
     <dl className="md:col-span-6 md:col-start-7 divide-y divide-[#d8d0c1] border-y border-[#d8d0c1] text-[13.5px]">
-      <div className="grid grid-cols-5 gap-4 py-3"><dt className="col-span-2 text-[#716a5e]">Material</dt><dd className="col-span-3">24 mm bonded PET felt (2 × 12 mm)</dd></div>
+      <div className="grid grid-cols-5 gap-4 py-3"><dt className="col-span-2 text-[#716a5e]">Material</dt><dd className="col-span-3">100% recyclable 24 mm bonded PET felt (2 × 12 mm)</dd></div>
       <div className="grid grid-cols-5 gap-4 py-3"><dt className="col-span-2 text-[#716a5e]">Edges</dt><dd className="col-span-3">6 mm bevel on each layer</dd></div>
       <div className="grid grid-cols-5 gap-4 py-3"><dt className="col-span-2 text-[#716a5e]">Fill</dt><dd className="col-span-3">Solid felt — no stuffing</dd></div>
       <div className="grid grid-cols-5 gap-4 py-3"><dt className="col-span-2 text-[#716a5e]">Print</dt><dd className="col-span-3">Printed both faces</dd></div>
@@ -221,7 +230,7 @@ export default function PetsPage() {
       <h3 className="text-[11px] tracking-[0.28em] uppercase text-[#716a5e]">Specification</h3>
       <dl className="mt-3 divide-y divide-[#d8d0c1] border-y border-[#d8d0c1] text-[13.5px]">
         <div className="grid grid-cols-5 gap-4 py-3"><dt className="col-span-2 text-[#716a5e]">Designs</dt><dd className="col-span-3">{houseStyles}, or bespoke</dd></div>
-        <div className="grid grid-cols-5 gap-4 py-3"><dt className="col-span-2 text-[#716a5e]">Material</dt><dd className="col-span-3">Printed PET felt</dd></div>
+        <div className="grid grid-cols-5 gap-4 py-3"><dt className="col-span-2 text-[#716a5e]">Material</dt><dd className="col-span-3">100% recyclable printed PET felt</dd></div>
         <div className="grid grid-cols-5 gap-4 py-3"><dt className="col-span-2 text-[#716a5e]">Wall</dt><dd className="col-span-3">24 mm, printed both faces</dd></div>
         <div className="grid grid-cols-5 gap-4 py-3"><dt className="col-span-2 text-[#716a5e]">Edge</dt><dd className="col-span-3">6 mm bevel on each layer</dd></div>
         {modelIds.map((id) => (

@@ -362,7 +362,7 @@
         {
           "id": "london",
           "name": "London",
-          "text": "Tower Bridge, Big Ben, the Shard and the London Eye along the Thames.",
+          "text": "Big Ben, the London Eye, St Paul's, Tower Bridge and Buckingham Palace along the Thames.",
           "images": {
             "alcove": "/pets/cities/london.webp"
           }
@@ -370,7 +370,7 @@
         {
           "id": "paris",
           "name": "Paris",
-          "text": "Notre-Dame, the Eiffel Tower, the Grand Palais and Sacré-Cœur above the Seine.",
+          "text": "Notre-Dame, the Louvre Pyramid, Arc de Triomphe, Eiffel Tower and Sacré-Cœur at twilight.",
           "images": {
             "alcove": "/pets/cities/paris.webp"
           }
@@ -378,7 +378,7 @@
         {
           "id": "berlin",
           "name": "Berlin",
-          "text": "Brandenburg Gate, the Reichstag dome, Fernsehturm and Berlin Cathedral along the Spree.",
+          "text": "Brandenburg Gate, the Fernsehturm TV Tower and Berlin Cathedral along the Spree.",
           "images": {
             "alcove": "/pets/cities/berlin.webp"
           }
@@ -386,7 +386,7 @@
         {
           "id": "sydney",
           "name": "Sydney",
-          "text": "Sydney Harbour Bridge, the Opera House and Sydney Tower above jacaranda gardens.",
+          "text": "Sydney Harbour Bridge, the Opera House and Sydney Tower above the harbour.",
           "images": {
             "alcove": "/pets/cities/sydney.webp"
           }
@@ -394,17 +394,17 @@
         {
           "id": "new-york",
           "name": "New York",
-          "text": "Brooklyn Bridge, Empire State Building, Chrysler Building and Statue of Liberty.",
+          "text": "Brooklyn Bridge, Empire State Building, Chrysler Building and Statue of Liberty at twilight.",
           "images": {
             "alcove": "/pets/cities/new-york.webp"
           }
         },
         {
-          "id": "zurich",
-          "name": "Zurich",
-          "text": "Grossmünster, Fraumünster and St. Peter’s clock tower along the Limmat.",
+          "id": "rome",
+          "name": "Rome",
+          "text": "St Peter's Basilica, the Colosseum, Pantheon and Castel Sant'Angelo at sunset.",
           "images": {
-            "alcove": "/pets/cities/zurich.webp"
+            "alcove": "/pets/cities/rome.webp"
           }
         }
       ]
@@ -412,11 +412,11 @@
   ],
   "heroSlides": [
     {
-      "name": "Toile de Jouy · Alcove",
-      "pos": "42% 58%",
-      "portraitPos": "38% 55%",
-      "src": "/pets/hotel/hero/01-mayfair-toile-alcove.jpg",
-      "alt": "Spaniel asleep on a forest-green velvet bed inside a Toile de Jouy Alcove beside a hotel bed, tan leather weekender and camel coat",
+      "name": "Bespoke Palace Façade · Suite",
+      "pos": "48% 54%",
+      "portraitPos": "46% 52%",
+      "src": "/pets/hotel/hero/00-palace-facade-suite.jpg",
+      "alt": "Cavalier King Charles spaniel asleep on a cream linen bolster bed beside ceramic bowls inside a bespoke Parisian palace hotel façade Suite in a sunlit hotel room",
       "width": 1600,
       "height": 1067
     },
@@ -430,11 +430,11 @@
       "height": 1067
     },
     {
-      "name": "Verdure Tapestry · Divider",
-      "pos": "48% 64%",
-      "portraitPos": "46% 62%",
-      "src": "/pets/hotel/hero/05-cotswolds-verdure-divider.jpg",
-      "alt": "Freestanding Verdure Tapestry Divider enclosing a plaid dog bed, sleeping spaniel and bowls in a country-house hotel suite beside a burgundy wheely case",
+      "name": "Modern Graphic · Divider",
+      "pos": "50% 52%",
+      "portraitPos": "52% 48%",
+      "src": "/pets/hotel/hero/06-design-loft-modern-divider.jpg",
+      "alt": "Freestanding Modern Graphic Divider enclosing a sunlit loft corner with a cream pet bed and ceramic bowls",
       "width": 1600,
       "height": 1067
     },
@@ -453,15 +453,6 @@
       "portraitPos": "64% 56%",
       "src": "/pets/hotel/hero/04-mediterranean-cane-pantry.jpg",
       "alt": "Vizsla beside stoneware bowls inside a Cane Pantry tucked into a sunlit Mediterranean stone hotel suite corner with a silver wheely case",
-      "width": 1600,
-      "height": 1067
-    },
-    {
-      "name": "Modern Graphic · Divider",
-      "pos": "50% 52%",
-      "portraitPos": "52% 48%",
-      "src": "/pets/hotel/hero/06-design-loft-modern-divider.jpg",
-      "alt": "Freestanding Modern Graphic Divider enclosing a sunlit loft corner with a lounging whippet on a bouclé bed, elevated bowls and navy wheely case",
       "width": 1600,
       "height": 1067
     }
