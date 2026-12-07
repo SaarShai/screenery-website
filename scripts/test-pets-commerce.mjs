@@ -562,13 +562,17 @@ try {
         assert.equal(init.method, "POST");
         const row = JSON.parse(init.body);
         assert.equal(row.sessionId, sessionId);
+        assert.equal(row.orderRef, "LIVE_FIXTURE");
         assert.equal(row.customerEmail, "ava@example.test");
+        assert.equal(row.shippingName, "Sam Example");
+        assert.equal(row.shippingAddress, "1 Private Street, GB");
+        assert.equal(row.phone, "07700 900123");
+        assert.equal(row.orderNotes, "Order: private note | Item 1: item note");
         assert.equal(row.amountTotalGbp, 339);
         assert.equal(row.items[0].petName, "Mylo");
         assert.equal(row.items[0].colorway, "sage-olive");
         assert.equal(row.items[0].colorwayLabel, "Forest Sage & Olive");
         assert.equal(row.items[0].unitAmountPence, 31400);
-        assert.equal(init.body.includes("Private Street"), false);
         if (failSheet) {
           failSheet = false;
           return Response.json({ ok: false });
@@ -658,13 +662,16 @@ try {
     assert.equal(unmatched.details.petNameReview, "2: Buddy");
   });
 
-  await test("a Resend outage still logs the order to the sheet and returns a retryable failure", async () => {
+  await test("a Resend outage still logs the order to the sheet and supports multiple alert recipients", async () => {
     process.env.RESEND_API_KEY = "re_test_fixture";
+    process.env.PETS_ORDERS_NOTIFY_EMAIL = "alicia@wanderland.london, saar.shai@gmail.com";
     process.env.PETS_ORDERS_SHEET_URL = "https://sheet.invalid/orders";
     let emailOk = false;
+    let emailBatch;
     const sheetRows = [];
     globalThis.fetch = async (url, init) => {
       if (String(url).startsWith("https://api.resend.com/")) {
+        emailBatch = JSON.parse(init.body);
         return emailOk ? Response.json({ data: [{ id: "email_1" }, { id: "email_2" }] })
           : Response.json({ name: "application_error", message: "Resend outage", statusCode: 500 }, { status: 500 });
       }
@@ -683,12 +690,14 @@ try {
     };
     try {
       await assert.rejects(fulfillOrder(order), /Order email delivery failed/);
+      assert.deepEqual(emailBatch[0].to, ["alicia@wanderland.london", "saar.shai@gmail.com"]);
       assert.deepEqual(sheetRows, [order.sessionId]);
       emailOk = true;
       await fulfillOrder(order);
       assert.equal(sheetRows.length, 2);
     } finally {
       process.env.RESEND_API_KEY = "re_dummy";
+      delete process.env.PETS_ORDERS_NOTIFY_EMAIL;
       delete process.env.PETS_ORDERS_SHEET_URL;
     }
   });

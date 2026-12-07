@@ -96,7 +96,9 @@ async function sendOrderEmails(order: OrderSummaryResponse, details: FulfilmentD
   if (!key || key.startsWith("re_dummy")) return;
   const resend = new Resend(key);
   const from = process.env.RESEND_FROM_EMAIL || `${COMPANY_INFO.tradingName} <${COMPANY_INFO.supportEmail}>`;
-  const notify = process.env.PETS_ORDERS_NOTIFY_EMAIL || COMPANY_INFO.supportEmail;
+  const notifyRaw = process.env.PETS_ORDERS_NOTIFY_EMAIL || COMPANY_INFO.supportEmail;
+  const notifyList = notifyRaw.split(",").map((address) => address.trim()).filter(Boolean);
+  const notify = notifyList.length > 1 ? notifyList : notifyList[0] || COMPANY_INFO.supportEmail;
   const reference = order.sessionId.slice(-12).toUpperCase();
   const messages = [{ from, to: notify, subject: `New Screenery Pets order ${reference}`, html: emailHtml(order, details, reference, true) }];
   if (order.customerEmail) {
@@ -109,14 +111,31 @@ async function sendOrderEmails(order: OrderSummaryResponse, details: FulfilmentD
 async function logToSheet(order: OrderSummaryResponse, details: FulfilmentDetails) {
   const url = process.env.PETS_ORDERS_SHEET_URL;
   if (!url) return;
-  const sheetText = (text: string | null) => text && /^\s*[=+@-]/.test(text) ? `'${text}` : text;
+  const sheetText = (text: string | null | undefined) => text && /^\s*[=+@-]/.test(text) ? `'${text}` : text ?? null;
+  const address = details.shippingAddress;
+  const shippingAddress = [address?.line1, address?.line2, address?.state, address?.country]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(", ") || null;
+  const itemNotes = (details.itemNotes ?? [])
+    .map((note, index) => note.trim() ? `Item ${index + 1}: ${note.trim()}` : "")
+    .filter(Boolean);
+  const orderNotes = [
+    details.orderNote?.trim() ? `Order: ${details.orderNote.trim()}` : "",
+    ...itemNotes,
+  ].filter(Boolean).join(" | ") || null;
   const row = {
     timestamp: order.createdIso, sessionId: order.sessionId, mode: order.mode,
+    orderRef: order.sessionId.slice(-12).toUpperCase(),
     customerName: sheetText(order.customerName), customerEmail: sheetText(order.customerEmail),
+    shippingName: sheetText(order.shippingName),
+    shippingAddress: sheetText(shippingAddress),
     shippingCity: sheetText(order.shippingCity), shippingPostcode: sheetText(order.shippingPostcode),
+    phone: sheetText(details.phone ?? null),
     amountSubtotalGbp: order.amountSubtotalPence / 100, amountShippingGbp: order.amountShippingPence / 100,
     amountTotalGbp: order.amountTotalPence / 100, hasPersonalisedItems: order.hasPersonalisedItems,
     ...(details.petNameReview && { petNameReview: sheetText(details.petNameReview) }),
+    ...(orderNotes && { orderNotes: sheetText(orderNotes) }),
     itemsSummary: order.items.map((item) => `${item.quantity} × ${item.description}`).join("; "),
     items: order.items.map((item) => ({ ...item, petName: sheetText(item.petName ?? null), breed: sheetText(item.breed ?? null) })),
   };
