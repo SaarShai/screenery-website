@@ -610,32 +610,6 @@ export default function EventsPage() {
         </div>
       </section>
 
-      {/* Dedicated Seasonal Collections Cross-Links */}
-      <section className="border-t border-[#e2dcd0] bg-[#f1ece1]">
-        <div className="mx-auto max-w-6xl px-5 md:px-8 py-12 grid md:grid-cols-2 gap-7">
-          <Link href="/festive" className="group grid sm:grid-cols-[180px_1fr] gap-5 items-center bg-[#f7f4ee] rounded-[10px] p-4 border border-[#e5dfd3] hover:border-[#7A2E43] transition-colors">
-            <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
-              <Image src="/festive/cottage.jpg" alt="Festive Collection" fill sizes="180px" className="object-cover" />
-            </div>
-            <div>
-              <p className="text-[9.5px] tracking-[0.22em] uppercase text-[#7A2E43] font-medium">Also available</p>
-              <h3 className="font-[family-name:var(--font-bitter)] text-[20px] mt-1 group-hover:text-[#7A2E43]">Festive Collection →</h3>
-              <p className="text-[12.5px] text-[#5e574e] mt-1">Winter cottages, gingerbread houses, sleighs, and festive props for seasonal parties.</p>
-            </div>
-          </Link>
-          <Link href="/ramadan" className="group grid sm:grid-cols-[180px_1fr] gap-5 items-center bg-[#f7f4ee] rounded-[10px] p-4 border border-[#e5dfd3] hover:border-[#7A2E43] transition-colors">
-            <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
-              <Image src="/ramadan/01-eid-garden.jpg" alt="Ramadan and Eid Collection" fill sizes="180px" className="object-cover" />
-            </div>
-            <div>
-              <p className="text-[9.5px] tracking-[0.22em] uppercase text-[#7A2E43] font-medium">Also available</p>
-              <h3 className="font-[family-name:var(--font-bitter)] text-[20px] mt-1 group-hover:text-[#7A2E43]">Ramadan &amp; Eid Collection →</h3>
-              <p className="text-[12.5px] text-[#5e574e] mt-1">Architectural Dividers, octagonal walk-in play pods, and freestanding lantern sets.</p>
-            </div>
-          </Link>
-        </div>
-      </section>
-
       {/* Trusted by luxury hospitality */}
       <section className="mx-auto max-w-6xl px-5 md:px-8 py-10 border-t border-[#e2dcd0]">
         <p className="text-[10px] tracking-[0.26em] uppercase text-[#6f695e] mb-5 text-center">
