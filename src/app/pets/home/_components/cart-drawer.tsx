@@ -278,7 +278,7 @@ export default function CartDrawer({ open, onClose, items }: {
                 {personalisationPence > 0 && <div className="flex justify-between gap-4 text-xs text-[#5f5448]"><dt>Pet-name personalisation included above</dt><dd>+{formatGbp(personalisationPence)}</dd></div>}
                 <div className="flex justify-between gap-4"><dt>{SHIPPING_CONFIG.displayLabel}</dt><dd>{shippingPrice}</dd></div>
               </dl>
-              <p className="mt-2 text-xs leading-relaxed text-[#5f5448]">{SHOP_COPY.leadTimeNote} {SHOP_COPY.christmasCutoffNote} {SHOP_COPY.notIncludedNote}</p>
+              <p className="mt-2 text-xs leading-relaxed text-[#5f5448]">{[SHOP_COPY.leadTimeNote, SHOP_COPY.christmasCutoffNote, SHOP_COPY.notIncludedNote].filter(Boolean).join(" ")}</p>
 
               <div className="mt-5 border border-[#d8d0c1] bg-[#f5f0e7] p-3.5">
                 <p className={`${smallLabel} text-[#2f4170]`}>Personalisation &amp; returns</p>

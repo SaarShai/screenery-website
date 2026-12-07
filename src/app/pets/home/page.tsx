@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { COMPANY_INFO, PERSONALISATION_FEE_PENCE, PETS_SIZES, SHOP_COPY, formatGbp } from "@/data/pets-shop";
+import { CHRISTMAS_CUTOFF, COMPANY_INFO, PERSONALISATION_FEE_PENCE, PETS_SIZES, SHOP_COPY, formatGbp } from "@/data/pets-shop";
 import { PetsCookieSettings } from "@/components/pets-cookie-banner";
 import BedFitHelper from "./_components/bed-fit-helper";
 import ConstructionDiagram from "./_components/construction-diagram";
@@ -36,7 +36,7 @@ const materialSpecs = [
 const orderingNotes = [
   {
     title: "Made to order in Britain",
-    detail: `Dispatched within 2–3 weeks. ${SHOP_COPY.christmasCutoffNote}`,
+    detail: ["Dispatched within 2–3 weeks.", SHOP_COPY.christmasCutoffNote].filter(Boolean).join(" "),
   },
   {
     title: "Free tracked GB delivery",
@@ -50,8 +50,13 @@ const orderingNotes = [
 
 const questions = [
   {
-    question: "How does delivery work, and will it arrive for Christmas?",
-    answer: `${SHOP_COPY.shippingRegionNote} ${SHOP_COPY.leadTimeNote} ${SHOP_COPY.christmasCutoffNote} Your surround arrives in one protective carton and stands without tools or wall fixings.`,
+    question: CHRISTMAS_CUTOFF.enabled ? "How does delivery work, and will it arrive for Christmas?" : "How does delivery work?",
+    answer: [
+      SHOP_COPY.shippingRegionNote,
+      SHOP_COPY.leadTimeNote,
+      SHOP_COPY.christmasCutoffNote,
+      "Your surround arrives in one protective carton and stands without tools or wall fixings.",
+    ].filter(Boolean).join(" "),
   },
   {
     question: "How do 14-day returns work?",

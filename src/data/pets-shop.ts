@@ -77,7 +77,7 @@ export const COMPANY_INFO = {
 } as const;
 
 /** Last order time for estimated pre-Christmas delivery, in UK time (GMT in December). Edit this one line to move or switch off the cutoff. */
-export const CHRISTMAS_CUTOFF = { enabled: true, date: "2026-12-14", time: "16:00" } as const;
+export const CHRISTMAS_CUTOFF = { enabled: false, date: "2026-12-14", time: "16:00" } as const;
 
 function cutoffLabel({ date, time }: { date: string; time: string }): string {
   const [hours, minutes] = time.split(":").map(Number);

@@ -33,6 +33,13 @@ def festive_names():
     return re.findall(r'name: "([^"]+)",\s*collection: "festive"', source)
 
 
+def cutoff_enabled():
+    """Whether pre-Christmas cutoff copy is enabled in pets-shop.ts."""
+    source = (ROOT / "src/data/pets-shop.ts").read_text()
+    match = re.search(r"export const CHRISTMAS_CUTOFF\s*=\s*\{\s*enabled:\s*(true|false)", source)
+    return bool(match and match.group(1) == "true")
+
+
 def wait_for_port(port, server, timeout=60):
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -110,7 +117,12 @@ def run(base, out):
         festive = page.locator("#festive-collection-panel")
         festive.scroll_into_view_if_needed()
         expect(festive.get_by_role("heading", name="Festive")).to_be_visible()
-        expect(festive.get_by_text(CUTOFF)).to_be_visible()
+        has_cutoff = cutoff_enabled()
+        if has_cutoff:
+            expect(festive.get_by_text(CUTOFF)).to_be_visible()
+        else:
+            expect(page.get_by_text(CUTOFF)).to_have_count(0)
+            expect(page.get_by_text("will it arrive for Christmas")).to_have_count(0)
         names = festive_names()
         if len(names) < 1:
             failures.append("No Festive designs in the catalog")
@@ -159,7 +171,10 @@ def run(base, out):
         expect(bag.get_by_text("Items subtotal (inc. 20% UK VAT)").locator("xpath=..")).to_contain_text("£1,264")
         expect(bag.get_by_text("Pet-name personalisation included above").locator("xpath=..")).to_contain_text("+£130")
         expect(bag.get_by_text("Total (inc. VAT)").locator("xpath=..")).to_contain_text("£1,264")
-        expect(bag.get_by_text(CUTOFF)).to_be_visible()
+        if has_cutoff:
+            expect(bag.get_by_text(CUTOFF)).to_be_visible()
+        else:
+            expect(bag.get_by_text(CUTOFF)).to_have_count(0)
         submit = bag.get_by_role("button", name="Proceed to secure checkout")
         expect(submit).to_be_disabled()
         bag.screenshot(path=str(out / "05-desktop-bag-before-consent.png"))
@@ -257,7 +272,10 @@ def run(base, out):
             failures.append(f"Mobile page scrolls sideways: scrollWidth {width}")
         cta.tap()
         festive = page.locator("#festive-collection-panel")
-        expect(festive.get_by_text(CUTOFF)).to_be_visible()
+        if has_cutoff:
+            expect(festive.get_by_text(CUTOFF)).to_be_visible()
+        else:
+            expect(festive.get_by_text(CUTOFF)).to_have_count(0)
         festive_form = festive.locator("form")
         festive_form.scroll_into_view_if_needed()
         festive_form.get_by_role("button", name="Add pet’s name (+£65)").click()

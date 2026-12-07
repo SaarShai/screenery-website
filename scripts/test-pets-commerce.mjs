@@ -66,8 +66,8 @@ delete process.env.VERCEL_ENV;
 process.env.NODE_ENV = "development";
 
 await test("the Christmas cutoff copy comes from one constant", () => {
-  assert.deepEqual({ ...CHRISTMAS_CUTOFF }, { enabled: true, date: "2026-12-14", time: "16:00" });
-  assert.equal(SHOP_COPY.christmasCutoffNote, "Order by Monday 14 December, 4pm UK time for estimated pre-Christmas mainland Great Britain delivery.");
+  assert.deepEqual({ ...CHRISTMAS_CUTOFF }, { enabled: false, date: "2026-12-14", time: "16:00" });
+  assert.equal(SHOP_COPY.christmasCutoffNote, "");
 });
 
 await test("Stripe HMAC allows rotated signatures and rejects tampering, stale and future replays", () => {
