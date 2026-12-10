@@ -93,6 +93,57 @@ img {
 }
 .font-display { font-family: var(--font-display), Georgia, serif; }
 
+/*
+ * Matched fallbacks for text the next/font fallback doesn't fit. While the web fonts load (seconds on
+ * a slow connection), the fallback must break lines and size boxes like the real font, or the hero
+ * reflows when the font swaps in. Next's generic fallbacks are tuned to small mixed-case text, but
+ * Fraunces narrows as its optical size grows (1.14x Times at 44px, 1.02x at 80px), and Inter's
+ * capitals are narrower than its lowercase (about 0.98–0.99x Arial). size-adjust = real width / fallback width, measured in
+ * Chrome on the hero text at each heading size; the hero h1 is clamp(44px, 5.5vw, 80px), so each
+ * viewport band picks the face measured for its size. ascent/descent keep the real font's
+ * 0.978 / 0.255 em (Fraunces) and 0.969 / 0.241 em (Inter).
+ */
+@font-face { font-family: "Fraunces Display Fallback 44"; src: local("Times New Roman"), local("TimesNewRomanPSMT"); font-style: normal; font-weight: 100 900; size-adjust: 113.73%; ascent-override: 85.99%; descent-override: 22.42%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 44"; src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"); font-style: italic; font-weight: 100 900; size-adjust: 110.25%; ascent-override: 88.71%; descent-override: 23.13%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 47"; src: local("Times New Roman"), local("TimesNewRomanPSMT"); font-style: normal; font-weight: 100 900; size-adjust: 113.29%; ascent-override: 86.33%; descent-override: 22.51%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 47"; src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"); font-style: italic; font-weight: 100 900; size-adjust: 109.74%; ascent-override: 89.12%; descent-override: 23.24%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 53"; src: local("Times New Roman"), local("TimesNewRomanPSMT"); font-style: normal; font-weight: 100 900; size-adjust: 111.94%; ascent-override: 87.37%; descent-override: 22.78%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 53"; src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"); font-style: italic; font-weight: 100 900; size-adjust: 108.20%; ascent-override: 90.38%; descent-override: 23.57%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 59"; src: local("Times New Roman"), local("TimesNewRomanPSMT"); font-style: normal; font-weight: 100 900; size-adjust: 110.50%; ascent-override: 88.51%; descent-override: 23.08%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 59"; src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"); font-style: italic; font-weight: 100 900; size-adjust: 106.56%; ascent-override: 91.78%; descent-override: 23.93%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 65"; src: local("Times New Roman"), local("TimesNewRomanPSMT"); font-style: normal; font-weight: 100 900; size-adjust: 109.06%; ascent-override: 89.68%; descent-override: 23.38%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 65"; src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"); font-style: italic; font-weight: 100 900; size-adjust: 104.92%; ascent-override: 93.22%; descent-override: 24.30%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 70"; src: local("Times New Roman"), local("TimesNewRomanPSMT"); font-style: normal; font-weight: 100 900; size-adjust: 107.87%; ascent-override: 90.67%; descent-override: 23.64%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 70"; src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"); font-style: italic; font-weight: 100 900; size-adjust: 103.55%; ascent-override: 94.45%; descent-override: 24.63%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 74"; src: local("Times New Roman"), local("TimesNewRomanPSMT"); font-style: normal; font-weight: 100 900; size-adjust: 106.06%; ascent-override: 92.22%; descent-override: 24.04%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 74"; src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"); font-style: italic; font-weight: 100 900; size-adjust: 101.48%; ascent-override: 96.37%; descent-override: 25.13%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 77"; src: local("Times New Roman"), local("TimesNewRomanPSMT"); font-style: normal; font-weight: 100 900; size-adjust: 104.04%; ascent-override: 94.00%; descent-override: 24.51%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 77"; src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"); font-style: italic; font-weight: 100 900; size-adjust: 99.19%; ascent-override: 98.60%; descent-override: 25.71%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 79"; src: local("Times New Roman"), local("TimesNewRomanPSMT"); font-style: normal; font-weight: 100 900; size-adjust: 102.69%; ascent-override: 95.24%; descent-override: 24.83%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 79"; src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"); font-style: italic; font-weight: 100 900; size-adjust: 97.64%; ascent-override: 100.16%; descent-override: 26.12%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 80"; src: local("Times New Roman"), local("TimesNewRomanPSMT"); font-style: normal; font-weight: 100 900; size-adjust: 102.01%; ascent-override: 95.87%; descent-override: 25.00%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Display Fallback 80"; src: local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"); font-style: italic; font-weight: 100 900; size-adjust: 96.87%; ascent-override: 100.96%; descent-override: 26.32%; line-gap-override: 0%; }
+.fallback-display { --display-fallback: "Fraunces Display Fallback 44"; }
+@media (min-width: 800px) { .fallback-display { --display-fallback: "Fraunces Display Fallback 47"; } }
+@media (min-width: 909px) { .fallback-display { --display-fallback: "Fraunces Display Fallback 53"; } }
+@media (min-width: 1018px) { .fallback-display { --display-fallback: "Fraunces Display Fallback 59"; } }
+@media (min-width: 1127px) { .fallback-display { --display-fallback: "Fraunces Display Fallback 65"; } }
+@media (min-width: 1236px) { .fallback-display { --display-fallback: "Fraunces Display Fallback 70"; } }
+@media (min-width: 1309px) { .fallback-display { --display-fallback: "Fraunces Display Fallback 74"; } }
+@media (min-width: 1382px) { .fallback-display { --display-fallback: "Fraunces Display Fallback 77"; } }
+@media (min-width: 1418px) { .fallback-display { --display-fallback: "Fraunces Display Fallback 79"; } }
+@media (min-width: 1455px) { .fallback-display { --display-fallback: "Fraunces Display Fallback 80"; } }
+@font-face { font-family: "Inter Caps Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 100 900; size-adjust: 98.4%; ascent-override: 98.46%; descent-override: 24.51%; line-gap-override: 0%; }
+@font-face { font-family: "Inter Caps Fallback CTA"; src: local("Arial"), local("ArialMT"); font-weight: 100 900; size-adjust: 99.5%; ascent-override: 97.37%; descent-override: 24.24%; line-gap-override: 0%; }
+@font-face { font-family: "Inter Light Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 100 900; size-adjust: 104.88%; ascent-override: 92.37%; descent-override: 23.00%; line-gap-override: 0%; }
+/* --font-*-face: the web font's own family name, without Next's generic fallback (set in layout.tsx) */
+.fallback-display { font-family: var(--font-display-face), var(--display-fallback), Georgia, serif; }
+.fallback-caps { font-family: var(--font-body-face), "Inter Caps Fallback", Arial, sans-serif; }
+/* The hero intro is light (300) Inter, narrower than the regular weight the generic fallback fits */
+.fallback-light { font-family: var(--font-body-face), "Inter Light Fallback", Arial, sans-serif; }
+/* The hero buttons' words run wider in Arial than the nav's: their own measured face */
+.fallback-caps-cta { font-family: var(--font-body-face), "Inter Caps Fallback CTA", Arial, sans-serif; }
+
 /* Festive special button: a soft glow and slight swell, like a fairy light */
 @keyframes festive-pulse {
   0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(178, 58, 58, 0)); }

@@ -18,6 +18,7 @@ export type Section = {
   slug: string;
   name: string;
   subtitle?: string; // one line under the section name
+  moq?: string; // minimum order, shown next to the section name
   items: Design[];
   moreCities?: { city: string; note: string; image: Img }[];
 };
@@ -62,11 +63,11 @@ export const sections: Section[] = [
     name: "Bedwrappers",
     subtitle: "Around every bed. Single and double sizes, panels 75 cm high.",
     items: [
-      design("bedwrappers", "marine", "Marine Life", "Single bed", "Whales, turtles and coral.", ["In a suite", "", ""], "From £950"),
-      design("bedwrappers", "chinese-dragon", "Chinese Dragon", "Lunar New Year", "A red and gold dragon curls around the bed.", ["In a suite", "", ""], "From £950"),
-      design("bedwrappers", "arabian-nights", "Arabian Nights", "Ramadan and Eid", "Domes, arches and lanterns around the bed.", ["In a suite", "", ""], "From £950"),
-      design("bedwrappers", "alebrijes", "Alebrijes", "Mexican folk art", "Winged cats, jaguars and dragons in bright folk-art colours.", ["In a suite", "", ""], "From £950"),
-      design("bedwrappers", "twin-room", "Twin room", "Meadow and autumn", "A lamb in a clover meadow and a fox in autumn leaves, one for each bed.", ["In a twin room", "", ""], "From £950"),
+      design("bedwrappers", "marine", "Marine Life", "Single bed", "Whales, turtles and coral.", ["In a suite", "", ""], "From £1,345"),
+      design("bedwrappers", "chinese-dragon", "Chinese Dragon", "Lunar New Year", "A red and gold dragon curls around the bed.", ["In a suite", "", ""], "From £1,345"),
+      design("bedwrappers", "arabian-nights", "Arabian Nights", "Ramadan and Eid", "Domes, arches and lanterns around the bed.", ["In a suite", "", ""], "From £1,345"),
+      design("bedwrappers", "alebrijes", "Alebrijes", "Mexican folk art", "Winged cats, jaguars and dragons in bright folk-art colours.", ["In a suite", "", ""], "From £1,345"),
+      design("bedwrappers", "twin-room", "Twin room", "Meadow and autumn", "A lamb in a clover meadow and a fox in autumn leaves, one for each bed.", ["In a twin room", "", ""], "From £1,345"),
     ],
   },
   {
@@ -82,24 +83,26 @@ export const sections: Section[] = [
   },
   {
     slug: "standard",
+    moq: "No MOQ",
     name: "2027 Collection",
     items: [
-      design("standard", "castle", "Castle", "Standard edition", "A fortress of imagination stands tall. Perfect for kids who believe every room should come with a throne.", ["Front", "Back", "In a room"], "From £1,250"),
+      design("standard", "castle", "Castle", "Standard edition", "A fortress of imagination stands tall. Perfect for kids who believe every room should come with a throne.", ["Front", "Back", "In a room"], "From £1,150"),
       design("standard", "gingerbread", "Gingerbread House", "Festive edition", "The most delicious way to celebrate the festive season, with no sticky fingers or biscuit crumbs. Candy canes, pine trees and snowflakes around a cosy cabin with a double door.", ["With children", "", ""], "From £1,150"),
       design("standard", "birthday", "Birthday", "Celebration time", "An explosion of colour and fun for a birthday surprise. No glitter or confetti needed.", ST, "From £995"),
       design("standard", "marine", "Marine Life", "Underwater kingdom", "Whales, dolphins, sea turtles and coral gardens: the wonders of the sea on dry land.", ["Studio", "By the pool", ""], "From £1,050"),
       design("standard", "princess", "Princess Palace", "Fairytale magic", "For children who dream of glass slippers and enchanted forests.", ["Front", "Back", "In a suite"], "From £995"),
       design("standard", "space", "Spaceship", "Mission control", "For children who dream of touching the stars. Sends space adventurers zooming into orbit.", ["Front", "Back", "In a room"], "From £995"),
-      design("standard", "reading", "Reading Corner", "Storybook retreat", "After a long day of travel, the young ones need a cosy moment to relax.", ["Studio", "", "In a room"], "From £1,050"),
-      design("standard", "arabian", "Arabian Nights", "Luxe edition", "Shimmering palaces, starlit deserts and treasures untold. No lamp-rubbing required.", ["Front", "Angled", "In a room"], "From £1,350"),
+      design("standard", "reading", "Reading Corner", "Storybook retreat", "After a long day of travel, the young ones need a cosy moment to relax.", ["Studio", "", "In a room"], "From £1,250"),
+      design("standard", "arabian", "Arabian Nights", "Luxe edition", "Shimmering palaces, starlit deserts and treasures untold. No lamp-rubbing required.", ["Front", "Angled", "In a room"], "From £1,395"),
       design("standard", "cafe", "Kids Cafe", "Sweet delights", "Every day is opening day at the sweetest spot in town.", ["Front", "Back", "In a hotel restaurant"], "From £1,250"),
       design("standard", "police", "Police Station", "On patrol", "Blue lights, a patrol car and a lookout tower. Little officers keep the suite safe and sound.", ["With a cadet", "", "In a hotel suite"], "From £1,250"),
       design("standard", "fire-station", "Fire Station", "To the rescue", "A red fire engine, a bell tower and big arched doors. Ready for the next call-out, siren optional.", ["Two firefighters", "", "In a hotel suite"], "From £1,250"),
-      design("standard", "hospital", "Hospital", "Little doctors", "An emergency bay with its ambulance, a rooftop helipad and a park bench for recovering teddies.", ["Studio", "", "In a room"], "From £1,250"),
+      design("standard", "hospital", "Hospital", "Little doctors", "An emergency bay with its ambulance, a rooftop helipad and a park bench for recovering teddies.", ["Studio", "", "In a room"], "From £1,050"),
     ],
   },
   {
     slug: "bespoke",
+    moq: "MOQ 3+ units per design",
     name: "Bespoke",
     subtitle: "Order a design made only for your hotel: your theme, artwork, colours, sizes and branding.",
     items: [
@@ -112,6 +115,7 @@ export const sections: Section[] = [
   },
   {
     slug: "cities",
+    moq: "MOQ 3+ units per design",
     name: "Bespoke City Skylines",
     items: [
       design("cities", "london", "London", "Skyline", "Big Ben, the Shard and Tower Bridge, with a window to peek through.", ["Raffles London edition", "In a suite", "With the bus"], "From £1,250"),
