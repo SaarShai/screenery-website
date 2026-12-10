@@ -10,10 +10,10 @@ import { details, certs } from "@/data/details";
 const bitter = Bitter({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-bitter" });
 const poppins = Poppins({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-poppins" });
 
-const title = "Ramadan & Eid Collection — Screenery™";
+const title = "Ramadan & Eid 2027 Collection — Screenery™";
 const description =
-  "An enchanting Ramadan & Eid sanctuary, set up within minutes. Hand-illustrated Modular Room Dividers, Bed Wrappers, Walk-in Play Pods and accessory sets in printed recyclable felt for hotel suites, lobbies and Iftar dining.";
-const shareImage = { url: "/ramadan/cover-hero.jpg", width: 1536, height: 1024, alt: "Screenery Ramadan & Eid Collection in a luxury hotel suite" };
+  "An enchanting Ramadan & Eid 2027 sanctuary, set up within minutes. Hand-illustrated Modular Room Dividers, Bed Wrappers, Walk-in Play Pods and accessory sets in printed recyclable felt for hotel suites, lobbies and Iftar dining.";
+const shareImage = { url: "/ramadan/cover-hero.jpg", width: 1536, height: 1024, alt: "Screenery Ramadan & Eid 2027 Collection in a luxury hotel suite" };
 
 export const metadata: Metadata = {
   title,
@@ -32,6 +32,7 @@ type Item = {
   dims: React.ReactNode;
   price: React.ReactNode;
   bundle?: string;
+  inset?: { img: string; alt: string; cap: string };
 };
 
 const Sep = () => <span className="mx-2 text-[#b9b3a6]">|</span>;
@@ -234,11 +235,33 @@ const sections: Section[] = [
         img: "/ramadan/06-royal-courtyard.jpg",
         copy:
           "A grand emerald-teal and ivory palace pavilion inspired by Andalusian and Persian courtyards. Children step through the scalloped archway into an illustrated interior garden — a signature centrepiece for lobbies, kids clubs and family celebrations.",
+        inset: { img: "/ramadan/06-royal-courtyard-interior.jpg", alt: "Royal Courtyard Pod interior: a printed Andalusian garden", cap: "Sunlit Andalusian interior" },
         dims: (
           <>
-            <b>Width</b> 230 cm · <b>Depth</b> 252 cm · <b>Height</b> 152 cm
+            <b>Width</b> 230 cm · <b>Depth</b> 252 cm · <b>Height</b> 154 cm
             <br />
             8 double-sided walls + 16 printed connectors · Open floor (sits directly on your carpet or rug)
+          </>
+        ),
+        price: (
+          <p>
+            <b>Price</b> <P gbp="£2,450" usd="$3,050" eur="€2,795" />
+          </p>
+        ),
+      },
+      {
+        n: "08",
+        kicker: "Walk-in play pod",
+        title: "Moon-watcher Tower",
+        img: "/ramadan/moon-watcher-tower.webp",
+        copy:
+          "A stepped celestial observatory crowned with midnight-blue constellations and gilded astrolabes. Children step through the crescent-medallion door into a wrap-around planetarium for evening stories and moon-sighting.",
+        inset: { img: "/ramadan/moon-watcher-interior.webp", alt: "Moon-watcher Tower interior: printed star charts and astrolabe panels", cap: "Midnight planetarium interior" },
+        dims: (
+          <>
+            <b>Width</b> 230 cm · <b>Depth</b> 252 cm · <b>Height</b> up to 154 cm
+            <br />
+            8 double-sided stepped walls + 16 printed connectors · Open floor (sits directly on your carpet or rug)
           </>
         ),
         price: (
@@ -256,7 +279,7 @@ const sections: Section[] = [
     sub: "Freestanding slotted felt figures and lanterns — pair with any Divider as part of our Eid Bundle (£1,495) or style as standalone welcome vignettes.",
     items: [
       {
-        n: "08",
+        n: "09",
         kicker: "Accessories",
         title: "Moon & Lanterns Set",
         img: "/ramadan/04-moon-lanterns.jpg",
@@ -270,7 +293,7 @@ const sections: Section[] = [
         ),
       },
       {
-        n: "09",
+        n: "10",
         kicker: "Accessories",
         title: "Desert Caravan Friends",
         img: "/ramadan/10-desert-caravan-friends.jpg",
@@ -343,7 +366,7 @@ export default function RamadanPage() {
             />
           </div>
           <div className="lg:col-start-2 lg:row-start-1">
-            <p className={kicker}>Ramadan &amp; Eid Collection</p>
+            <p className={kicker}>Ramadan &amp; Eid 2027 Collection</p>
             <h1 className="font-[family-name:var(--font-bitter)] font-normal text-[28px] md:text-[34px] leading-[1.1] mt-2">
               A Ramadan &amp; Eid sanctuary, set up within minutes.
             </h1>
@@ -393,17 +416,44 @@ export default function RamadanPage() {
                   </p>
                   <h3 className="font-[family-name:var(--font-bitter)] font-normal text-[21px] md:text-[23px] leading-tight mt-1">{it.title}</h3>
                   <p className="mt-2 text-[13px] leading-[1.6] text-[#3f3b35]">{it.copy}</p>
+                  {it.inset && (
+                    <figure className="mt-3.5 grid grid-cols-[112px_1fr] gap-3 items-center">
+                      <div className="relative aspect-[3/2] overflow-hidden rounded-[4px]">
+                        <Image src={it.inset.img} alt={it.inset.alt} fill sizes="112px" className="object-cover" />
+                      </div>
+                      <figcaption className="text-[9.5px] tracking-[0.18em] uppercase text-[#6f695e]">{it.inset.cap}</figcaption>
+                    </figure>
+                  )}
                   <div className={`${rule} mt-3.5 pt-2.5 text-[11.5px] leading-[1.65] text-[#6f695e] [&_b]:font-medium [&_b]:text-[#1f1d1a]`}>{it.dims}</div>
                   <div className={`${rule} mt-auto pt-2.5 text-[12px] leading-[1.65] [&_b]:font-medium`}>{it.price}</div>
                   <div className="mt-2.5 flex flex-wrap gap-x-5 text-[12.5px]">
-                    <FestiveEnquire name={`Ramadan: ${it.title}`}>Enquire about {it.title}</FestiveEnquire>
-                    {it.bundle && <FestiveEnquire name={`Ramadan: ${it.bundle}`}>Enquire about the Eid Bundle</FestiveEnquire>}
+                    <FestiveEnquire name={`Ramadan & Eid 2027: ${it.title}`}>Enquire about {it.title}</FestiveEnquire>
+                    {it.bundle && <FestiveEnquire name={`Ramadan & Eid 2027: ${it.bundle}`}>Enquire about the Eid Bundle</FestiveEnquire>}
                   </div>
                 </article>
               ))}
             </div>
           </div>
         ))}
+      </section>
+
+      {/* Venue */}
+      <section id="venues" className="bg-[#efe9dd] border-y border-[#e6e0d4] scroll-mt-14">
+        <div className="mx-auto max-w-5xl px-5 md:px-8 py-10 md:py-14 grid gap-6 md:grid-cols-[1fr_1.2fr] md:gap-10 md:items-center">
+          <div>
+            <p className={kicker}>In your venue</p>
+            <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[24px] md:text-[29px] leading-tight mt-1">From the lobby to the iftar table.</h2>
+            <p className="mt-1.5 text-[13px] leading-[1.6] text-[#6f695e]">
+              Each piece stands on its own feet. Nothing is fixed to walls or floors, so you can move it between spaces through the season.
+            </p>
+          </div>
+          <figure>
+            <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
+              <Image src="/ramadan/venue-suite.jpg" alt="Lantern Majlis Play Pod in a family suite, with children reading inside" fill sizes="(min-width:768px) 520px, 100vw" quality={90} className="object-cover" />
+            </div>
+            <figcaption className="mt-2 text-[9.5px] tracking-[0.2em] uppercase text-[#6f695e]">Family suite</figcaption>
+          </figure>
+        </div>
       </section>
 
       {/* Bespoke */}
@@ -431,7 +481,7 @@ export default function RamadanPage() {
             </div>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-4 text-[12.5px]">
-            <FestiveEnquire name="Ramadan Bespoke Design">Enquire about a bespoke design</FestiveEnquire>
+            <FestiveEnquire name="Ramadan & Eid 2027 Bespoke Design">Enquire about a bespoke design</FestiveEnquire>
             <a
               href="/ramadan/Ramadan-Eid-Screenery-Catalogue-2026.pdf"
               download
@@ -484,7 +534,7 @@ export default function RamadanPage() {
               <h3 className="font-medium text-[12px] text-[#1f1d1a]">Contact</h3>
               <p className="text-[12px] leading-[1.65] text-[#3f3b35] mt-1">
                 Screenery™ by Wanderland ·{" "}
-                <a href="mailto:alicia@wanderland.london" className="underline underline-offset-2 hover:text-[#1D5B5C]">
+                <a href="mailto:alicia@wanderland.london?subject=Ramadan%20%26%20Eid%202027%20enquiry" className="underline underline-offset-2 hover:text-[#1D5B5C]">
                   alicia@wanderland.london
                 </a>
               </p>
