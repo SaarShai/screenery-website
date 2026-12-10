@@ -81,12 +81,12 @@ const sections: Section[] = [
               <b>Price</b> <P gbp="£1,150" usd="$1,615" eur="€1,415" />
             </p>
             <p className="text-[#6f695e] text-[0.92em]">
-              Additional panel: <P gbp="£350" usd="$450" eur="€395" /> (each)
+              Additional panel: <P gbp="£350" usd="$495" eur="€435" /> (each)
             </p>
             <p className="mt-3">
               <b>Eid Bundle</b>{" "}
               <span className="text-[#6f695e] text-[0.92em]">(Any 3-panel Divider + choice of Accessories Set)</span>{" "}
-              <P gbp="£1,495" usd="$1,895" eur="€1,725" />
+              <P gbp="£1,495" usd="$2,095" eur="€1,845" />
             </p>
           </>
         ),
@@ -112,7 +112,7 @@ const sections: Section[] = [
               <b>Price</b> <P gbp="£1,150" usd="$1,615" eur="€1,415" />
             </p>
             <p className="text-[#6f695e] text-[0.92em]">
-              Additional panel: <P gbp="£350" usd="$450" eur="€395" /> (each)
+              Additional panel: <P gbp="£350" usd="$495" eur="€435" /> (each)
             </p>
           </>
         ),
@@ -137,7 +137,7 @@ const sections: Section[] = [
               <b>Price</b> <P gbp="£1,150" usd="$1,615" eur="€1,415" />
             </p>
             <p className="text-[#6f695e] text-[0.92em]">
-              Additional panel: <P gbp="£350" usd="$450" eur="€395" /> (each)
+              Additional panel: <P gbp="£350" usd="$495" eur="€435" /> (each)
             </p>
           </>
         ),
@@ -224,7 +224,7 @@ const sections: Section[] = [
         ),
         price: (
           <p>
-            <b>Price</b> <P gbp="£2,450" usd="$3,050" eur="€2,795" />
+            <b>Price</b> <P gbp="£2,450" usd="$3,445" eur="€3,025" />
           </p>
         ),
       },
@@ -245,7 +245,7 @@ const sections: Section[] = [
         ),
         price: (
           <p>
-            <b>Price</b> <P gbp="£2,450" usd="$3,050" eur="€2,795" />
+            <b>Price</b> <P gbp="£2,450" usd="$3,445" eur="€3,025" />
           </p>
         ),
       },
@@ -266,7 +266,7 @@ const sections: Section[] = [
         ),
         price: (
           <p>
-            <b>Price</b> <P gbp="£2,450" usd="$3,050" eur="€2,795" />
+            <b>Price</b> <P gbp="£2,450" usd="$3,445" eur="€3,025" />
           </p>
         ),
       },
@@ -288,7 +288,7 @@ const sections: Section[] = [
         dims: <>Sold as a 4-piece freestanding set (Crescent Moon 85 × 85 cm + 3 graduated lanterns)</>,
         price: (
           <p>
-            <b>Price</b> <P gbp="£495" usd="$595" eur="€575" />
+            <b>Price</b> <P gbp="£495" usd="$695" eur="€610" />
           </p>
         ),
       },
@@ -302,7 +302,7 @@ const sections: Section[] = [
         dims: <>Sold as a freestanding character &amp; palm accessories set on slotted feet</>,
         price: (
           <p>
-            <b>Price</b> <P gbp="£495" usd="$595" eur="€575" />
+            <b>Price</b> <P gbp="£495" usd="$695" eur="€610" />
           </p>
         ),
       },
