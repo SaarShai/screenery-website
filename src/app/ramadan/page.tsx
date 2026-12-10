@@ -259,7 +259,7 @@ const sections: Section[] = [
         inset: { img: "/ramadan/moon-watcher-interior.webp", alt: "Moon-watcher Tower interior: printed star charts and astrolabe panels", cap: "Midnight planetarium interior" },
         dims: (
           <>
-            <b>Width</b> 230 cm · <b>Depth</b> 252 cm · <b>Height</b> 154 cm
+            <b>Width</b> 230 cm · <b>Depth</b> 252 cm · <b>Height</b> up to 154 cm
             <br />
             8 double-sided stepped walls + 16 printed connectors · Open floor (sits directly on your carpet or rug)
           </>
@@ -308,11 +308,6 @@ const sections: Section[] = [
       },
     ],
   },
-];
-
-const venues = [
-  { img: "/ramadan/venue-lounge.jpg", alt: "Lantern Majlis Play Pod beside an iftar buffet in a hotel restaurant", cap: "Iftar dining & family lounge" },
-  { img: "/ramadan/venue-suite.jpg", alt: "Lantern Majlis Play Pod in a family suite, with children reading inside", cap: "Family suite" },
 ];
 
 const info = [
@@ -442,24 +437,22 @@ export default function RamadanPage() {
         ))}
       </section>
 
-      {/* Venue gallery */}
+      {/* Venue */}
       <section id="venues" className="bg-[#efe9dd] border-y border-[#e6e0d4] scroll-mt-14">
-        <div className="mx-auto max-w-5xl px-5 md:px-8 py-10 md:py-14">
-          <p className={kicker}>In your venue</p>
-          <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[24px] md:text-[29px] leading-tight mt-1">From the lobby to the iftar table.</h2>
-          <p className="mt-1.5 text-[13px] leading-[1.6] text-[#6f695e] max-w-2xl">
-            Each piece stands on its own feet. Nothing is fixed to walls or floors, so you can move it between spaces through the season.
-          </p>
-          <div className="mt-6 grid gap-5 md:grid-cols-2">
-            {venues.map((v) => (
-              <figure key={v.img}>
-                <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
-                  <Image src={v.img} alt={v.alt} fill sizes="(min-width:768px) 480px, 100vw" quality={90} className="object-cover" />
-                </div>
-                <figcaption className="mt-2 text-[9.5px] tracking-[0.2em] uppercase text-[#6f695e]">{v.cap}</figcaption>
-              </figure>
-            ))}
+        <div className="mx-auto max-w-5xl px-5 md:px-8 py-10 md:py-14 grid gap-6 md:grid-cols-[1fr_1.2fr] md:gap-10 md:items-center">
+          <div>
+            <p className={kicker}>In your venue</p>
+            <h2 className="font-[family-name:var(--font-bitter)] font-normal text-[24px] md:text-[29px] leading-tight mt-1">From the lobby to the iftar table.</h2>
+            <p className="mt-1.5 text-[13px] leading-[1.6] text-[#6f695e]">
+              Each piece stands on its own feet. Nothing is fixed to walls or floors, so you can move it between spaces through the season.
+            </p>
           </div>
+          <figure>
+            <div className="relative aspect-[3/2] overflow-hidden rounded-[6px]">
+              <Image src="/ramadan/venue-suite.jpg" alt="Lantern Majlis Play Pod in a family suite, with children reading inside" fill sizes="(min-width:768px) 520px, 100vw" quality={90} className="object-cover" />
+            </div>
+            <figcaption className="mt-2 text-[9.5px] tracking-[0.2em] uppercase text-[#6f695e]">Family suite</figcaption>
+          </figure>
         </div>
       </section>
 
