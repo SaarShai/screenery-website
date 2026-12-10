@@ -238,7 +238,7 @@ const sections: Section[] = [
         inset: { img: "/ramadan/06-royal-courtyard-interior.jpg", alt: "Royal Courtyard Pod interior: a printed Andalusian garden", cap: "Sunlit Andalusian interior" },
         dims: (
           <>
-            <b>Width</b> 230 cm · <b>Depth</b> 252 cm · <b>Height</b> 152 cm
+            <b>Width</b> 230 cm · <b>Depth</b> 252 cm · <b>Height</b> 154 cm
             <br />
             8 double-sided walls + 16 printed connectors · Open floor (sits directly on your carpet or rug)
           </>
