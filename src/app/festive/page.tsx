@@ -103,10 +103,10 @@ const items: Item[] = [
     price: (
       <>
         <p>
-          <b>Single</b> <P gbp="£1,250" usd="$1,755" eur="€1,535" />
+          <b>Single</b> <P gbp="£1,345" usd="$1,895" eur="€1,670" />
         </p>
         <p>
-          <b>Double</b> <P gbp="£1,550" usd="$2,175" eur="€1,905" />
+          <b>Double</b> <P gbp="£1,695" usd="$2,385" eur="€2,090" />
         </p>
       </>
     ),
@@ -185,9 +185,17 @@ const items: Item[] = [
   },
 ];
 
-const info = [
+const info: { h: string; p: React.ReactNode[] }[] = [
   ...details,
-  { h: "Ordering", p: ["Prices as listed; bespoke themes, colours and artwork on request. Christmas lead time 4–6 weeks; delivery on enquiry."] },
+  {
+    h: "Ordering",
+    p: [
+      "Prices as listed; bespoke themes, colours and artwork on request. Christmas lead time 4–6 weeks; delivery on enquiry.",
+      <>
+        <b className="font-medium text-[#1f1d1a]">Bespoke design</b> from <P gbp="£1,350" usd="$1,895" eur="€1,680" />
+      </>,
+    ],
+  },
 ];
 
 const kicker = "font-[family-name:var(--font-poppins)] text-[11px] tracking-[0.28em] uppercase text-[#b23a3a] font-medium";
