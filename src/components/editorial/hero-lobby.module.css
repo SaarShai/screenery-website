@@ -1,0 +1,58 @@
+/* Layered lobby hero. Every layer is the same 5:4 canvas with the same crop, so at rest they
+   line up exactly; only transform moves them. A small shared scale gives the overscan the
+   scroll and pointer travel need, so no layer edge ever shows. */
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #e9e1d4;
+  view-timeline-name: --hero-lobby;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.04);
+}
+
+.far { --depth: 4; }
+.mid { --depth: 8; }
+.product { --depth: 12; }
+.near { --depth: 22; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Scroll: as the hero leaves the view the room lags behind and the leaves pass in front. */
+  @supports (animation-timeline: view()) {
+    .layer {
+      animation: linear both;
+      animation-timeline: --hero-lobby;
+      animation-range: exit 0% exit 100%;
+      will-change: transform;
+    }
+    .far { animation-name: hero-lobby-far; }
+    .mid { animation-name: hero-lobby-mid; }
+    .product { animation-name: hero-lobby-product; }
+    .near { animation-name: hero-lobby-near; }
+  }
+
+  /* Pointer: a slow drift by depth, fine pointers only. */
+  @media (hover: hover) and (pointer: fine) {
+    .layer {
+      translate: calc(var(--px, 0) * var(--depth) * -1px) calc(var(--py, 0) * var(--depth) * -0.6px);
+      transition: translate 900ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+}
+
+@keyframes hero-lobby-far {
+  to { transform: translate3d(0, 9%, 0) scale(1.04); }
+}
+@keyframes hero-lobby-mid {
+  to { transform: translate3d(0, 6%, 0) scale(1.05); }
+}
+@keyframes hero-lobby-product {
+  to { transform: translate3d(0, 3%, 0) scale(1.06); }
+}
+@keyframes hero-lobby-near {
+  to { transform: translate3d(-2%, -2%, 0) scale(1.16); }
+}
