@@ -18,6 +18,11 @@ export default function Catalogue() {
           <div className="relative mx-auto max-w-7xl">
             <h2 className="font-display text-[clamp(2.4rem,5vw,4rem)] leading-[1.02] tracking-[-0.02em]">
               {s.name}
+              {s.moq && (
+                <span className="ml-4 inline-block -translate-y-[0.35em] rounded-full border border-[#6f5a41] px-3 py-1.5 align-middle font-sans text-[11px] font-medium uppercase leading-none tracking-[0.12em] text-[#6f5a41]">
+                  {s.moq}
+                </span>
+              )}
             </h2>
             {s.subtitle && (
               <p className="mt-4 max-w-2xl text-[17px] font-light leading-relaxed text-[#5b574f]">{s.subtitle}</p>
