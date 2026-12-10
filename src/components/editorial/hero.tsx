@@ -1,4 +1,4 @@
-import HeroSlides from "./hero-slides";
+import HeroLobby from "./hero-lobby";
 import { StatsRibbon } from "./stats";
 import FoldingScreenMark from "@/components/folding-screen-mark";
 import { sections } from "@/data/catalog";
@@ -9,7 +9,7 @@ export default function Hero() {
       {/* Hero: split, image left, type right */}
       <section className="relative grid min-h-[100svh] grid-cols-1 pt-[var(--nav-h)] lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)_auto]">
         <div className="relative min-h-[38svh] overflow-hidden sm:min-h-[45svh] lg:col-span-7 lg:row-start-1 lg:min-h-0">
-          <HeroSlides />
+          <HeroLobby />
           {/* A soft shadow at the foot of the picture, as if the page below lies over it */}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-20 bg-gradient-to-t from-[#17150f]/50 via-[#17150f]/15 to-transparent" />
         </div>
