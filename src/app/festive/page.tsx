@@ -159,7 +159,7 @@ const items: Item[] = [
     ),
     price: (
       <p>
-        <b>Price</b> <P gbp="£1,950" usd="$2,735" eur="€2,405" />
+        <b>Price</b> <P gbp="£1,995" usd="$2,795" eur="€2,460" />
       </p>
     ),
   },
