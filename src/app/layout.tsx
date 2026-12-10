@@ -5,6 +5,9 @@ import MotionProvider from "@/components/motion-provider";
 
 const display = Fraunces({ subsets: ["latin"], axes: ["opsz", "SOFT"], variable: "--font-display" });
 const body = Inter({ subsets: ["latin"], variable: "--font-body" });
+// The web font's family name alone, for the matched fallbacks in globals.css (.fallback-display, .fallback-caps)
+const face = (f: { style: { fontFamily: string } }) => f.style.fontFamily.split(",")[0];
+const faces = { "--font-display-face": face(display), "--font-body-face": face(body) } as React.CSSProperties;
 
 const description =
   "Felt play-screens for hotels: a children's play area in minutes. Illustrated, hand-made in Britain, flat-packed when the guests check out.";
@@ -38,7 +41,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable}`} style={faces}>
       <body className="antialiased">
         <MotionProvider>{children}</MotionProvider>
       </body>

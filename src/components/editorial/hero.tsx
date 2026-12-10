@@ -20,14 +20,14 @@ export default function Hero() {
               <p className="pt-1 text-[12px] uppercase tracking-[0.2em] text-[#6f5a41]">Screenery™ — 2027 Collection</p>
               <FoldingScreenMark className="w-[clamp(86px,16vw,150px)] shrink-0" />
             </div>
-            <h1 className="font-display mt-4 sm:mt-6 text-[clamp(2.75rem,5.5vw,5rem)] leading-[0.98] tracking-[-0.02em]">
+            <h1 className="font-display fallback-display mt-4 sm:mt-6 text-[clamp(2.75rem,5.5vw,5rem)] leading-[0.98] tracking-[-0.02em]">
               Themed rooms,<br />
               <em className="font-light italic text-[#8b7355]">within minutes.</em>
             </h1>
-            <p className="mt-6 sm:mt-8 max-w-md text-[17px] leading-relaxed font-light text-[#5b574f]">
+            <p className="fallback-light mt-6 sm:mt-8 max-w-md text-[17px] leading-relaxed font-light text-[#5b574f]">
               Felt play-screens for hotels: a children&rsquo;s play area in minutes. Illustrated, <span className="whitespace-nowrap">hand-made</span> in Britain, flat-packed when the guests check out.
             </p>
-            <div className="mt-8 sm:mt-10 flex flex-wrap gap-2">
+            <div className="fallback-caps-cta mt-8 sm:mt-10 flex flex-wrap gap-2">
               <a href="/how-it-works" className="bg-[#fdc424] px-3.5 py-3 text-[11px] uppercase tracking-[0.12em] text-[#17150f] hover:bg-[#e6b020] transition-colors">How it works</a>
               <a href="#contact" className="border border-[#17150f]/30 px-3.5 py-3 text-[11px] uppercase tracking-[0.12em] hover:border-[#17150f] transition-colors">Request a quote</a>
               <a href="/festive" className="group inline-flex items-center gap-1.5 bg-[#b23a3a] px-3.5 py-3 text-[11px] font-medium uppercase tracking-[0.12em] text-white shadow-[inset_0_0_0_2px_#1f6b3a,inset_0_0_0_4px_#fff] animate-[festive-pulse_2.4s_ease-in-out_infinite] transition-colors hover:bg-[#9a2f2f] motion-reduce:animate-none">
@@ -47,7 +47,7 @@ export default function Hero() {
                     <span className="mr-4 text-[11px] tracking-[0.2em] text-[#6f5a41]">0{i + 1}</span>
                     {s.name}
                   </span>
-                  <span className="text-[11px] uppercase tracking-[0.2em] text-[#5b574f]">
+                  <span className="fallback-caps text-[11px] uppercase tracking-[0.2em] text-[#5b574f]">
                     {s.moreCities ? `${s.items.length + s.moreCities.length} cities` : `${s.items.length} ${s.items.length === 1 ? "design" : "designs"}`}
                   </span>
                 </a>
