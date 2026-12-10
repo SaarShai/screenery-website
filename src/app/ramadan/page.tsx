@@ -78,7 +78,7 @@ const sections: Section[] = [
         price: (
           <>
             <p>
-              <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
+              <b>Price</b> <P gbp="£1,150" usd="$1,615" eur="€1,415" />
             </p>
             <p className="text-[#6f695e] text-[0.92em]">
               Additional panel: <P gbp="£350" usd="$450" eur="€395" /> (each)
@@ -109,7 +109,7 @@ const sections: Section[] = [
         price: (
           <>
             <p>
-              <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
+              <b>Price</b> <P gbp="£1,150" usd="$1,615" eur="€1,415" />
             </p>
             <p className="text-[#6f695e] text-[0.92em]">
               Additional panel: <P gbp="£350" usd="$450" eur="€395" /> (each)
@@ -134,7 +134,7 @@ const sections: Section[] = [
         price: (
           <>
             <p>
-              <b>Price</b> <P gbp="£1,150" usd="$1,450" eur="€1,325" />
+              <b>Price</b> <P gbp="£1,150" usd="$1,615" eur="€1,415" />
             </p>
             <p className="text-[#6f695e] text-[0.92em]">
               Additional panel: <P gbp="£350" usd="$450" eur="€395" /> (each)
@@ -167,10 +167,10 @@ const sections: Section[] = [
         price: (
           <>
             <p>
-              <b>Single</b> <P gbp="£1,250" usd="$1,550" eur="€1,450" />
+              <b>Single</b> <P gbp="£1,345" usd="$1,895" eur="€1,670" />
             </p>
             <p>
-              <b>Double</b> <P gbp="£1,550" usd="$1,950" eur="€1,795" />
+              <b>Double</b> <P gbp="£1,695" usd="$2,385" eur="€2,090" />
             </p>
           </>
         ),
@@ -192,10 +192,10 @@ const sections: Section[] = [
         price: (
           <>
             <p>
-              <b>Single</b> <P gbp="£1,250" usd="$1,550" eur="€1,450" />
+              <b>Single</b> <P gbp="£1,345" usd="$1,895" eur="€1,670" />
             </p>
             <p>
-              <b>Double</b> <P gbp="£1,550" usd="$1,950" eur="€1,795" />
+              <b>Double</b> <P gbp="£1,695" usd="$2,385" eur="€2,090" />
             </p>
           </>
         ),
