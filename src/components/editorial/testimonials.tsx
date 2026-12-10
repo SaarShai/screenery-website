@@ -6,10 +6,10 @@ import { testimonials, type Testimonial } from "@/data/testimonials";
 /** Logos at a similar visual weight: equal ink area, capped in height and width. */
 function Logo({ logo }: { logo: Testimonial["logo"] }) {
   const aspect = logo.w / logo.h;
-  const h = Math.min(48, Math.max(14, Math.sqrt(4200 / aspect)) * (logo.scale ?? 1));
+  const h = Math.min(64, Math.max(14, Math.sqrt(4200 / aspect)) * (logo.scale ?? 1));
   const w = Math.min(180, h * aspect);
   return (
-    <div className="flex h-12 items-center">
+    <div className="flex h-16 items-center">
       <Image src={logo.src} alt={logo.alt} width={Math.round(w)} height={Math.round(w / aspect)} style={{ width: Math.round(w), height: Math.round(w / aspect) }} className="opacity-60 grayscale" />
     </div>
   );
