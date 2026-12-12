@@ -24,7 +24,7 @@ import {
 } from "@/data/pets-shop";
 import { usePrefersStill } from "@/lib/use-prefers-still";
 import { NamePlaque } from "./felt-engine-slot";
-import { field } from "./shop-details";
+import { field, shippingSurcharge } from "./shop-details";
 import styles from "./shop-carousel.module.css";
 
 const CAROUSEL_IMAGE_SIZES = "(min-width: 1280px) 550px, (min-width: 640px) 54vw, 68vw";
@@ -660,7 +660,7 @@ function CollectionRow({
                 )}
                 {sel.personalised && <span className="text-[11px] text-[#514638]">inc. {nameFee} name</span>}
               </p>
-              <p className="mt-0.5 text-[11px] text-[#6a6054]">inc. VAT · Free GB delivery</p>
+              <p className="mt-0.5 text-[11px] text-[#6a6054]">inc. VAT · {shippingSurcharge}</p>
             </div>
             <button
               type="submit"
