@@ -1,12 +1,12 @@
-export const consentKey = "screenery-cookie-consent";
-export type Consent = "essential" | "all";
+export const consentKey = "screenery-pets-consent-v2";
+export type Consent = "essential" | "analytics" | "all";
 let failedWrite: Consent | null = null;
 
 export function getConsent() {
   if (failedWrite) return failedWrite;
   try {
     const value = window.localStorage.getItem(consentKey);
-    return value === "essential" || value === "all" ? value : null;
+    return value === "essential" || value === "analytics" || value === "all" ? value : null;
   } catch {
     return null;
   }
@@ -26,5 +26,6 @@ export function clearFallback() {
 }
 
 export function measurementAllowed() {
-  return !failedWrite && getConsent() === "all";
+  const value = getConsent();
+  return !failedWrite && (value === "analytics" || value === "all");
 }

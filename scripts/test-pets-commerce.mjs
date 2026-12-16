@@ -831,3 +831,12 @@ test("shop measurement requires consent, excludes personal fields and counts eac
     else globalThis.window = original;
   }
 });
+
+test("measurement URLs exclude checkout secrets, arbitrary inputs and unconsented ad click IDs", () => {
+  const { cleanLanding } = load("lib/pets-shop/google");
+  const url = new URL("https://www.screenery.design/pets/home?session_id=cs_live_ignore&email=private@example.org&utm_term=private&utm_source=google&gclid=abc-123#private");
+  assert.equal(cleanLanding(url, false), "https://www.screenery.design/pets/home?utm_source=google");
+  assert.equal(cleanLanding(url, true), "https://www.screenery.design/pets/home?utm_source=google&gclid=abc-123");
+  url.pathname += "/order-confirmed";
+  assert.equal(cleanLanding(url, true), "https://www.screenery.design/pets/home/order-confirmed");
+});

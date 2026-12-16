@@ -37,7 +37,10 @@ export default function PetsPrivacy() {
           </section>
           <section>
             <h2>Cookies and browser storage</h2>
-            <p>Essential storage can keep your checkout working, help protect it from fraud or remember your cookie choice. Stripe’s hosted checkout can use its own essential payment and security cookies. If we use analytics or marketing cookies on the shop, they are off unless you opt in. You can change or withdraw your choice through the shop’s cookie settings. You can also clear stored cookies and site data in your browser.</p>
+            <p>Essential storage can keep your checkout working, help protect it from fraud or remember your cookie choice. Stripe’s hosted checkout can use its own essential payment and security cookies. Optional measurement is off until you agree.</p>
+            <p className="mt-3">Analytics only lets Google Analytics measure visits, campaign sources, items added to your bag, checkout starts and purchases. Google receives browser and device information, cookie identifiers, product names, quantities, prices and a coded transaction identifier. We do not send your contact details, pet names or delivery notes to Analytics.</p>
+            <p className="mt-3">Allow all cookies also lets Google use advertising click identifiers and conversion data to measure Google Ads. We keep ad personalisation off. Google may process data outside the UK. Read <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from partner sites</a>.</p>
+            <p className="mt-3">We set our analytics cookies for up to 90 days from the latest visit. We use temporary tab storage to avoid counting a purchase twice. To withdraw consent, open Cookie settings in the shop footer and choose Essential only. You can also clear site data in your browser.</p>
           </section>
           <section>
             <h2>How long we keep information</h2>
