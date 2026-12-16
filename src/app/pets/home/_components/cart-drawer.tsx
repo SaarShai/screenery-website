@@ -142,6 +142,7 @@ export default function CartDrawer({ open, onClose, items }: {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const submitting = useRef(false);
+  const startedBasket = useRef("");
   const personalisationPence = items.reduce((total, item) => total + (item.personalised ? PERSONALISATION_FEE_PENCE * item.quantity : 0), 0);
   const subtotal = items.reduce((total, item) => total + PETS_SIZES[item.sizeId].pricePence * item.quantity, personalisationPence);
   const total = subtotal + SHIPPING_CONFIG.defaultGbShippingPence;
@@ -151,9 +152,19 @@ export default function CartDrawer({ open, onClose, items }: {
   const consentKey = JSON.stringify(personalised.map(({ id, quantity, petName, breed, note }) => [id, quantity, sanitizePetName(petName), breed, note]));
   const accepted = consentKey === acceptedTermsFor;
 
+  // Checkout begins when the buyer enters delivery details. Waiting until
+  // Stripe redirects can discard batched analytics. Never read field values here.
+  function beginCheckout() {
+    const basket = JSON.stringify(items.map(({ id, quantity }) => [id, quantity]));
+    if (!items.length || startedBasket.current === basket) return;
+    startedBasket.current = basket;
+    measureCart("begin_checkout", items);
+  }
+
   async function checkout(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current || !items.length || overLimit || missingName || (personalised.length && !accepted)) return;
+    beginCheckout();
     submitting.current = true;
     setLoading(true);
     setError("");
@@ -191,7 +202,6 @@ export default function CartDrawer({ open, onClose, items }: {
         return;
       }
       if (destination.protocol !== "https:" && destination.origin !== window.location.origin) throw new Error("Invalid checkout URL");
-      if (result.mode === "stripe") measureCart("begin_checkout", items);
       window.location.assign(result.url);
     } catch {
       setError("We couldn’t open checkout. Please try again in a moment.");
@@ -274,7 +284,7 @@ export default function CartDrawer({ open, onClose, items }: {
             </ul>
 
             <div className="border-t border-[#d8d0c1] py-5">
-              <fieldset className="mb-4 space-y-3">
+              <fieldset onInput={beginCheckout} className="mb-4 space-y-3">
                 <legend className="font-display text-2xl">Delivery address</legend>
                 <p className="text-sm text-[#5f5448]">Free tracked delivery to mainland Great Britain. Stripe will ask for your billing details.</p>
                 {[
@@ -294,6 +304,7 @@ export default function CartDrawer({ open, onClose, items }: {
                 <input required autoComplete="shipping postal-code" className={field} maxLength={10}
                   value={postcode} disabled={loading} placeholder="SW1A 1AA"
                   onChange={(event) => {
+                    beginCheckout();
                     setPostcode(event.target.value);
                     event.target.setCustomValidity(deliveryPostcodeError(event.target.value));
                     setError("");
