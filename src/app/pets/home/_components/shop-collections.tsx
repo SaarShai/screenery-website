@@ -198,14 +198,16 @@ function CollectionRow({
   }, [designs]);
 
   useEffect(() => {
-    let timer = 0;
-    const frame = requestAnimationFrame(() => {
-      timer = window.setTimeout(() => setReadyForLayers(true), 60);
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.clearTimeout(timer);
-    };
+    const rail = railRef.current;
+    if (!rail || typeof IntersectionObserver === "undefined") return;
+    // Keep the visible image available immediately. Warm alternatives only near this rail.
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      setReadyForLayers(true);
+    }, { rootMargin: "320px 0px" });
+    observer.observe(rail);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {

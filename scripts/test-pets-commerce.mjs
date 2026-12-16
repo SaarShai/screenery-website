@@ -780,3 +780,54 @@ try {
   process.chdir(originalCwd);
   await rm(scratch, { recursive: true, force: true });
 }
+
+test("shop measurement requires consent, excludes personal fields and counts each paid live checkout once per tab", async () => {
+  const { measureCart, measurePaidOrder } = load("lib/pets-shop/measurement");
+  const { saveConsent, clearFallback } = load("lib/pets-shop/consent");
+  const original = globalThis.window;
+  const events = [];
+  const storage = new Map();
+  const session = new Map();
+  const adapter = map => ({ getItem: k => map.get(k), setItem: (k,v) => map.set(k,v) });
+  globalThis.window = {
+    localStorage: adapter(storage), sessionStorage: adapter(session),
+    dispatchEvent: e => events.push(e.detail),
+  };
+  const order = {
+    sessionId: "cs_live_syntheticOnly", mode: "stripe", paymentStatus: "paid", status: "complete",
+    currency: "gbp", customerEmail: "private@example.invalid", shippingPostcode: "SW1A 1AA",
+    items: [{ designName: "Toile de Jouy", sizeName: "The Alcove", quantity: 2,
+      unitAmountPence: 31400, petName: "Milo", description: "Private message" }],
+  };
+  try {
+    measureCart("add_to_cart", [item]);
+    await measurePaidOrder(order);
+    assert.equal(events.length, 0);
+    assert.equal(session.size, 0);
+    saveConsent("all");
+    for (const override of [{ mode: "demo" }, { sessionId: "cs_test_synthetic" },
+      { paymentStatus: "unpaid" }, { status: "expired" }, { currency: "usd" }]) {
+      await measurePaidOrder({ ...order, ...override });
+    }
+    measureCart("add_to_cart", [namedItem]);
+    measureCart("begin_checkout", [item, namedItem]);
+    await Promise.all([measurePaidOrder(order), measurePaidOrder(order)]);
+    await measurePaidOrder(order);
+    assert.deepEqual(events.map(e => [e.event, e.ecommerce.value]), [
+      ["add_to_cart", 314], ["begin_checkout", 563], ["purchase", 628],
+    ]);
+    assert.match(events[2].ecommerce.transaction_id, /^[a-f0-9]{32}$/);
+    assert.doesNotMatch(JSON.stringify(events), /Milo|private|SW1A|cs_live|@/i);
+    saveConsent("essential");
+    measureCart("add_to_cart", [item]);
+    saveConsent("all");
+    window.localStorage.setItem = () => { throw Error("blocked"); };
+    saveConsent("essential");
+    measureCart("add_to_cart", [item]);
+    assert.equal(events.length, 3);
+  } finally {
+    clearFallback();
+    if (original === undefined) delete globalThis.window;
+    else globalThis.window = original;
+  }
+});

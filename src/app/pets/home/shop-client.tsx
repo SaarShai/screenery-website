@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 import PetsCookieBanner from "@/components/pets-cookie-banner";
 import { type CheckoutItemInput } from "@/data/pets-shop";
+import { measureCart } from "@/lib/pets-shop/measurement";
 import CartDrawer, { addBagItem, useBag } from "./_components/cart-drawer";
 import ShopCollections from "./_components/shop-collections";
 import ShopHero from "./_components/shop-hero";
@@ -29,6 +30,7 @@ export default function ShopClient({ children, footer }: {
   function addToBag(item: CheckoutItemInput) {
     addBagItem(item);
     setBagOpen(true);
+    measureCart("add_to_cart", [item]);
   }
 
   return (

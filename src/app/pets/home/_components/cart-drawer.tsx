@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { measureCart } from "@/lib/pets-shop/measurement";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Minus, Plus, ShoppingBag } from "lucide-react";
@@ -190,6 +191,7 @@ export default function CartDrawer({ open, onClose, items }: {
         return;
       }
       if (destination.protocol !== "https:" && destination.origin !== window.location.origin) throw new Error("Invalid checkout URL");
+      if (result.mode === "stripe") measureCart("begin_checkout", items);
       window.location.assign(result.url);
     } catch {
       setError("We couldn’t open checkout. Please try again in a moment.");

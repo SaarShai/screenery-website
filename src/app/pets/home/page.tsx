@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { CHRISTMAS_CUTOFF, RETURN_COLLECTION, STANDARD_RETURNS, COMPANY_INFO, PERSONALISATION_FEE_PENCE, PETS_SIZES, SHOP_COPY, formatGbp } from "@/data/pets-shop";
+import { COLLECTIONS, CHRISTMAS_CUTOFF, RETURN_COLLECTION, STANDARD_RETURNS, COMPANY_INFO, PERSONALISATION_FEE_PENCE, PETS_SIZES, SHOP_COPY, formatGbp } from "@/data/pets-shop";
 import { PetsCookieSettings } from "@/components/pets-cookie-banner";
 import BedFitHelper from "./_components/bed-fit-helper";
 import ConstructionDiagram from "./_components/construction-diagram";
 import { careBullets, careNote, personalisationTerms } from "./_components/shop-details";
 import ShopClient from "./shop-client";
 
-const title = "Screenery Pets | Printed felt surrounds and room dividers";
-const description = "Printed felt bed surrounds, feeding corners and room dividers made to order in Britain, with free tracked mainland GB delivery and optional pet-name personalisation.";
+const title = "Dog & Cat Bed Surrounds and Pet Room Dividers | Screenery Pets";
+const description = "Shop printed felt surrounds for dog and cat beds, feeding corners and room dividers. Made in Britain with optional names and free tracked mainland GB delivery.";
 const heroImage = {
   url: "/pets/home/lifestyle/01-toile-alcove-home.jpg",
   width: 1536,
@@ -20,6 +20,7 @@ const heroImage = {
 export const metadata: Metadata = {
   title,
   description,
+  keywords: null,
   alternates: { canonical: "/pets/home" },
   openGraph: { type: "website", siteName: "Screenery", locale: "en_GB", url: "/pets/home", title, description, images: [heroImage] },
   twitter: { card: "summary_large_image", title, description, images: [heroImage.url] },
@@ -116,9 +117,25 @@ function ShopFooter() {
   );
 }
 
+const shopUrl = "https://www.screenery.design/pets/home";
+const catalogue = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  url: shopUrl, name: title, description, inLanguage: "en-GB",
+  image: new URL(heroImage.url, shopUrl).href,
+  mainEntity: {
+    "@type": "ItemList",
+    itemListElement: COLLECTIONS.filter(c => c.id !== "all").map((c, index) => ({
+      "@type": "ListItem", position: index + 1, name: c.label,
+      url: shopUrl + "#" + c.id + "-collection-panel",
+    })),
+  },
+};
+
 export default function PetsHomePage() {
   return (
     <ShopClient footer={<ShopFooter />}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogue).replace(/</g, "\\u003c") }} />
       <section id="object" className="scroll-mt-16 bg-[#ece5d8] py-20 md:py-28">
         <div className="mx-auto max-w-7xl px-4 md:px-12">
           <div className="max-w-2xl">

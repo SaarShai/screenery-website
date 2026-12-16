@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { COMPANY_INFO, DOG_BREEDS, SHOP_COPY, deliveryPostcodeError, formatGbp, type OrderSummaryResponse } from "@/data/pets-shop";
+import { measurePaidOrder } from "@/lib/pets-shop/measurement";
 import { clearBag } from "../_components/cart-drawer";
 import { careNote, primaryButton, smallLabel } from "../_components/shop-details";
 
@@ -39,6 +40,7 @@ export default function ConfirmedClient({ sessionId }: { sessionId: string }) {
         if (controller.signal.aborted) return;
         if (order.paymentStatus === "paid") clearPaidBag(sessionId);
         setSummary(order);
+        void measurePaidOrder(order);
       } catch {
         if (!controller.signal.aborted) setError(true);
       }

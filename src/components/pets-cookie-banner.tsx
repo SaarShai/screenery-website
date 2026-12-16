@@ -3,26 +3,15 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 
-const consentKey = "screenery-cookie-consent";
+import { clearFallback, consentKey, getConsent, saveConsent, type Consent } from "@/lib/pets-shop/consent";
+
 const consentEvent = "screenery-cookie-consent-change";
 const settingsEvent = "screenery-cookie-settings";
-type Consent = "essential" | "all";
-
-let sessionChoice: Consent | null = null;
-
-function getConsent() {
-  try {
-    const value = window.localStorage.getItem(consentKey);
-    return value === "essential" || value === "all" ? value : sessionChoice;
-  } catch {
-    return sessionChoice;
-  }
-}
 
 function subscribe(onChange: () => void) {
   const onStorage = (event: StorageEvent) => {
     if (event.key !== consentKey && event.key !== null) return;
-    sessionChoice = null;
+    clearFallback();
     onChange();
   };
   window.addEventListener("storage", onStorage);
@@ -59,12 +48,7 @@ export default function PetsCookieBanner({ docked = false }: { docked?: boolean 
   if (choice === undefined || (choice && !settingsOpen)) return null;
 
   function choose(nextChoice: Consent) {
-    sessionChoice = nextChoice;
-    try {
-      window.localStorage.setItem(consentKey, nextChoice);
-    } catch {
-      // Keep this choice for the current page when storage is blocked.
-    }
+    saveConsent(nextChoice);
     window.dispatchEvent(new Event(consentEvent));
     setSettingsOpen(false);
   }
