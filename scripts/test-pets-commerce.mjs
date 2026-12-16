@@ -840,3 +840,13 @@ test("measurement URLs exclude checkout secrets, arbitrary inputs and unconsente
   url.pathname += "/order-confirmed";
   assert.equal(cleanLanding(url, true), "https://www.screenery.design/pets/home/order-confirmed");
 });
+
+test("measurement frame only permits GA collect, excluding the Ads beacon that reads parent URLs", () => {
+  const response = load("app/api/pets-metrics/route").GET();
+  assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+  const csp = response.headers.get("content-security-policy");
+  for (const directive of ["connect-src", "img-src"]) {
+    const sources = csp.split("; ").find(rule => rule.startsWith(directive)).split(" ").slice(1);
+    assert.deepEqual(sources, ["https://*.google-analytics.com/g/collect", "https://*.analytics.google.com/g/collect"]);
+  }
+});

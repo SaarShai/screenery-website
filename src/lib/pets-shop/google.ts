@@ -1,6 +1,5 @@
 import { getConsent, measurementAllowed } from "./consent";
 
-const cookiePrefix = "screenerypets";
 const origin = "https://www.screenery.design";
 
 export function cleanLanding(url: URL, ads: boolean) {
@@ -18,7 +17,10 @@ export function clearMeasurement() {
   try {
     for (const pair of document.cookie.split(";")) {
       const key = pair.trim().split("=")[0];
-      if (key.startsWith(cookiePrefix + "_")) document.cookie = key + "=; Max-Age=0; Path=/; Secure; SameSite=Lax";
+      if (!["_ga", "_ga_GNR12PTXP9", "_gcl_aw", "_gcl_au", "_gcl_gs", "_gcl_gb"].includes(key)) continue;
+      for (const scope of ["", "; Domain=screenery.design"]) {
+        document.cookie = key + "=; Max-Age=0; Path=/; Secure; SameSite=Lax" + scope;
+      }
     }
     for (const key of Object.keys(sessionStorage)) {
       if (key.startsWith("screenery-measured:")) sessionStorage.removeItem(key);
@@ -31,16 +33,19 @@ export function startMeasurement(id: string) {
   const choice = getConsent();
   const ads = choice === "all";
   const allowed = () => measurementAllowed() && getConsent() === choice;
+  const landing = cleanLanding(new URL(location.href), ads);
   const frame = document.createElement("iframe");
   frame.hidden = true;
   frame.title = "Shop measurement";
   frame.referrerPolicy = "no-referrer";
   frame.src = "/api/pets-metrics";
-  const queue: unknown[] = [];
-  // Google tag reads arguments objects from its own frame's dataLayer.
+  const queue: string[] = [];
+  let send: ((command: string) => void) | undefined;
   function tag(...args: unknown[]) {
-    // eslint-disable-next-line prefer-rest-params -- gtag consumes Arguments entries.
-    if (args.length && allowed()) queue.push(arguments);
+    if (!allowed()) return;
+    const command = JSON.stringify(args);
+    if (send) send(command);
+    else queue.push(command);
   }
   const event = (e: Event) => {
     const { event, ecommerce } = (e as CustomEvent).detail;
@@ -49,7 +54,13 @@ export function startMeasurement(id: string) {
   window.addEventListener("screenery:commerce", event);
   frame.onload = () => {
     if (!allowed() || !frame.contentWindow || !frame.contentDocument) return;
-    Object.assign(frame.contentWindow, { dataLayer: queue });
+    // The Google tag can read the frame address before processing configuration.
+    // Give it only the canonical path and permitted campaign identifiers.
+    frame.contentWindow.history.replaceState(null, "", landing);
+    frame.contentDocument.title = document.title;
+    send = (frame.contentWindow as Window & { screeneryCommand?: (command: string) => void }).screeneryCommand;
+    if (!send) return;
+    queue.splice(0).forEach(send);
     const script = frame.contentDocument.createElement("script");
     script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
     script.referrerPolicy = "no-referrer";
@@ -61,12 +72,10 @@ export function startMeasurement(id: string) {
   });
   tag("js", new Date());
   tag("config", id, {
-    page_location: cleanLanding(new URL(location.href), ads),
-    page_title: document.title, page_referrer: "", send_page_view: false,
-    cookie_domain: "none", cookie_prefix: cookiePrefix, cookie_expires: 90 * 86400,
+    page_location: landing,
+    page_title: document.title, page_referrer: "", send_page_view: true,
     allow_google_signals: false, allow_ad_personalization_signals: false,
   });
-  tag("event", "page_view");
   document.body.appendChild(frame);
   return () => {
     window.removeEventListener("screenery:commerce", event);

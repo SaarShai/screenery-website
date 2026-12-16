@@ -66,7 +66,7 @@ export default function PetsCookieBanner({ docked = false }: { docked?: boolean 
       <div className="mx-auto items-center justify-between gap-5 px-4 py-2 lg:flex sm:px-8 lg:max-w-[85rem] lg:px-12">
         <div>
           <h2 id="pets-cookie-title" className="text-sm font-medium">Cookies on Screenery</h2>
-          <p className="text-xs leading-snug text-[#514638]">Essential cookies keep your bag working. Allow Google Analytics to measure visits and orders, or allow all to include Google Ads measurement. <Link href="/pets/home/privacy" className="font-medium whitespace-nowrap underline underline-offset-2">Privacy &amp; cookies</Link></p>
+          <p className="text-xs leading-snug text-[#514638]">Google Analytics measures visits and orders. Allow all to include Google Ads measurement. <Link href="/pets/home/privacy" className="font-medium whitespace-nowrap underline underline-offset-2">Privacy &amp; cookies</Link></p>
         </div>
         <div className="mt-1.5 grid shrink-0 grid-cols-3 gap-1 sm:mt-0">
           <button type="button" onClick={() => choose("essential")} className="min-h-11 border border-[#8b7355] px-2 py-2 text-xs font-medium hover:bg-[#ece5d8] sm:px-3">Essential only</button>
