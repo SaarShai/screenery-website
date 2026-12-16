@@ -51,7 +51,8 @@ const sign = (body, timestamp, key = secret) => createHmac("sha256", key).update
 const post = (path, body, headers = {}) => new Request(`${base}/api/${path}`, {
   method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body),
 });
-const submit = (cart, ip = "192.0.2.1") => checkout.POST(post("pets-checkout", { deliveryPostcode: "SW1A 1AA", ...cart }, { "x-forwarded-for": ip }));
+const delivery = { name: "Sam Example", line1: "1 Private Street", city: "London" };
+const submit = (cart, ip = "192.0.2.1") => checkout.POST(post("pets-checkout", { delivery, deliveryPostcode: "SW1A 1AA", ...cart }, { "x-forwarded-for": ip }));
 const lookup = (id, handler = checkout) => handler.GET(new Request(`${base}/api/pets-checkout?session_id=${id}`));
 
 process.env.RESEND_API_KEY = "re_dummy";
@@ -116,7 +117,7 @@ await test("all four formats use catalog prices and add £65 per printed name", 
       items: [{ ...patchworkItem, sizeId }, { ...patchworkItem, sizeId, quantity: 2, personalised: true, petName: "OTIS" }],
       acceptedPersonalisedTerms: true,
     });
-    const form = stripeCheckoutForm(cart, base, 2500);
+    const form = stripeCheckoutForm(cart, base, { ...delivery, postcode: "SW1A 1AA" });
     assert.equal(form.get("line_items[0][price_data][unit_amount]"), String(basePrice));
     assert.equal(form.get("line_items[1][price_data][unit_amount]"), String(basePrice + 6500));
     assert.equal(cartItems(cart)[1].amountTotalPence, (basePrice + 6500) * 2);
@@ -196,6 +197,8 @@ await test("catalog collections match their designs and every synced final JPEG 
   const finalPhotos = (await readdir(join(root, "public", finalCatalog))).filter((name) => name.endsWith(".jpg"));
   assert.deepEqual(new Set([...images].filter((image) => image.startsWith(`${finalCatalog}/`))), new Set(finalPhotos.map((name) => `${finalCatalog}/${name}`)));
   assert.equal(new Set(PETS_SHOP_DESIGNS.map(({ samplePetName }) => samplePetName)).size, PETS_SHOP_DESIGNS.length);
+  assert.equal(PETS_SIZES.alcove.heightCm, "up to 59.5 cm");
+  assert.equal(PETS_SIZES.suite.heightCm, "up to 59.5 cm");
   assert.equal(SHIPPING_CONFIG.defaultGbShippingPence, 0);
   assert.equal(LAUNCH_OFFER.enabled, true);
 });
@@ -349,7 +352,7 @@ await test("Whole Dog uses the selected breed photos and keeps the generic fallb
     assert.equal(design.breedImages[breed].room, `${finalCatalog}/${stem}-room-alcove.jpg`);
     for (const [sizeId, image] of [["alcove", studio], ["suite", suite], ["pantry", pantry]]) {
       const cart = validateCheckout({ items: [{ ...item, designId: design.id, sizeId, breed }], acceptedPersonalisedTerms: true });
-      assert.equal(stripeCheckoutForm(cart, base, 2500).get("line_items[0][price_data][product_data][images][0]"), `${base}${image}`);
+      assert.equal(stripeCheckoutForm(cart, base, { ...delivery, postcode: "SW1A 1AA" }).get("line_items[0][price_data][product_data][images][0]"), `${base}${image}`);
     }
   }
   assert.equal(getFormatImage(design, "alcove", false, "Dachshund"), design.images.alcove);
@@ -382,7 +385,7 @@ await test("checkout validates colourways against the selected design and sends 
   });
   const labels = ["Indigo Sashiko", "Terracotta & Ochre", "Forest Sage & Olive", "Claret & Muted Rose"];
   const ids = ["indigo-sashiko", "terracotta-ochre", "sage-olive", "claret-rose"];
-  const form = stripeCheckoutForm(cart, base, 2500);
+  const form = stripeCheckoutForm(cart, base, { ...delivery, postcode: "SW1A 1AA" });
   assert.deepEqual(cartItems(cart).map((line) => line.colorwayLabel), labels);
   assert.deepEqual(cartItems(cart).map((line) => line.unitAmountPence), [24900, 24900, 24900, 31400]);
   assert.deepEqual(JSON.parse(form.get("metadata[items_compact_json]")).map((entry) => entry[8]), ids);
@@ -415,7 +418,7 @@ await test("checkout validates the shared catalog, consent and quantities and ig
     acceptedPersonalisedTerms: true, amountTotalPence: 1, orderNote: "Call before delivery",
     items: [{ ...item, pricePence: 1 }, { ...namedItem, sizeId: "suite", designId: "lounging-hound", petName: "<Milo>", breed: "Dachshund", unit_amount: 1 }],
   });
-  const form = stripeCheckoutForm(cart, "https://www.screenery.design", 0);
+  const form = stripeCheckoutForm(cart, "https://www.screenery.design", { ...delivery, postcode: "SW1A 1AA" });
   assert.equal(form.get("line_items[0][price_data][unit_amount]"), "24900");
   assert.equal(form.get("line_items[1][price_data][unit_amount]"), "36000");
   assert.match(form.get("line_items[1][price_data][product_data][name]"), /Milo/);
@@ -428,11 +431,13 @@ await test("checkout validates the shared catalog, consent and quantities and ig
   assert.equal(form.get("custom_fields[0][optional]"), "true");
   assert.equal(form.get("custom_fields[0][text][maximum_length]"), "40");
   assert.equal(form.get("custom_fields[0][text][default_value]"), "Milo");
-  assert.equal(stripeCheckoutForm(validateCheckout({ items: [item] }), base, 2500).has("custom_fields[0][key]"), false);
-  assert.equal(form.get("shipping_address_collection[allowed_countries][0]"), "GB");
+  assert.equal(stripeCheckoutForm(validateCheckout({ items: [item] }), base, { ...delivery, postcode: "SW1A 1AA" }).has("custom_fields[0][key]"), false);
+  assert.equal(form.get("payment_intent_data[shipping][address][country]"), "GB");
+  assert.equal(form.get("payment_intent_data[shipping][address][postal_code]"), "SW1A 1AA");
+  assert.equal(form.get("payment_intent_data[shipping][name]"), "Sam Example");
+  assert.ok(![...form.keys()].some(key => /^shipping_(address_collection|options)/.test(key)));
   assert.equal(form.get("phone_number_collection[enabled]"), "true");
-  assert.equal(form.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]"), "0");
-  assert.match(form.get("custom_text[shipping_address][message]"), /dispatch within 2–3 weeks/);
+  assert.match(form.get("custom_text[submit][message]"), /dispatch within 2–3 weeks/);
   assert.equal([...form.keys()].some(key => key.includes("delivery_estimate")), false);
   assert.equal(form.get("success_url"), "https://www.screenery.design/pets/home/order-confirmed?session_id={CHECKOUT_SESSION_ID}");
   assert.equal(form.get("cancel_url"), "https://www.screenery.design/pets/home#collection");
@@ -441,7 +446,7 @@ await test("checkout validates the shared catalog, consent and quantities and ig
   const largeCart = validateCheckout({ acceptedPersonalisedTerms: true, items: Array.from({ length: 20 }, (_, index) => ({
     ...namedItem, petName: `Milo ${index}`, note: '"'.repeat(160),
   })) });
-  const chunks = [...stripeCheckoutForm(largeCart, base, 2500)].filter(([key]) => key.startsWith("metadata[items_compact_json"));
+  const chunks = [...stripeCheckoutForm(largeCart, base, { ...delivery, postcode: "SW1A 1AA" })].filter(([key]) => key.startsWith("metadata[items_compact_json"));
   assert.ok(chunks.every(([, value]) => value.length <= 490));
   assert.deepEqual(chunks.flatMap(([, value]) => JSON.parse(value)).map((entry) => entry[4]), largeCart.items.map((entry) => entry.petName));
 });
@@ -452,6 +457,13 @@ const originalFetch = globalThis.fetch;
 try {
   process.chdir(scratch);
   globalThis.fetch = async () => assert.fail("Unexpected outbound request");
+
+  await test("checkout binds the screened delivery address and rejects missing or unsafe fields", async () => {
+    for (const bad of [null, {}, { ...delivery, name: " " }, { ...delivery, line1: "x".repeat(121) }, { ...delivery, city: "" }, { ...delivery, country: "IE" }]) {
+      const response = await submit({ items: [item], delivery: bad }, "192.0.2.73");
+      assert.equal(response.status, 400);
+    }
+  });
 
   await test("checkout screens unsupported delivery postcodes before creating a session", async () => {
     for (const deliveryPostcode of [undefined, "invalid", "bt1 1aa", "IM1 1AA", "HS1 2AB", "PO30 1AA", "KW15 1AA", "KA27 8AA", "PA78 6AA", "IV51 9AA"]) {
@@ -515,7 +527,7 @@ try {
       ["http://127.0.0.1:8888", base],
       ["https://example.test", base],
     ]) {
-      const response = await checkout.POST(post("pets-checkout", { items: [item], deliveryPostcode: "M1 1AE" },
+      const response = await checkout.POST(post("pets-checkout", { items: [item], delivery, deliveryPostcode: "M1 1AE" },
         { origin, "x-forwarded-for": "192.0.2.52" }));
       assert.equal(new URL((await response.json()).url).origin, expected);
     }
@@ -553,6 +565,7 @@ try {
     const checkoutUrl = "https://checkout.stripe.com/c/pay/cs_live_fixture";
     const sessionUrl = `https://api.stripe.com/v1/checkout/sessions/${sessionId}`;
     const cart = {
+      deliveryPostcode: "n101pu",
       items: [{ ...namedItem, designId: "patchwork", colorway: "sage-olive", note: "item note" }],
       acceptedPersonalisedTerms: true, orderNote: "private note",
     };
@@ -569,7 +582,7 @@ try {
         createdForm = init.body;
         return Response.json({ id: sessionId, url: checkoutUrl });
       }
-      if (url === `${sessionUrl}?expand[]=line_items.data.price.product`) {
+      if (url === `${sessionUrl}?expand[]=line_items.data.price.product&expand[]=payment_intent`) {
         sessionReads++;
         return Response.json({
           id: sessionId, status: "complete", payment_status: "paid", amount_subtotal: 31400, amount_total: 33900, currency: "gbp", created: 1_700_000_000,
@@ -577,7 +590,7 @@ try {
           custom_fields: [{ key: "petnameconfirm", text: { value: "Mylo" } }],
           metadata: Object.fromEntries([...createdForm].filter(([key]) => key.startsWith("metadata[")).map(([key, value]) => [key.slice(9, -1), value])),
           customer_details: { name: "Ava Example", email: "ava@example.test", phone: "07700 900123" },
-          collected_information: { shipping_details: { name: "Sam Example", address: { line1: "1 Private Street", city: "London", postal_code: "N10 1PU", country: "GB" } } },
+          payment_intent: { shipping: { name: "Sam Example", address: { line1: "1 Private Street", city: "London", postal_code: "N10 1PU", country: "GB" } } },
           line_items: { data: [], has_more: true },
         });
       }
@@ -612,6 +625,7 @@ try {
     assert.deepEqual(await retiredCheckout.json(), { error: "Choose an available design and size." });
     assert.equal(createdForm, undefined);
     assert.deepEqual(await (await submit(cart)).json(), { sessionId, url: checkoutUrl, mode: "stripe" });
+    assert.equal(createdForm.get("payment_intent_data[shipping][address][postal_code]"), "N10 1PU");
     assert.equal(createdForm.get("line_items[0][price_data][unit_amount]"), "31400");
     const summaryResponse = await lookup(sessionId);
     const summary = await summaryResponse.text();
@@ -655,7 +669,7 @@ try {
       items: [{ ...namedItem, designId: "patchwork" }, item, { ...namedItem, designId: "patchwork", sizeId: "threshold", petName: "Luna" }],
       acceptedPersonalisedTerms: true,
     });
-    const form = stripeCheckoutForm(cart, base, 2500);
+    const form = stripeCheckoutForm(cart, base, { ...delivery, postcode: "SW1A 1AA" });
     assert.equal(form.has("custom_fields[0][text][default_value]"), false);
     assert.match(form.get("line_items[2][price_data][product_data][name]"), /^Item 3.*\(The Divider\) · Luna$/);
     assert.equal(form.get("line_items[2][price_data][product_data][metadata][size_id]"), "threshold");
@@ -724,7 +738,7 @@ try {
       assert.match(emailBatch[1].html, /check your delivery address/);
       process.env.VERCEL_ENV = "preview";
       process.env.PETS_PREVIEW_TEST = "1";
-      const preview = stripeCheckoutForm(validateCheckout({ items: [item] }), base, 0);
+      const preview = stripeCheckoutForm(validateCheckout({ items: [item] }), base, { ...delivery, postcode: "SW1A 1AA" });
       assert.equal(preview.get("customer_email"), "alicia@wanderland.london");
       assert.equal(preview.get("metadata[source]"), "screenery_pets_home_preview");
       await assert.rejects(fulfillOrder(order), /test orders only/);

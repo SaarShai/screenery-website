@@ -133,6 +133,11 @@ def run(base, out):
         expect(price(festive_form)).to_have_text("£249")
         page.set_viewport_size({"width": 1440, "height": 1200})
         page.wait_for_load_state("networkidle")
+        sizes = page.locator("#sizes")
+        expect(sizes.get_by_text("up to 59.5 cm", exact=True)).to_have_count(2)
+        sizes.locator("article").first.scroll_into_view_if_needed()
+        sizes.evaluate("el => Promise.all([...el.querySelectorAll('img')].map(img => {img.loading='eager'; return img.decode()}))")
+        sizes.screenshot(path=str(out / "29-desktop-formats.png"), animations="disabled")
         festive.screenshot(path=str(out / "02-desktop-festive.png"))
         festive_form.get_by_role("button", name="Add to bag").click()
         bag = page.get_by_role("dialog", name="Your shopping bag")
@@ -141,7 +146,12 @@ def run(base, out):
 
         ornamental = page.locator("#ornamental-collection-panel")
         ornamental.scroll_into_view_if_needed()
+        # Choose the exact design under test, independent of the carousel's scroll position.
+        toile_button = ornamental.get_by_role("button", name="Show Toile de Jouy", exact=True)
+        toile_button.click()
+        expect(toile_button).to_have_attribute("aria-current", "true")
         form = ornamental.locator("form")
+        expect(form.get_by_text("Toile de Jouy", exact=True)).to_be_visible()
         formats = form.get_by_role("group", name=re.compile("^Formats for"))
         for label, amount in LADDER.items():
             formats.get_by_role("button", name=label, exact=True).click()
@@ -182,8 +192,15 @@ def run(base, out):
             expect(bag.get_by_text(CUTOFF)).to_have_count(0)
         submit = bag.get_by_role("button", name="Proceed to secure checkout")
         expect(submit).to_be_disabled()
+        def fill_delivery(bag, city):
+            bag.get_by_label("Recipient’s full name").fill("Screenery Sandbox")
+            bag.get_by_label("House number and street").fill("1 Test Street")
+            bag.get_by_label("Town or city").fill(city)
+        fill_delivery(bag, "London")
         bag.get_by_placeholder("SW1A 1AA").fill("SW1A 1AA")
         bag.get_by_placeholder("SW1A 1AA").blur()
+        bag.locator("fieldset").evaluate("el => el.scrollIntoView({block:'start'})")
+        page.screenshot(path=str(out / "27-desktop-delivery.png"), animations="disabled")
         bag.locator("#bag-personalised-terms").scroll_into_view_if_needed()
         bag.screenshot(path=str(out / "05-desktop-bag-before-consent.png"))
         bag.locator("#bag-personalised-terms").check()
@@ -245,7 +262,7 @@ def run(base, out):
             if response.status != status or message not in text:
                 failures.append(f"{label}: {response.status} {text}")
         # A client price override is ignored: the server prices from the catalog.
-        response = post({"deliveryPostcode": "M1 1AE", "items": [{**toile, "pricePence": 1}]}, "198.51.100.40")
+        response = post({"delivery": {"name":"Screenery Sandbox","line1":"1 Test Street","city":"Manchester"}, "deliveryPostcode": "M1 1AE", "items": [{**toile, "pricePence": 1}]}, "198.51.100.40")
         result = response.json()
         lookup = page.request.get(f"{base}/api/pets-checkout?session_id={result.get('sessionId', '')}").json()
         if response.status != 200 or lookup.get("amountTotalPence") != 24900:
@@ -284,6 +301,11 @@ def run(base, out):
         width = page.evaluate("document.documentElement.scrollWidth")
         if width > 390:
             failures.append(f"Mobile page scrolls sideways: scrollWidth {width}")
+        sizes = page.locator("#sizes")
+        expect(sizes.get_by_text("up to 59.5 cm", exact=True)).to_have_count(2)
+        sizes.locator("article").first.scroll_into_view_if_needed()
+        sizes.evaluate("el => Promise.all([...el.querySelectorAll('img')].map(img => {img.loading='eager'; return img.decode()}))")
+        sizes.screenshot(path=str(out / "30-mobile-formats.png"), animations="disabled")
         cta.tap()
         festive = page.locator("#festive-collection-panel")
         if has_cutoff:
@@ -300,11 +322,15 @@ def run(base, out):
         festive_form.get_by_role("button", name="Add to bag").click()
         bag = page.get_by_role("dialog", name="Your shopping bag")
         expect(bag.get_by_text("Total (inc. VAT)").locator("xpath=..")).to_contain_text("£314")
+        fill_delivery(bag, "Manchester")
         postcode = bag.get_by_placeholder("SW1A 1AA")
         postcode.fill("BT1 1AA")
         expect(postcode).to_have_js_property("validationMessage", "We only deliver to mainland Great Britain. Please use a mainland delivery address.")
         postcode.fill("M1 1AE")
         postcode.blur()
+        bag.locator("fieldset").evaluate("el => el.scrollIntoView({block:'start'})")
+        page.screenshot(path=str(out / "28-mobile-delivery.png"), animations="disabled")
+        bag.get_by_text("Items subtotal (inc. 20% UK VAT)").scroll_into_view_if_needed()
         page.screenshot(path=str(out / "10-mobile-bag.png"), animations="disabled")
         width = page.evaluate("document.documentElement.scrollWidth")
         if width > 390:

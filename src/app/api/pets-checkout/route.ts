@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { deliveryPostcodeError, type CreateCheckoutResponse, type OrderSummaryResponse } from "@/data/pets-shop";
+import { type CreateCheckoutResponse, type OrderSummaryResponse } from "@/data/pets-shop";
 import { fulfillOrder, getDemoOrder, publicOrder } from "@/lib/pets-shop/orders";
 import {
   cartItems, CheckoutValidationError, checkoutMode, createStripeCheckout, gbShippingPence,
-  getStripeOrder, isOrderPreview, PREVIEW_ORIGIN, SHOP_ORIGIN, STRIPE_SESSION_ID, StripeRequestError, validateCheckout,
+  getStripeOrder, isOrderPreview, PREVIEW_ORIGIN, SHOP_ORIGIN, STRIPE_SESSION_ID, StripeRequestError, validateDelivery, validateCheckout,
 } from "@/lib/pets-shop/stripe";
 
 export const runtime = "nodejs";
@@ -60,14 +60,14 @@ export async function POST(request: Request) {
   const retryAfter = rateLimited(request);
   if (retryAfter) return json({ error: "Too many checkout requests. Please try again shortly." }, 429, retryAfter);
 
+  let delivery: ReturnType<typeof validateDelivery>;
   let cart: ReturnType<typeof validateCheckout>;
   try {
     const body = await request.text();
     if (body.length > 32_000) return json({ error: "The order is too large." }, 413);
     const input = JSON.parse(body);
     cart = validateCheckout(input);
-    const postcodeError = deliveryPostcodeError(input.deliveryPostcode);
-    if (postcodeError) return json({ error: postcodeError }, 400);
+    delivery = validateDelivery(input);
   } catch (error) {
     return json({ error: error instanceof CheckoutValidationError ? error.message : "The order could not be read." }, 400);
   }
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
   const origin = checkoutOrigin(request);
   const amountShippingPence = gbShippingPence();
   try {
-    if (mode === "stripe") return json(await createStripeCheckout(cart, origin, amountShippingPence));
+    if (mode === "stripe") return json(await createStripeCheckout(cart, origin, delivery));
 
     const sessionId = `demo_${randomUUID()}`;
     const items = cartItems(cart);

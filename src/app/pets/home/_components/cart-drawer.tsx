@@ -156,11 +156,16 @@ export default function CartDrawer({ open, onClose, items }: {
     submitting.current = true;
     setLoading(true);
     setError("");
+    const fields = new FormData(event.currentTarget);
     const request: CreateCheckoutRequest = {
       items: items.map(({ designId, sizeId, quantity, personalised, petName, colorway, breed, note }) => ({
         designId, sizeId, quantity, personalised, petName: sanitizePetName(petName), colorway, breed, note,
       })),
       deliveryPostcode: postcode,
+      delivery: {
+        name: String(fields.get("recipient") ?? ""), line1: String(fields.get("street") ?? ""),
+        line2: String(fields.get("flat") ?? ""), city: String(fields.get("town") ?? ""),
+      },
       acceptedPersonalisedTerms: accepted,
       ...(orderNote.trim() && { orderNote: orderNote.trim() }),
     };
@@ -272,7 +277,22 @@ export default function CartDrawer({ open, onClose, items }: {
             </ul>
 
             <div className="border-t border-[#d8d0c1] py-5">
-              <label className="mb-4 block space-y-2 text-sm font-medium">
+              <fieldset className="mb-4 space-y-3">
+                <legend className="font-display text-2xl">Delivery address</legend>
+                <p className="text-sm text-[#5f5448]">Free tracked delivery to mainland Great Britain. Stripe will ask for your billing details.</p>
+                {[
+                  ["Recipient’s full name", "recipient", "name"],
+                  ["House number and street", "street", "address-line1"],
+                  ["Flat or building (optional)", "flat", "address-line2"],
+                  ["Town or city", "town", "address-level2"],
+                ].map(([label, name, token]) => (
+                  <label key={name} className="block space-y-1 text-sm font-medium">
+                    <span>{label}</span>
+                    <input className={field} name={name} required={name !== "flat"} autoComplete={`shipping ${token}`} maxLength={120} disabled={loading} />
+                  </label>
+                ))}
+              </fieldset>
+              <label className="mb-4 block space-y-1 text-sm font-medium">
                 <span>Delivery postcode</span>
                 <input required autoComplete="shipping postal-code" className={field} maxLength={10}
                   value={postcode} disabled={loading} placeholder="SW1A 1AA"
@@ -281,7 +301,6 @@ export default function CartDrawer({ open, onClose, items }: {
                     event.target.setCustomValidity(deliveryPostcodeError(event.target.value));
                     setError("");
                   }} />
-                <span className="block text-xs font-normal text-[#5f5448]">Mainland Great Britain only. Use the same postcode at checkout.</span>
               </label>
               <label className="block space-y-2 text-sm font-medium">
                 <span>Order or delivery note <span className="font-normal">(optional)</span></span>

@@ -135,7 +135,7 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
     discountLabel: "15% off",
     widthCm: "approx. 115 cm",
     depthCm: "approx. 64 cm",
-    heightCm: "up to 75 cm",
+    heightCm: "up to 59.5 cm",
     fit: "Beds up to 105 × 75 cm",
     bedLimit: { widthCm: 105, depthCm: 75 },
     availableForOrder: true,
@@ -152,7 +152,7 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
     discountLabel: "15% off",
     widthCm: "approx. 163 cm",
     depthCm: "approx. 51 cm",
-    heightCm: "up to 75 cm",
+    heightCm: "up to 59.5 cm",
     fit: "Bed up to 105 × 75 cm + 40 × 50 cm bowl tray",
     bedLimit: { widthCm: 105, depthCm: 75 },
     availableForOrder: true,
@@ -826,7 +826,7 @@ export interface CheckoutItemInput {
   note?: string;
 }
 
-// Screen known exclusions before redirect. Stripe collects the final address separately.
+// Screen the delivery address before sending it to Stripe.
 export function deliveryPostcodeError(value: unknown): string {
   const code = typeof value === "string" ? value.trim().toUpperCase().replace(/ +/g, "") : "";
   if (!/^[A-PR-UWYZ][A-HK-Y]?\d[\dA-Z]?\d[ABD-HJLNP-UW-Z]{2}$/.test(code)) {
@@ -839,7 +839,15 @@ export function deliveryPostcodeError(value: unknown): string {
   return "";
 }
 
+export interface DeliveryAddress {
+  name: string;
+  line1: string;
+  line2?: string;
+  city: string;
+}
+
 export interface CreateCheckoutRequest {
+  delivery: DeliveryAddress;
   deliveryPostcode: string;
   items: CheckoutItemInput[];
   /** Customer acknowledged the cancellation terms for printed names or breed customisation. */

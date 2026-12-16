@@ -1,8 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import {
-  DOG_BREEDS, MAX_PET_NAME_LENGTH, PERSONALISATION_FEE_PENCE, SHIPPING_CONFIG, SHOP_COPY,
+  deliveryPostcodeError, DOG_BREEDS, MAX_PET_NAME_LENGTH, PERSONALISATION_FEE_PENCE, SHIPPING_CONFIG, SHOP_COPY,
   formatGbp, getColorway, getDesignById, getFormatImage, getSizeById, isSizeAvailableForDesign, sanitizePetName,
-  type CheckoutItemInput, type CreateCheckoutRequest, type CreateCheckoutResponse,
+  type CheckoutItemInput, type DeliveryAddress, type CreateCheckoutRequest, type CreateCheckoutResponse,
   type OrderSummaryItem, type OrderSummaryResponse, type ShopDesign, type SizeSpec,
 } from "@/data/pets-shop";
 
@@ -39,12 +39,33 @@ export function cleanText(value: unknown, max: number): string {
 }
 
 type CheckoutItem = CheckoutItemInput & { design: ShopDesign; size: SizeSpec; unitAmountPence: number };
-type CheckoutCart = Omit<CreateCheckoutRequest, "items" | "deliveryPostcode"> & {
+type CheckoutCart = Omit<CreateCheckoutRequest, "items" | "deliveryPostcode" | "delivery"> & {
   items: CheckoutItem[];
   hasPersonalisedItems: boolean;
 };
 
 export class CheckoutValidationError extends Error {}
+
+type Destination = DeliveryAddress & { postcode: string };
+
+export function validateDelivery(input: CreateCheckoutRequest): Destination {
+  const error = deliveryPostcodeError(input.deliveryPostcode);
+  if (error) throw new CheckoutValidationError(error);
+  const address = input.delivery;
+  if (!address || typeof address !== "object" || "country" in address && address.country !== "GB") {
+    throw new CheckoutValidationError("Enter a mainland Great Britain delivery address.");
+  }
+  function field(value: unknown, optional = false) {
+    if (optional && value === undefined) return "";
+    if (typeof value !== "string" || value.length > 120 || (!optional && !cleanText(value, 120))) {
+      throw new CheckoutValidationError("Check the recipient, street address and town or city.");
+    }
+    return cleanText(value, 120);
+  }
+  const code = input.deliveryPostcode.toUpperCase().replace(/\s/g, "");
+  return { name: field(address.name), line1: field(address.line1), line2: field(address.line2, true),
+    city: field(address.city), postcode: code.slice(0, -3) + " " + code.slice(-3) };
+}
 
 export function validateCheckout(input: unknown): CheckoutCart {
   const body = input as Partial<CreateCheckoutRequest> | null;
@@ -171,7 +192,7 @@ function readCompactItems(metadata: Record<string, string>): CompactItem[] {
   return items;
 }
 
-export function stripeCheckoutForm(cart: CheckoutCart, origin: string, shippingPence: number): URLSearchParams {
+export function stripeCheckoutForm(cart: CheckoutCart, origin: string, delivery: Destination): URLSearchParams {
   const namedItems = cart.items.filter(({ personalised }) => personalised);
   const multipleNames = namedItems.length > 1;
   return encodeStripeForm({
@@ -180,14 +201,18 @@ export function stripeCheckoutForm(cart: CheckoutCart, origin: string, shippingP
     currency: "gbp",
     adaptive_pricing: { enabled: false },
     billing_address_collection: "required",
-    shipping_address_collection: { allowed_countries: [...SHIPPING_CONFIG.allowedCountries] },
+    // Only billing is editable on Stripe. Fulfil from the screened PaymentIntent address.
+    payment_intent_data: { shipping: {
+      name: delivery.name,
+      address: { line1: delivery.line1, line2: delivery.line2 || undefined, city: delivery.city, postal_code: delivery.postcode, country: "GB" },
+    } },
     phone_number_collection: { enabled: true },
-    custom_text: {
-      shipping_address: { message: "We deliver to mainland Great Britain only. Use the same postcode as in your bag. We aim to dispatch within 2–3 weeks." },
-      ...(namedItems.length && { submit: { message: multipleNames
-        ? `To update one name, enter the item number shown in your order and the new spelling, e.g. 2: Luna. Names may be up to ${MAX_PET_NAME_LENGTH} characters. Return to your bag to edit several names.`
-        : `You can update the spelling above. Names may be up to ${MAX_PET_NAME_LENGTH} characters.` } }),
-    },
+    custom_text: { submit: { message: [
+      `Free tracked delivery to ${delivery.postcode}. We aim to dispatch within 2–3 weeks. Return to your bag to change delivery details.`,
+      namedItems.length ? multipleNames
+        ? `To update one name, enter its item number and the new spelling, e.g. 2: Luna. Names may be up to ${MAX_PET_NAME_LENGTH} characters. Return to your bag to edit several names.`
+        : `You can update the spelling above. Names may be up to ${MAX_PET_NAME_LENGTH} characters.` : "",
+    ].filter(Boolean).join(" ") } },
     ...(namedItems.length && { custom_fields: [{
       key: PET_NAME_FIELD,
       label: { type: "custom", custom: "Pet's name to print (confirm or update)" },
@@ -195,12 +220,6 @@ export function stripeCheckoutForm(cart: CheckoutCart, origin: string, shippingP
       optional: true,
       text: { maximum_length: 40, default_value: multipleNames ? undefined : namedItems[0].petName },
     }] }),
-    shipping_options: [{ shipping_rate_data: {
-      type: "fixed_amount",
-      fixed_amount: { amount: shippingPence, currency: "gbp" },
-      display_name: SHIPPING_CONFIG.displayLabel,
-      tax_behavior: "inclusive",
-    } }],
     line_items: cart.items.map(({ design, size, quantity, personalised, unitAmountPence, petName, breed, note, colorway }, index) => {
       const colorwayLabel = getColorway(design, colorway)?.label;
       const imagePath = getFormatImage(design, size.id, false, breed, colorway);
@@ -253,8 +272,8 @@ async function stripeRequest<T>(path: string, body?: URLSearchParams): Promise<T
   return response.json();
 }
 
-export async function createStripeCheckout(cart: CheckoutCart, origin: string, shippingPence: number): Promise<CreateCheckoutResponse> {
-  const session = await stripeRequest<{ id: string; url: string | null }>("", stripeCheckoutForm(cart, origin, shippingPence));
+export async function createStripeCheckout(cart: CheckoutCart, origin: string, delivery: Destination): Promise<CreateCheckoutResponse> {
+  const session = await stripeRequest<{ id: string; url: string | null }>("", stripeCheckoutForm(cart, origin, delivery));
   if (!session.url) throw new Error("Stripe Checkout did not return a URL");
   return { url: session.url, sessionId: session.id, mode: "stripe" };
 }
@@ -283,6 +302,7 @@ type StripeSession = {
   custom_fields?: { key: string; text?: { value?: string | null } }[];
   customer_details?: { email?: string | null; name?: string | null; phone?: string | null } | null;
   customer_email?: string | null;
+  payment_intent?: string | { shipping?: Shipping | null } | null;
   collected_information?: { shipping_details?: Shipping | null } | null;
   shipping_details?: Shipping | null;
   line_items?: StripeLines;
@@ -341,7 +361,7 @@ function describeLine(line: StripeLine | undefined, compact: CompactItem | undef
 
 export async function getStripeOrder(sessionId: string) {
   const path = `/${encodeURIComponent(sessionId)}`;
-  const session = await stripeRequest<StripeSession>(`${path}?expand[]=line_items.data.price.product`);
+  const session = await stripeRequest<StripeSession>(`${path}?expand[]=line_items.data.price.product&expand[]=payment_intent`);
   const metadata = session.metadata;
   if (metadata?.source !== shopSource()) return null;
   if (isOrderPreview() && (session.livemode !== false || !session.id.startsWith("cs_test_"))) return null;
@@ -364,7 +384,8 @@ export async function getStripeOrder(sessionId: string) {
     if (target && petName && spelling.length <= MAX_PET_NAME_LENGTH) target.item.petName = petName;
     else petNameReview = confirmed;
   }
-  const shipping = session.collected_information?.shipping_details ?? session.shipping_details;
+  const intent = typeof session.payment_intent === "object" ? session.payment_intent : null;
+  const shipping = intent?.shipping ?? session.collected_information?.shipping_details ?? session.shipping_details;
   const address = shipping?.address;
   const order: OrderSummaryResponse = {
     sessionId: session.id, mode: "stripe", status: session.status, paymentStatus: session.payment_status,
