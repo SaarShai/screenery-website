@@ -12,6 +12,7 @@ import {
   SHIPPING_CONFIG,
   SHOP_COPY,
   SIZE_ORDER,
+  deliveryPostcodeError,
   formatGbp,
   getColorway,
   getDesignById,
@@ -134,6 +135,7 @@ export default function CartDrawer({ open, onClose, items }: {
   onClose: () => void;
   items: BagLine[];
 }) {
+  const [postcode, setPostcode] = useState("");
   const [orderNote, setOrderNote] = useState("");
   const [acceptedTermsFor, setAcceptedTermsFor] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -158,6 +160,7 @@ export default function CartDrawer({ open, onClose, items }: {
       items: items.map(({ designId, sizeId, quantity, personalised, petName, colorway, breed, note }) => ({
         designId, sizeId, quantity, personalised, petName: sanitizePetName(petName), colorway, breed, note,
       })),
+      deliveryPostcode: postcode,
       acceptedPersonalisedTerms: accepted,
       ...(orderNote.trim() && { orderNote: orderNote.trim() }),
     };
@@ -269,6 +272,17 @@ export default function CartDrawer({ open, onClose, items }: {
             </ul>
 
             <div className="border-t border-[#d8d0c1] py-5">
+              <label className="mb-4 block space-y-2 text-sm font-medium">
+                <span>Delivery postcode</span>
+                <input required autoComplete="shipping postal-code" className={field} maxLength={10}
+                  value={postcode} disabled={loading} placeholder="SW1A 1AA"
+                  onChange={(event) => {
+                    setPostcode(event.target.value);
+                    event.target.setCustomValidity(deliveryPostcodeError(event.target.value));
+                    setError("");
+                  }} />
+                <span className="block text-xs font-normal text-[#5f5448]">Mainland Great Britain only. Use the same postcode at checkout.</span>
+              </label>
               <label className="block space-y-2 text-sm font-medium">
                 <span>Order or delivery note <span className="font-normal">(optional)</span></span>
                 <textarea className={field} rows={2} maxLength={490} disabled={loading} value={orderNote} onChange={(event) => setOrderNote(event.target.value)} />

@@ -653,14 +653,14 @@ function CollectionRow({
                     RRP {compareAtUnit}
                   </span>
                 )}
-                {spec.discountLabel && (
+                {!sel.personalised && spec.discountLabel && (
                   <span className="border border-[#2f4170]/30 bg-[#eeedf1] px-1.5 py-0.5 text-[10px] font-medium tracking-[0.08em] text-[#2f4170] uppercase">
                     {spec.discountLabel}
                   </span>
                 )}
                 {sel.personalised && <span className="text-[11px] text-[#514638]">inc. {nameFee} name</span>}
               </p>
-              <p className="mt-0.5 text-[11px] text-[#6a6054]">inc. VAT · Free GB delivery</p>
+              <p className="mt-0.5 text-[11px] text-[#6a6054]">inc. VAT · Free mainland GB delivery</p>
             </div>
             <button
               type="submit"

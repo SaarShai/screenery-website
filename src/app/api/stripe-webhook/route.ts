@@ -1,11 +1,11 @@
 import { fulfillOrder } from "@/lib/pets-shop/orders";
-import { getStripeOrder, STRIPE_SESSION_ID, StripeRequestError, verifyStripeWebhookSignature } from "@/lib/pets-shop/stripe";
+import { checkoutMode, getStripeOrder, STRIPE_SESSION_ID, StripeRequestError, verifyStripeWebhookSignature } from "@/lib/pets-shop/stripe";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
-  if (!secret || !process.env.STRIPE_SECRET_KEY?.trim()) {
+  if (!secret || checkoutMode() !== "stripe") {
     return Response.json({ error: "Stripe webhook is unavailable." }, { status: 503 });
   }
   const rawBody = await request.text();

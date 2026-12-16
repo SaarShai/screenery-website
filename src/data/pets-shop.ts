@@ -108,12 +108,13 @@ export const LAUNCH_OFFER = {
 
 export const PERSONALISATION_FEE_PENCE = 6500;
 
+export const RETURN_COLLECTION = "For a change of mind, we can collect your return for £29.95 including VAT per collection. You can also arrange your own courier at your expense.";
+export const DELIVERY_EXCLUSIONS = "We do not deliver to Northern Ireland, the Channel Islands, the Isle of Man or offshore islands. Excluded postcodes include BT, GY, HS, IM, JE, ZE, IV41–49, IV51, IV55–56, KA27–28, KW15–17, PA20, PA41–49, PA60–78, PH42–44, PO30–41 and TR21–25.";
+
 export const SHIPPING_CONFIG = {
-  /** Free mainland GB tracked courier delivery on every order. Server route checks PETS_GB_SHIPPING_PENCE first. */
+  /** Free mainland GB tracked courier delivery on every order. */
   defaultGbShippingPence: 0,
   displayLabel: "Free mainland Great Britain tracked courier",
-  deliveryEstimateMinBusinessDays: 10,
-  deliveryEstimateMaxBusinessDays: 15,
   allowedCountries: ["GB"] as const,
 } as const;
 
@@ -825,7 +826,21 @@ export interface CheckoutItemInput {
   note?: string;
 }
 
+// Screen known exclusions before redirect. Stripe collects the final address separately.
+export function deliveryPostcodeError(value: unknown): string {
+  const code = typeof value === "string" ? value.trim().toUpperCase().replace(/ +/g, "") : "";
+  if (!/^[A-PR-UWYZ][A-HK-Y]?\d[\dA-Z]?\d[ABD-HJLNP-UW-Z]{2}$/.test(code)) {
+    return "Enter a full UK delivery postcode, for example SW1A 1AA.";
+  }
+  const district = code.slice(0, -3);
+  if (/^(?:BT|GY|JE|IM|HS|ZE|IV(?:4[1-9]|51|5[56])$|KA2[78]$|KW1[5-7]$|PA(?:20|4[1-9]|6[0-9]|7[0-8])$|PH4[2-4]$|PO(?:3[0-9]|4[01])$|TR2[1-5]$)/.test(district)) {
+    return "We only deliver to mainland Great Britain. Please use a mainland delivery address.";
+  }
+  return "";
+}
+
 export interface CreateCheckoutRequest {
+  deliveryPostcode: string;
   items: CheckoutItemInput[];
   /** Customer acknowledged the cancellation terms for printed names or breed customisation. */
   acceptedPersonalisedTerms: boolean;

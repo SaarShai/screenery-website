@@ -1,6 +1,6 @@
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { Resend } from "resend";
-import { COMPANY_INFO, SHOP_COPY, formatGbp, type OrderSummaryResponse } from "@/data/pets-shop";
+import { COMPANY_INFO, RETURN_COLLECTION, SHOP_COPY, deliveryPostcodeError, formatGbp, type OrderSummaryResponse } from "@/data/pets-shop";
 import { SHOP_ORIGIN, type FulfilmentDetails } from "./stripe";
 
 const ORDER_FILE = ".data/pets-orders.jsonl";
@@ -51,6 +51,10 @@ const esc = (value: string | number) => String(value).replace(/[&<>"']/g, (chara
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]!
 ));
 
+function deliveryHold(order: OrderSummaryResponse) {
+  return order.mode === "stripe" && Boolean(deliveryPostcodeError(order.shippingPostcode));
+}
+
 function emailHtml(order: OrderSummaryResponse, details: FulfilmentDetails, reference: string, internal: boolean) {
   const address = details.shippingAddress;
   const destination = [order.shippingName, address?.line1, address?.line2, order.shippingCity,
@@ -71,6 +75,9 @@ function emailHtml(order: OrderSummaryResponse, details: FulfilmentDetails, refe
       <h1 style="font:normal 32px Georgia,serif">${internal ? "New paid order" : "Thank you for your order"}</h1>
       <p>Order reference <strong>${esc(reference)}</strong></p>
       ${internal ? `<p>Stripe session ${esc(order.sessionId)}. Verify the delivery address is on mainland Great Britain before dispatch.</p>` : ""}
+      ${deliveryHold(order) ? (internal
+        ? "<p><strong>HOLD before production. Check the delivery postcode with the customer.</strong></p>"
+        : "<p>We need to check your delivery address. We’ll contact you before production.</p>") : ""}
       <table style="width:100%;border-collapse:collapse">${itemRows}</table>
       <p>Delivery ${order.amountShippingPence === 0 ? "Free (tracked mainland GB courier)" : esc(formatGbp(order.amountShippingPence))}<br><strong>Total paid (including VAT) ${esc(formatGbp(order.amountTotalPence))}</strong></p>
       ${destination ? `<p><strong>Delivery address</strong><br>${destination}</p>` : ""}
@@ -82,7 +89,7 @@ function emailHtml(order: OrderSummaryResponse, details: FulfilmentDetails, refe
         : "<p>We’ll contact you to confirm the pet-name update entered at checkout before printing.</p>" : ""}
       <p>${esc(SHOP_COPY.leadTimeNote)} ${esc(SHOP_COPY.notIncludedNote)}</p>
       ${order.hasPersonalisedItems ? "<p>Change-of-mind cancellation ends for personalised surrounds when production begins. Your rights for faulty or damaged goods still apply.</p>" : ""}
-      ${order.items.some((item) => !item.personalised && !item.breed) ? "<p>For a standard surround, our 14-day money-back guarantee gives you 14 days starting the day after delivery to cancel for any reason. Email us with your order reference and send it back within 14 days of telling us. You pay the direct return courier cost where it was disclosed before purchase.</p>" : ""}
+      ${order.items.some((item) => !item.personalised && !item.breed) ? `<p>For a standard surround, our 14-day money-back guarantee gives you 14 days starting the day after delivery to cancel for any reason. Email us with your order reference and send it back within 14 days of telling us. ${esc(RETURN_COLLECTION)}</p>` : ""}
       <p><a href="${SHOP_ORIGIN}/pets/terms">Terms of sale</a> · <a href="${SHOP_ORIGIN}/pets/delivery-returns">Delivery, care and returns</a></p>
       <p style="border-top:1px solid #d8d0c1;padding-top:16px;font-size:13px">${esc(COMPANY_INFO.legalName)} trading as ${esc(COMPANY_INFO.tradingName)}<br>
       ${esc(COMPANY_INFO.registeredOffice)}<br>Company No. ${esc(COMPANY_INFO.companyNumber)} · VAT ${esc(COMPANY_INFO.vatNumber)}<br>
@@ -121,6 +128,7 @@ async function logToSheet(order: OrderSummaryResponse, details: FulfilmentDetail
     .map((note, index) => note.trim() ? `Item ${index + 1}: ${note.trim()}` : "")
     .filter(Boolean);
   const orderNotes = [
+    deliveryHold(order) ? "HOLD before production. Verify mainland delivery with customer." : "",
     details.orderNote?.trim() ? `Order: ${details.orderNote.trim()}` : "",
     ...itemNotes,
   ].filter(Boolean).join(" | ") || null;
@@ -144,7 +152,7 @@ async function logToSheet(order: OrderSummaryResponse, details: FulfilmentDetail
     signal: AbortSignal.timeout(10_000),
   });
   const result = await response.json().catch(() => null);
-  if (!response.ok || result?.ok === false || result?.success === false) throw new Error("Order sheet did not accept the order");
+  if (!response.ok || result?.ok !== true || result?.success === false) throw new Error("Order sheet did not accept the order");
 }
 
 export async function fulfillOrder(order: OrderSummaryResponse, rawEventId?: string, details: FulfilmentDetails = {}): Promise<void> {

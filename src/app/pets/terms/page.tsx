@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { COMPANY_INFO, PERSONALISATION_FEE_PENCE, PETS_SIZES, SHOP_COPY, formatGbp } from "@/data/pets-shop";
+import { COMPANY_INFO, RETURN_COLLECTION, PERSONALISATION_FEE_PENCE, PETS_SIZES, SHOP_COPY, formatGbp } from "@/data/pets-shop";
 
 const title = "Terms of Sale — Screenery for Pets";
 const description = "Terms for ordering a Screenery pet surround, including payment, delivery and cancellation rights.";
@@ -41,7 +41,7 @@ export default function PetsTerms() {
           <section id="cancellation">
             <h2>14-day money-back guarantee (standard orders)</h2>
             <p>For a standard, unpersonalised surround, you can cancel for any reason within 14 calendar days starting the day after delivery. Email <a href={support}>{COMPANY_INFO.supportEmail}</a> or write to the registered office below. A clear statement that you wish to cancel is sufficient.</p>
-            <p className="mt-3">Send the surround back within 14 days of telling us. Please keep it unused apart from reasonable inspection, and reuse the original protective carton if available. You pay the direct return courier cost where we disclosed it before purchase. We may deduct loss in value caused by handling beyond what is needed to inspect it.</p>
+            <p className="mt-3">Send the surround back within 14 days of telling us. Please keep it unused apart from reasonable inspection, and reuse the original protective carton if available. {RETURN_COLLECTION} We may deduct loss in value caused by handling beyond what is needed to inspect it.</p>
             <p className="mt-3">We refund the cancelled goods and, if you cancel the whole order, the original standard delivery charge. We refund within 14 days of receiving the goods back or receiving evidence you sent them, whichever comes first.</p>
             <details className="mt-4 border-y border-[#d8d0c1] py-3">
               <summary className="cursor-pointer font-medium focus-visible:outline-2 focus-visible:outline-offset-4">Optional cancellation form</summary>

@@ -131,6 +131,8 @@ def run(base, out):
         festive_form = festive.locator("form")
         expect(festive_form.get_by_role("group", name=re.compile("^Formats for")).get_by_role("button")).to_have_count(1)
         expect(price(festive_form)).to_have_text("£249")
+        page.set_viewport_size({"width": 1440, "height": 1200})
+        page.wait_for_load_state("networkidle")
         festive.screenshot(path=str(out / "02-desktop-festive.png"))
         festive_form.get_by_role("button", name="Add to bag").click()
         bag = page.get_by_role("dialog", name="Your shopping bag")
@@ -144,6 +146,8 @@ def run(base, out):
         for label, amount in LADDER.items():
             formats.get_by_role("button", name=label, exact=True).click()
             expect(price(form)).to_have_text(amount)
+        form.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
+        page.wait_for_load_state("networkidle")
         ornamental.screenshot(path=str(out / "03-desktop-ladder-divider.png"))
 
         formats.get_by_role("button", name="Pantry", exact=True).click()
@@ -152,6 +156,7 @@ def run(base, out):
         expect(form.get_by_text("RRP £295")).to_be_visible()
         form.get_by_role("textbox", name=re.compile("^Pet's name for")).fill("Biscuit")
         ornamental.screenshot(path=str(out / "04-desktop-name-option.png"))
+        page.set_viewport_size({"width": 1440, "height": 900})
         form.get_by_role("button", name="Remove pet’s name (+£65)").click()
         expect(price(form)).to_have_text("£195")
         form.get_by_role("button", name="Add pet’s name (+£65)").click()
@@ -177,6 +182,9 @@ def run(base, out):
             expect(bag.get_by_text(CUTOFF)).to_have_count(0)
         submit = bag.get_by_role("button", name="Proceed to secure checkout")
         expect(submit).to_be_disabled()
+        bag.get_by_placeholder("SW1A 1AA").fill("SW1A 1AA")
+        bag.get_by_placeholder("SW1A 1AA").blur()
+        bag.locator("#bag-personalised-terms").scroll_into_view_if_needed()
         bag.screenshot(path=str(out / "05-desktop-bag-before-consent.png"))
         bag.locator("#bag-personalised-terms").check()
         expect(submit).to_be_enabled()
@@ -224,6 +232,7 @@ def run(base, out):
         toile = {"designId": "toile", "sizeId": "alcove", "quantity": 1, "personalised": False, "petName": ""}
         cases = [
             ("malformed JSON", None, "{", 400, "could not be read"),
+            ("excluded postcode", {"items": [toile], "deliveryPostcode": "BT1 1AA"}, None, 400, "mainland"),
             ("empty bag", {"items": []}, None, 400, "between 1 and 20"),
             ("Festive as Suite", {"items": [{**toile, "designId": "christmas-jumper", "sizeId": "suite"}]}, None, 400, "available design and size"),
             ("retired design", {"items": [{**toile, "designId": "gingerbread"}]}, None, 400, "available design and size"),
@@ -236,11 +245,16 @@ def run(base, out):
             if response.status != status or message not in text:
                 failures.append(f"{label}: {response.status} {text}")
         # A client price override is ignored: the server prices from the catalog.
-        response = post({"items": [{**toile, "pricePence": 1}]}, "198.51.100.40")
+        response = post({"deliveryPostcode": "M1 1AE", "items": [{**toile, "pricePence": 1}]}, "198.51.100.40")
         result = response.json()
         lookup = page.request.get(f"{base}/api/pets-checkout?session_id={result.get('sessionId', '')}").json()
         if response.status != 200 or lookup.get("amountTotalPence") != 24900:
             failures.append(f"Price override check: {response.status} {lookup}")
+        for number, path in enumerate(["terms", "delivery-returns", "home/privacy"], 16):
+            response = page.goto(f"{base}/pets/{path}", wait_until="networkidle")
+            if response.status != 200 or page.evaluate("document.documentElement.scrollWidth") > 1440:
+                failures.append(f"Desktop policy page failed: {path}")
+            page.screenshot(path=str(out / f"{number}-desktop-{path.split('/')[-1]}.png"), full_page=True)
         desktop.close()
 
         # ---------- Mobile 390×844: first view CTA, no sideways scroll, bag drawer ----------
@@ -281,15 +295,47 @@ def run(base, out):
         festive_form.get_by_role("button", name="Add pet’s name (+£65)").click()
         expect(price(festive_form)).to_have_text("£314")
         festive_form.get_by_role("textbox", name=re.compile("^Pet's name for")).fill("Pippin")
+        expect(festive_form.get_by_text("15% off")).to_have_count(0)
         festive_form.screenshot(path=str(out / "09-mobile-festive-name.png"))
         festive_form.get_by_role("button", name="Add to bag").click()
         bag = page.get_by_role("dialog", name="Your shopping bag")
         expect(bag.get_by_text("Total (inc. VAT)").locator("xpath=..")).to_contain_text("£314")
-        page.screenshot(path=str(out / "10-mobile-bag.png"))
+        postcode = bag.get_by_placeholder("SW1A 1AA")
+        postcode.fill("BT1 1AA")
+        expect(postcode).to_have_js_property("validationMessage", "We only deliver to mainland Great Britain. Please use a mainland delivery address.")
+        postcode.fill("M1 1AE")
+        postcode.blur()
+        page.screenshot(path=str(out / "10-mobile-bag.png"), animations="disabled")
         width = page.evaluate("document.documentElement.scrollWidth")
         if width > 390:
             failures.append(f"Mobile page scrolls sideways after bag opens: scrollWidth {width}")
+        bag.locator("#bag-personalised-terms").check()
+        page.screenshot(path=str(out / "11-mobile-consent.png"), animations="disabled")
+        bag.get_by_role("button", name="Proceed to secure checkout").click()
+        page.wait_for_url(re.compile(r"/pets/home/order-confirmed\?session_id=demo_"))
+        expect(page.get_by_text("Total paid (inc. VAT)").locator("xpath=..")).to_contain_text("£314")
+        expect(page.get_by_text(re.compile("Pet’s name to print: Pippin"))).to_be_visible()
+        page.screenshot(path=str(out / "12-mobile-confirmation.png"), full_page=True)
+        for number, path in enumerate(["terms", "delivery-returns", "home/privacy"], 13):
+            response = page.goto(f"{base}/pets/{path}", wait_until="networkidle")
+            if response.status != 200 or page.evaluate("document.documentElement.scrollWidth") > 390:
+                failures.append(f"Mobile policy page failed: {path}")
+            page.screenshot(path=str(out / f"{number}-mobile-{path.split('/')[-1]}.png"), full_page=True)
         mobile.close()
+        for number, (width, height) in enumerate([(320, 568), (1280, 720)], 19):
+            page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2)
+            page.goto(f"{base}/pets/home", wait_until="networkidle")
+            cta = page.get_by_role("link", name="Shop Festive")
+            if not cta.evaluate("""a => {
+                const r = a.getBoundingClientRect();
+                return a.contains(document.elementFromPoint(r.left + 8, r.bottom - 2));
+            }"""):
+                failures.append(f"Cookie banner covers shopping link at {width}×{height}")
+            price_label = page.get_by_text("From £195 inc. VAT")
+            if price_label.bounding_box()["y"] + price_label.bounding_box()["height"] > page.locator('[aria-labelledby="pets-cookie-title"]').bounding_box()["y"]:
+                failures.append(f"Cookie banner covers the price at {width}×{height}")
+            page.screenshot(path=str(out / f"{number}-short-screen-{width}.png"))
+            page.close()
         browser.close()
 
     return failures, meta
@@ -305,7 +351,8 @@ def main():
             sys.exit(f"Port {args.port} is in use. Choose another with --port.")
 
     env = {k: v for k, v in os.environ.items() if not k.startswith(("STRIPE_", "RESEND_", "PETS_", "VERCEL"))}
-    env["PETS_DEMO_CHECKOUT"] = "1"
+    env.update(PETS_DEMO_CHECKOUT="1", STRIPE_SECRET_KEY="", RESEND_API_KEY="re_dummy",
+               PETS_ORDERS_SHEET_URL="", PETS_SHEET_URL="")
     server = subprocess.Popen(
         ["npx", "next", "start", "-p", str(args.port)], cwd=ROOT, env=env,
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,

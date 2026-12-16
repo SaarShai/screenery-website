@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { COMPANY_INFO, PERSONALISATION_FEE_PENCE, SHOP_COPY, formatGbp } from "@/data/pets-shop";
+import { COMPANY_INFO, DELIVERY_EXCLUSIONS, RETURN_COLLECTION, PERSONALISATION_FEE_PENCE, SHOP_COPY, formatGbp } from "@/data/pets-shop";
 import { gbShippingPence } from "@/lib/pets-shop/stripe";
 
 const title = "Delivery, Care & Returns — Screenery for Pets";
@@ -36,6 +36,7 @@ export default function PetsDeliveryReturns() {
             <p>We make your surround to order in Britain and aim to dispatch it within <strong>two to three weeks</strong>. {shippingPence === 0
               ? <>Tracked courier delivery across mainland Great Britain is <strong>free on every order</strong>.</>
               : <>Tracked courier delivery to mainland Great Britain costs <strong>{formatGbp(shippingPence)}</strong> per order. You’ll see the delivery charge before payment.</>}</p>
+            <p className="mt-3">{DELIVERY_EXCLUSIONS}</p>
             <p className="mt-3">Your surround arrives as one hinged piece in a protective carton and stands without tools or wall fixings. {SHOP_COPY.notIncludedNote} Keep the carton if you can, in case you need to send the surround back.</p>
           </section>
           <section id="returns">
@@ -44,7 +45,7 @@ export default function PetsDeliveryReturns() {
             <ol className="mt-2 list-decimal space-y-2 pl-5 marker:font-medium">
               <li>Email <a href={support}>{COMPANY_INFO.supportEmail}</a> within 14 calendar days starting the day after delivery. Include your order reference and tell us which items you want to return. You can use our <Link href="/pets/terms#cancellation">optional cancellation form</Link>.</li>
               <li>Repack the surround securely, using the original protective carton if available. You can inspect it as you would in a shop. Please keep it unused beyond that inspection.</li>
-              <li>Send it back by courier within 14 days of telling us. We’ll confirm the return address. You pay the direct cost of the return courier where that cost was disclosed before purchase. Keep your proof of sending.</li>
+              <li>Return it within 14 days of telling us. {RETURN_COLLECTION} Email us to book collection or request the return address. Keep your proof of sending.</li>
             </ol>
             <p className="mt-3">We refund the returned items and the original standard delivery charge if you cancel the whole order.</p>
             <h3>Personalised surrounds</h3>

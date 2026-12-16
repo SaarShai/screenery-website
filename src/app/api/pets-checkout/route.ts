@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { CreateCheckoutResponse, OrderSummaryResponse } from "@/data/pets-shop";
+import { deliveryPostcodeError, type CreateCheckoutResponse, type OrderSummaryResponse } from "@/data/pets-shop";
 import { fulfillOrder, getDemoOrder, publicOrder } from "@/lib/pets-shop/orders";
 import {
   cartItems, CheckoutValidationError, checkoutMode, createStripeCheckout, gbShippingPence,
@@ -44,6 +44,11 @@ function checkoutOrigin(request: Request) {
 export async function POST(request: Request) {
   const mode = checkoutMode();
   if (!mode) return json({ error: openingMessage }, 503);
+  if (process.env.VERCEL_ENV === "production" && (
+    !process.env.STRIPE_WEBHOOK_SECRET?.trim() || !process.env.PETS_ORDERS_SHEET_URL?.trim()
+    || !process.env.RESEND_API_KEY?.trim() || process.env.RESEND_API_KEY.trim().startsWith("re_dummy")
+    || !process.env.PETS_ORDERS_NOTIFY_EMAIL?.trim()
+  )) return json({ error: "Checkout is temporarily unavailable. Please try again shortly." }, 503);
   const retryAfter = rateLimited(request);
   if (retryAfter) return json({ error: "Too many checkout requests. Please try again shortly." }, 429, retryAfter);
 
@@ -51,7 +56,10 @@ export async function POST(request: Request) {
   try {
     const body = await request.text();
     if (body.length > 32_000) return json({ error: "The order is too large." }, 413);
-    cart = validateCheckout(JSON.parse(body));
+    const input = JSON.parse(body);
+    cart = validateCheckout(input);
+    const postcodeError = deliveryPostcodeError(input.deliveryPostcode);
+    if (postcodeError) return json({ error: postcodeError }, 400);
   } catch (error) {
     return json({ error: error instanceof CheckoutValidationError ? error.message : "The order could not be read." }, 400);
   }

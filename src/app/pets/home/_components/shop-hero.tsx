@@ -121,7 +121,7 @@ export default function ShopHero() {
     <section
       aria-roledescription="carousel"
       aria-label="Pet surrounds in home rooms"
-      className={`relative isolate flex h-[82svh] min-h-[560px] max-h-[760px] items-end overflow-hidden bg-[#161310] sm:h-[calc(100svh-64px)] sm:min-h-[560px] sm:max-h-[820px] ${paused ? styles.paused : ""}`}
+      className={`relative isolate flex h-[82svh] min-h-[480px] max-h-[760px] items-end overflow-hidden bg-[#161310] sm:h-[calc(100svh-64px)] sm:min-h-[560px] sm:max-h-[820px] ${paused ? styles.paused : ""}`}
       onFocus={(e) => { if (e.target.matches(":focus-visible")) setFocused(true); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
       onMouseEnter={() => setHeld(true)}
@@ -165,11 +165,11 @@ export default function ShopHero() {
           );
         })}
       </div>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161310]/82 via-[#161310]/28 to-[#161310]/10" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161310]/82 via-[#161310]/50 to-[#161310]/15 md:via-[#161310]/28 md:to-[#161310]/10" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block md:bg-gradient-to-tr md:from-[#161310]/74 md:via-[#161310]/24 to-transparent" />
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-x-8 px-4 pb-8 md:px-12 md:pb-12 lg:flex-row lg:items-end lg:justify-between">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-x-8 px-4 pb-8 max-[360px]:pb-14 md:px-12 md:pb-12 lg:pb-24 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <h1 className="max-w-2xl font-display text-[36px] leading-[1.02] font-light tracking-[-0.02em] text-[#f7f3eb] sm:text-[52px] lg:text-[64px]">
+          <h1 className="max-w-2xl font-display text-[36px] max-[360px]:text-[30px] leading-[1.02] font-light tracking-[-0.02em] text-[#f7f3eb] sm:text-[52px] lg:text-[64px]">
             A room of their own,<br /><em className="italic text-[#efe4d0]">around the bed they already have.</em>
           </h1>
           <p className="mt-3 max-w-md text-[15px] leading-[1.55] text-[#f7f3eb]/85 sm:max-w-none md:text-[17px]">

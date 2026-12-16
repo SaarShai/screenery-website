@@ -51,7 +51,7 @@ const sign = (body, timestamp, key = secret) => createHmac("sha256", key).update
 const post = (path, body, headers = {}) => new Request(`${base}/api/${path}`, {
   method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body),
 });
-const submit = (cart, ip = "192.0.2.1") => checkout.POST(post("pets-checkout", cart, { "x-forwarded-for": ip }));
+const submit = (cart, ip = "192.0.2.1") => checkout.POST(post("pets-checkout", { deliveryPostcode: "SW1A 1AA", ...cart }, { "x-forwarded-for": ip }));
 const lookup = (id, handler = checkout) => handler.GET(new Request(`${base}/api/pets-checkout?session_id=${id}`));
 
 process.env.RESEND_API_KEY = "re_dummy";
@@ -431,8 +431,8 @@ await test("checkout validates the shared catalog, consent and quantities and ig
   assert.equal(form.get("shipping_address_collection[allowed_countries][0]"), "GB");
   assert.equal(form.get("phone_number_collection[enabled]"), "true");
   assert.equal(form.get("shipping_options[0][shipping_rate_data][fixed_amount][amount]"), "0");
-  assert.equal(form.get("shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]"), "10");
-  assert.equal(form.get("shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]"), "15");
+  assert.match(form.get("custom_text[shipping_address][message]"), /dispatch within 2–3 weeks/);
+  assert.equal([...form.keys()].some(key => key.includes("delivery_estimate")), false);
   assert.equal(form.get("success_url"), "https://www.screenery.design/pets/home/order-confirmed?session_id={CHECKOUT_SESSION_ID}");
   assert.equal(form.get("cancel_url"), "https://www.screenery.design/pets/home#collection");
   assert.equal([...form.keys()].some((key) => key.startsWith("payment_method_types")), false);
@@ -452,6 +452,17 @@ try {
   process.chdir(scratch);
   globalThis.fetch = async () => assert.fail("Unexpected outbound request");
 
+  await test("checkout screens unsupported delivery postcodes before creating a session", async () => {
+    for (const deliveryPostcode of [undefined, "invalid", "bt1 1aa", "IM1 1AA", "HS1 2AB", "PO30 1AA", "KW15 1AA", "KA27 8AA", "PA78 6AA", "IV51 9AA"]) {
+      const result = await submit({ items: [item], deliveryPostcode }, "192.0.2.70");
+      assert.equal(result.status, 400);
+      assert.match((await result.json()).error, /postcode|mainland/);
+    }
+    for (const postcode of ["sw1a 1aa", "M11AE", "PO1 1AA", "KW1 4AB", "IV40 8AA", "PH41 4AA"]) {
+      assert.equal(load("data/pets-shop").deliveryPostcodeError(postcode), "");
+    }
+  });
+
   await test("production fails closed and local demo persists across a fresh route instance", async () => {
     process.env.VERCEL_ENV = "production";
     assert.equal(checkoutMode(), null);
@@ -459,9 +470,14 @@ try {
     assert.equal(guarded.status, 503);
     assert.deepEqual(await guarded.json(), { error: "Online ordering is opening shortly." });
     process.env.PETS_DEMO_CHECKOUT = "1";
-    assert.equal(checkoutMode(), "demo");
+    assert.equal(checkoutMode(), null);
     process.env.STRIPE_SECRET_KEY = "sk_test_fixture";
+    assert.equal(checkoutMode(), null);
+    process.env.STRIPE_SECRET_KEY = "rk_live_fixture";
+    assert.equal((await submit({ items: [item] })).status, 503);
     assert.equal(checkoutMode(), "stripe");
+    process.env.VERCEL_ENV = "preview";
+    assert.equal(checkoutMode(), null);
     delete process.env.STRIPE_SECRET_KEY;
     delete process.env.PETS_DEMO_CHECKOUT;
     process.env.VERCEL_ENV = "preview";
@@ -474,7 +490,7 @@ try {
     process.env.PETS_GB_SHIPPING_PENCE = "-1";
     assert.equal(gbShippingPence(), 0);
     process.env.PETS_GB_SHIPPING_PENCE = "2500";
-    assert.equal(gbShippingPence(), 2500);
+    assert.equal(gbShippingPence(), 0);
     process.env.PETS_GB_SHIPPING_PENCE = "0";
     assert.equal(gbShippingPence(), 0);
     process.env.PETS_ORDERS_SHEET_URL = "https://sheet.invalid/orders";
@@ -531,7 +547,7 @@ try {
     };
     let createdForm;
     let sheetWrites = 0;
-    let failSheet = true;
+    const failedResponses = [Response.json({ ok: false }), new Response("<html>Error</html>"), Response.json({})];
     let sessionReads = 0;
     let lineReads = 0;
     const stripeLines = [{ description: "Patchwork Quilt surround · Milo", quantity: 1, amount_total: 31400, price: { product: "prod_fixture" } }];
@@ -573,10 +589,7 @@ try {
         assert.equal(row.items[0].colorway, "sage-olive");
         assert.equal(row.items[0].colorwayLabel, "Forest Sage & Olive");
         assert.equal(row.items[0].unitAmountPence, 31400);
-        if (failSheet) {
-          failSheet = false;
-          return Response.json({ ok: false });
-        }
+        if (failedResponses.length) return failedResponses.shift();
         sheetWrites++;
         return Response.json({ ok: true });
       }
@@ -611,7 +624,7 @@ try {
     const originalError = console.error;
     try {
       console.error = (message) => assert.equal(message, "Pets order fulfilment failed");
-      assert.equal((await deliver("evt_paid")).status, 500);
+      for (let i = 0; i < 3; i++) assert.equal((await deliver("evt_paid")).status, 500);
     } finally {
       console.error = originalError;
     }
@@ -695,6 +708,9 @@ try {
       emailOk = true;
       await fulfillOrder(order);
       assert.equal(sheetRows.length, 2);
+      await fulfillOrder({ ...order, sessionId: "cs_test_hold", shippingPostcode: "BT1 1AA" });
+      assert.match(emailBatch[0].html, /HOLD before production/);
+      assert.match(emailBatch[1].html, /check your delivery address/);
     } finally {
       process.env.RESEND_API_KEY = "re_dummy";
       delete process.env.PETS_ORDERS_NOTIFY_EMAIL;

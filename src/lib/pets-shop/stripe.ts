@@ -13,16 +13,17 @@ export const SHOP_ORIGIN = "https://www.screenery.design";
 export const STRIPE_SESSION_ID = /^cs_[a-zA-Z0-9_]{1,200}$/;
 
 export function checkoutMode(): CreateCheckoutResponse["mode"] | null {
-  if (process.env.STRIPE_SECRET_KEY?.trim()) return "stripe";
+  const key = process.env.STRIPE_SECRET_KEY?.trim();
+  if (process.env.VERCEL_ENV === "production") return /^(sk|rk)_live_.+/.test(key ?? "") ? "stripe" : null;
+  if (key) return /^(sk|rk)_test_.+/.test(key) ? "stripe" : null;
   if (process.env.PETS_DEMO_CHECKOUT === "1") return "demo";
-  if (process.env.VERCEL_ENV !== "production" && !process.env.VERCEL && process.env.NODE_ENV !== "production") return "demo";
+  if (!process.env.VERCEL && process.env.NODE_ENV !== "production") return "demo";
   return null;
 }
 
 export function gbShippingPence(): number {
-  const raw = process.env.PETS_GB_SHIPPING_PENCE?.trim() ?? "";
-  const amount = Number(raw);
-  return /^\d+$/.test(raw) && Number.isSafeInteger(amount) ? amount : SHIPPING_CONFIG.defaultGbShippingPence;
+  // Checkout must match the free delivery price published in the bag and terms.
+  return SHIPPING_CONFIG.defaultGbShippingPence;
 }
 
 export function cleanText(value: unknown, max: number): string {
@@ -30,7 +31,7 @@ export function cleanText(value: unknown, max: number): string {
 }
 
 type CheckoutItem = CheckoutItemInput & { design: ShopDesign; size: SizeSpec; unitAmountPence: number };
-type CheckoutCart = Omit<CreateCheckoutRequest, "items"> & {
+type CheckoutCart = Omit<CreateCheckoutRequest, "items" | "deliveryPostcode"> & {
   items: CheckoutItem[];
   hasPersonalisedItems: boolean;
 };
@@ -173,7 +174,7 @@ export function stripeCheckoutForm(cart: CheckoutCart, origin: string, shippingP
     shipping_address_collection: { allowed_countries: [...SHIPPING_CONFIG.allowedCountries] },
     phone_number_collection: { enabled: true },
     custom_text: {
-      shipping_address: { message: "We deliver to mainland Great Britain only." },
+      shipping_address: { message: "We deliver to mainland Great Britain only. Use the same postcode as in your bag. We aim to dispatch within 2–3 weeks." },
       ...(namedItems.length && { submit: { message: multipleNames
         ? `To update one name, enter the item number shown in your order and the new spelling, e.g. 2: Luna. Names may be up to ${MAX_PET_NAME_LENGTH} characters. Return to your bag to edit several names.`
         : `You can update the spelling above. Names may be up to ${MAX_PET_NAME_LENGTH} characters.` } }),
@@ -190,10 +191,6 @@ export function stripeCheckoutForm(cart: CheckoutCart, origin: string, shippingP
       fixed_amount: { amount: shippingPence, currency: "gbp" },
       display_name: SHIPPING_CONFIG.displayLabel,
       tax_behavior: "inclusive",
-      delivery_estimate: {
-        minimum: { unit: "business_day", value: SHIPPING_CONFIG.deliveryEstimateMinBusinessDays },
-        maximum: { unit: "business_day", value: SHIPPING_CONFIG.deliveryEstimateMaxBusinessDays },
-      },
     } }],
     line_items: cart.items.map(({ design, size, quantity, personalised, unitAmountPence, petName, breed, note, colorway }, index) => {
       const colorwayLabel = getColorway(design, colorway)?.label;
