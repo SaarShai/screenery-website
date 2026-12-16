@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
 import Image, { getImageProps } from "next/image";
 import { ShoppingBag } from "lucide-react";
 import {
@@ -141,6 +141,10 @@ function formatDimensions(size: (typeof PETS_SIZES)[SizeId]) {
     : `${size.widthCm} × ${size.heightCm}`;
 }
 
+const subscribeToMount = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
 function CollectionRow({
   collection,
   still,
@@ -153,6 +157,8 @@ function CollectionRow({
   const { designs } = collection;
   const [active, setActive] = useState(0);
   const [choices, setChoices] = useState<Record<string, DesignSelection>>({});
+  const interactive = useSyncExternalStore(subscribeToMount, clientReady, serverReady);
+  const personalisation = useRef<HTMLDetailsElement>(null);
   const railRef = useRef<HTMLUListElement>(null);
   const centered = useRef(0);
   const requested = useRef<number | null>(null);
@@ -175,6 +181,21 @@ function CollectionRow({
   const choiceFor = (design: ShopDesign): DesignSelection => choices[design.id] ?? defaultSelection(design);
   const updateChoice = (design: ShopDesign, patch: Partial<DesignSelection>) =>
     setChoices((prev) => ({ ...prev, [design.id]: { ...(prev[design.id] ?? defaultSelection(design)), ...patch } }));
+
+  // The native disclosure and text input can be used before React attaches.
+  // Read the browser's initial state once, before the first client update.
+  useLayoutEffect(() => {
+    const panel = personalisation.current;
+    if (!panel) return;
+    const petName = panel.querySelector("input")?.value ?? "";
+    if (!panel.open && !petName) return;
+    const initial = designs[0];
+    const personalised = panel.open;
+    setChoices((prev) => ({
+      ...prev,
+      [initial.id]: { ...(prev[initial.id] ?? defaultSelection(initial)), personalised, petName },
+    }));
+  }, [designs]);
 
   useEffect(() => {
     let timer = 0;
@@ -617,30 +638,37 @@ function CollectionRow({
           </div>
         )}
 
-        <div className={sel.personalised ? "mt-3 border-t border-[#d8d0c1] pt-3" : "mt-2.5"}>
-          <button
-            type="button"
-            aria-expanded={sel.personalised}
-            onClick={() => updateChoice(design, { personalised: !sel.personalised })}
-            className={`inline-flex min-h-9 items-center gap-1.5 text-[12.5px] transition-colors motion-reduce:transition-none ${focusRing} ${
-              sel.personalised ? "font-medium text-[#2f4170]" : "text-[#514638] hover:text-[#2f4170]"
-            }`}
-          >
-            <span aria-hidden="true" className="text-[14px] leading-none">{sel.personalised ? "×" : "+"}</span>
-            <span>{sel.personalised ? `Remove pet’s name (+${nameFee})` : `Add pet’s name (+${nameFee})`}</span>
-          </button>
-          {sel.personalised && (
-            <input
-              maxLength={MAX_PET_NAME_LENGTH}
-              value={sel.petName}
-              onChange={(event) => updateChoice(design, { petName: event.target.value })}
-              className={`${field} mt-2`}
-              placeholder={`Pet's name (e.g. ${design.samplePetName}) — or enter in bag`}
-              aria-label={`Pet's name for ${design.name}`}
-              autoComplete="off"
-            />
-          )}
-        </div>
+        <details
+          ref={personalisation}
+          key={design.id}
+          open={sel.personalised}
+          suppressHydrationWarning
+          onToggle={(event) => {
+            const personalised = event.currentTarget.open;
+            if (personalised !== sel.personalised) updateChoice(design, { personalised });
+          }}
+          className="group/name mt-2.5 open:mt-3 open:border-t open:border-[#d8d0c1] open:pt-3"
+        >
+          <summary role="button" className={`inline-flex min-h-9 cursor-pointer list-none items-center text-[12.5px] text-[#514638] hover:text-[#2f4170] group-open/name:font-medium group-open/name:text-[#2f4170] [&::-webkit-details-marker]:hidden ${focusRing}`}>
+            <span className="inline-flex items-center gap-1.5 group-open/name:hidden">
+              <span aria-hidden="true" className="text-[14px] leading-none">+</span>
+              <span>Add pet’s name (+{nameFee})</span>
+            </span>
+            <span className="hidden items-center gap-1.5 group-open/name:inline-flex">
+              <span aria-hidden="true" className="text-[14px] leading-none">×</span>
+              <span>Remove pet’s name (+{nameFee})</span>
+            </span>
+          </summary>
+          <input
+            maxLength={MAX_PET_NAME_LENGTH}
+            value={sel.petName}
+            onChange={(event) => updateChoice(design, { petName: event.target.value })}
+            className={`${field} mt-2`}
+            placeholder={`Pet's name (e.g. ${design.samplePetName}) — or enter in bag`}
+            aria-label={`Pet's name for ${design.name}`}
+            autoComplete="off"
+          />
+        </details>
 
         <div className="mt-3 border-t border-[#d8d0c1] pt-3">
           <p className="text-[12px] text-[#47423a]">{spec.fit} · {formatDimensions(spec)}</p>
@@ -664,8 +692,8 @@ function CollectionRow({
             </div>
             <button
               type="submit"
-              disabled={!spec.availableForOrder}
-              className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap bg-[#2f4170] px-5 text-[12px] font-medium tracking-[0.1em] text-[#faf7f1] uppercase transition-colors hover:bg-[#1b1915] motion-reduce:transition-none ${focusRing}`}
+              disabled={!interactive || !spec.availableForOrder}
+              className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap disabled:opacity-60 bg-[#2f4170] px-5 text-[12px] font-medium tracking-[0.1em] text-[#faf7f1] uppercase transition-colors hover:bg-[#1b1915] motion-reduce:transition-none ${focusRing}`}
             >
               <ShoppingBag size={15} strokeWidth={1.5} aria-hidden="true" /> Add to bag
             </button>

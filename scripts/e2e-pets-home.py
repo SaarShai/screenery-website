@@ -94,6 +94,47 @@ def check_share_tags(page, failures):
     return meta
 
 
+def first_name_interaction(browser, base, mobile, out):
+    """Hold external scripts until after the first real click/tap and keystrokes."""
+    label = "mobile" if mobile else "desktop"
+    page = browser.new_page(viewport={"width": 390 if mobile else 1440, "height": 844 if mobile else 900},
+                            device_scale_factor=3 if mobile else 2, is_mobile=mobile, has_touch=mobile)
+    held = []
+    errors = []
+    page.on("pageerror", lambda error: errors.append(error.name))
+    page.route("**/*.js*", lambda route: held.append(route))
+    try:
+        page.goto(f"{base}/pets/home", wait_until="commit")
+        form = page.locator("#festive-collection-panel form")
+        toggle = form.get_by_role("button", name="Add pet’s name (+£65)")
+        toggle.evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
+        assert held, "Test must start before shop scripts run"
+        (toggle.tap if mobile else toggle.click)()
+        name = form.get_by_role("textbox", name=re.compile("^Pet's name for"))
+        expect(name).to_be_visible(timeout=1500)
+        name.fill("Milo")
+        add = form.get_by_role("button", name="Add to bag")
+        expect(add).to_be_disabled()
+        for route in held:
+            route.continue_()
+        page.unroute("**/*.js*")
+        expect(add).to_be_enabled()
+        expect(name).to_have_value("Milo")
+        expect(price(form)).to_have_text("£314")
+        expect(form.get_by_role("button", name="Remove pet’s name (+£65)")).to_be_visible()
+        page.wait_for_load_state("networkidle")
+        page.get_by_role("button", name="Essential only").click()
+        form.evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
+        page.screenshot(path=str(out / f"{34 if mobile else 33}-{label}-first-name.png"), animations="disabled")
+        add.click()
+        bag = page.get_by_role("dialog", name="Your shopping bag")
+        expect(bag.get_by_role("textbox", name=re.compile("Pet.s name to print"))).to_have_value("Milo")
+        expect(bag.get_by_text("Total (inc. VAT)").locator("xpath=..")).to_contain_text("£314")
+        assert not errors, errors
+    finally:
+        page.close()
+
+
 def run(base, out):
     out.mkdir(parents=True, exist_ok=True)
     failures = []
@@ -101,6 +142,9 @@ def run(base, out):
 
     with sync_playwright() as p:
         browser = launch_chromium(p)
+
+        for mobile in (False, True):
+            first_name_interaction(browser, base, mobile, out)
 
         # ---------- Desktop: share tags, ladder, Festive, name option, bag maths, checkout ----------
         desktop = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2, locale="en-GB")
