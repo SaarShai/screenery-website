@@ -1,7 +1,7 @@
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { Resend } from "resend";
 import { COMPANY_INFO, RETURN_COLLECTION, SHOP_COPY, deliveryPostcodeError, formatGbp, type OrderSummaryResponse } from "@/data/pets-shop";
-import { SHOP_ORIGIN, type FulfilmentDetails } from "./stripe";
+import { isOrderPreview, PREVIEW_INBOX, SHOP_ORIGIN, type FulfilmentDetails } from "./stripe";
 
 const ORDER_FILE = ".data/pets-orders.jsonl";
 const fulfilled = new Set<string>();
@@ -107,9 +107,13 @@ async function sendOrderEmails(order: OrderSummaryResponse, details: FulfilmentD
   const notifyList = notifyRaw.split(",").map((address) => address.trim()).filter(Boolean);
   const notify = notifyList.length > 1 ? notifyList : notifyList[0] || COMPANY_INFO.supportEmail;
   const reference = order.sessionId.slice(-12).toUpperCase();
-  const messages = [{ from, to: notify, subject: `New Screenery Pets order ${reference}`, html: emailHtml(order, details, reference, true) }];
+  const preview = isOrderPreview();
+  const prefix = preview ? "[TEST – DO NOT FULFIL] " : "";
+  const render = (internal: boolean) => (preview ? "<p><strong>TEST ONLY — No money taken. Do not print or dispatch.</strong></p>" : "")
+    + emailHtml(order, details, reference, internal);
+  const messages = [{ from, to: preview ? PREVIEW_INBOX : notify, subject: `${prefix}New Screenery Pets order ${reference}`, html: render(true) }];
   if (order.customerEmail) {
-    messages.push({ from, to: order.customerEmail, subject: `Your Screenery Pets order ${reference}`, html: emailHtml(order, details, reference, false) });
+    messages.push({ from, to: preview ? PREVIEW_INBOX : order.customerEmail, subject: `${prefix}Your Screenery Pets order ${reference}`, html: render(false) });
   }
   const { error } = await resend.batch.send(messages, { idempotencyKey: `pets-order/${order.sessionId}` });
   if (error) throw new Error("Resend could not send the order emails");
@@ -157,6 +161,9 @@ async function logToSheet(order: OrderSummaryResponse, details: FulfilmentDetail
 
 export async function fulfillOrder(order: OrderSummaryResponse, rawEventId?: string, details: FulfilmentDetails = {}): Promise<void> {
   const { sessionId } = order;
+  if (isOrderPreview() && order.mode === "stripe" && !sessionId.startsWith("cs_test_")) {
+    throw new Error("Preview accepts test orders only");
+  }
   if (fulfilled.has(sessionId)) return;
   const pending = inFlight.get(sessionId);
   if (pending) return pending;

@@ -3,7 +3,7 @@ import { deliveryPostcodeError, type CreateCheckoutResponse, type OrderSummaryRe
 import { fulfillOrder, getDemoOrder, publicOrder } from "@/lib/pets-shop/orders";
 import {
   cartItems, CheckoutValidationError, checkoutMode, createStripeCheckout, gbShippingPence,
-  getStripeOrder, SHOP_ORIGIN, STRIPE_SESSION_ID, StripeRequestError, validateCheckout,
+  getStripeOrder, isOrderPreview, PREVIEW_ORIGIN, SHOP_ORIGIN, STRIPE_SESSION_ID, StripeRequestError, validateCheckout,
 } from "@/lib/pets-shop/stripe";
 
 export const runtime = "nodejs";
@@ -35,6 +35,7 @@ function json(body: OrderSummaryResponse | CreateCheckoutResponse | { error: str
 
 function checkoutOrigin(request: Request) {
   if (process.env.VERCEL_ENV === "production") return SHOP_ORIGIN;
+  if (isOrderPreview() && request.headers.get("origin") === PREVIEW_ORIGIN) return PREVIEW_ORIGIN;
   const hostname = process.env.VERCEL_URL;
   if (process.env.VERCEL && hostname && /^[\w.-]+$/.test(hostname)) return `https://${hostname}`;
   const url = new URL(request.url);
@@ -51,7 +52,7 @@ function checkoutOrigin(request: Request) {
 export async function POST(request: Request) {
   const mode = checkoutMode();
   if (!mode) return json({ error: openingMessage }, 503);
-  if (process.env.VERCEL_ENV === "production" && (
+  if ((process.env.VERCEL_ENV === "production" || isOrderPreview()) && (
     !process.env.STRIPE_WEBHOOK_SECRET?.trim() || !process.env.PETS_ORDERS_SHEET_URL?.trim()
     || !process.env.RESEND_API_KEY?.trim() || process.env.RESEND_API_KEY.trim().startsWith("re_dummy")
     || !process.env.PETS_ORDERS_NOTIFY_EMAIL?.trim()

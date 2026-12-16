@@ -79,7 +79,7 @@ export default function ConfirmedClient({ sessionId }: { sessionId: string }) {
       {sessionId && (summary || error) && (
         <div className="mt-6 border-y border-[#d8d0c1] py-4">
           <p className={`${smallLabel} text-[#2f4170]`}>Order reference</p>
-          <p className="mt-1 text-sm break-all">{sessionId}</p>
+          <p className="mt-1 text-sm break-all">{sessionId.slice(-12).toUpperCase()}</p>
         </div>
       )}
 

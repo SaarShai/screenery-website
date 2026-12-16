@@ -6,13 +6,21 @@ import {
   type OrderSummaryItem, type OrderSummaryResponse, type ShopDesign, type SizeSpec,
 } from "@/data/pets-shop";
 
-const SOURCE = "screenery_pets_home";
+export const PREVIEW_INBOX = "alicia@wanderland.london";
+export const PREVIEW_ORIGIN = "https://screenery-pets-owners-preview.vercel.app";
+export function isOrderPreview() {
+  return process.env.VERCEL_ENV === "preview" && process.env.PETS_PREVIEW_TEST === "1";
+}
+function shopSource() {
+  return isOrderPreview() ? "screenery_pets_home_preview" : "screenery_pets_home";
+}
 const SESSIONS_URL = "https://api.stripe.com/v1/checkout/sessions";
 const PET_NAME_FIELD = "petnameconfirm"; // Stripe custom field keys are alphanumeric.
 export const SHOP_ORIGIN = "https://www.screenery.design";
 export const STRIPE_SESSION_ID = /^cs_[a-zA-Z0-9_]{1,200}$/;
 
 export function checkoutMode(): CreateCheckoutResponse["mode"] | null {
+  if (process.env.PETS_PREVIEW_TEST === "1" && !isOrderPreview()) return null;
   const key = process.env.STRIPE_SECRET_KEY?.trim();
   if (process.env.VERCEL_ENV === "production") return /^(sk|rk)_live_.+/.test(key ?? "") ? "stripe" : null;
   if (key) return /^(sk|rk)_test_.+/.test(key) ? "stripe" : null;
@@ -168,6 +176,7 @@ export function stripeCheckoutForm(cart: CheckoutCart, origin: string, shippingP
   const multipleNames = namedItems.length > 1;
   return encodeStripeForm({
     mode: "payment",
+    ...(isOrderPreview() && { customer_email: PREVIEW_INBOX }),
     currency: "gbp",
     adaptive_pricing: { enabled: false },
     billing_address_collection: "required",
@@ -215,7 +224,7 @@ export function stripeCheckoutForm(cart: CheckoutCart, origin: string, shippingP
       };
     }),
     metadata: {
-      source: SOURCE,
+      source: shopSource(),
       has_personalised_items: cart.hasPersonalisedItems,
       accepted_personalised_terms: cart.acceptedPersonalisedTerms,
       order_note: cart.orderNote,
@@ -260,6 +269,7 @@ type StripeLine = {
 };
 type StripeLines = { data: StripeLine[]; has_more: boolean };
 type StripeSession = {
+  livemode?: boolean;
   id: string;
   status: string;
   payment_status: string;
@@ -333,7 +343,8 @@ export async function getStripeOrder(sessionId: string) {
   const path = `/${encodeURIComponent(sessionId)}`;
   const session = await stripeRequest<StripeSession>(`${path}?expand[]=line_items.data.price.product`);
   const metadata = session.metadata;
-  if (metadata?.source !== SOURCE) return null;
+  if (metadata?.source !== shopSource()) return null;
+  if (isOrderPreview() && (session.livemode !== false || !session.id.startsWith("cs_test_"))) return null;
 
   const compact = readCompactItems(metadata);
   const lines = session.line_items?.has_more

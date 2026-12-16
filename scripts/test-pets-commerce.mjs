@@ -60,6 +60,7 @@ delete process.env.STRIPE_WEBHOOK_SECRET;
 delete process.env.PETS_ORDERS_SHEET_URL;
 delete process.env.PETS_SHEET_URL;
 delete process.env.PETS_DEMO_CHECKOUT;
+delete process.env.PETS_PREVIEW_TEST;
 delete process.env.PETS_GB_SHIPPING_PENCE;
 delete process.env.VERCEL;
 delete process.env.VERCEL_ENV;
@@ -721,7 +722,24 @@ try {
       await fulfillOrder({ ...order, sessionId: "cs_test_hold", shippingPostcode: "BT1 1AA" });
       assert.match(emailBatch[0].html, /HOLD before production/);
       assert.match(emailBatch[1].html, /check your delivery address/);
+      process.env.VERCEL_ENV = "preview";
+      process.env.PETS_PREVIEW_TEST = "1";
+      const preview = stripeCheckoutForm(validateCheckout({ items: [item] }), base, 0);
+      assert.equal(preview.get("customer_email"), "alicia@wanderland.london");
+      assert.equal(preview.get("metadata[source]"), "screenery_pets_home_preview");
+      await assert.rejects(fulfillOrder(order), /test orders only/);
+      await fulfillOrder({ ...order, sessionId: "cs_test_preview" });
+      assert.equal(emailBatch.length, 2);
+      for (const message of emailBatch) {
+        assert.equal(message.to, "alicia@wanderland.london");
+        assert.match(message.subject, /^\[TEST/);
+        assert.match(message.html, /TEST ONLY/);
+      }
+      process.env.VERCEL_ENV = "production";
+      assert.equal(checkoutMode(), null);
     } finally {
+      delete process.env.VERCEL_ENV;
+      delete process.env.PETS_PREVIEW_TEST;
       process.env.RESEND_API_KEY = "re_dummy";
       delete process.env.PETS_ORDERS_NOTIFY_EMAIL;
       delete process.env.PETS_ORDERS_SHEET_URL;
