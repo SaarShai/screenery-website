@@ -7,7 +7,6 @@ import {
   COLLECTIONS,
   DOG_BREEDS,
   FORMAT_REFERENCE_IMAGES,
-  LAUNCH_OFFER,
   MAX_PET_NAME_LENGTH,
   PERSONALISATION_FEE_PENCE,
   PETS_SHOP_DESIGNS,
@@ -126,7 +125,6 @@ export default function PersonaliserStudio({ onAdd }: { onAdd: (item: CheckoutIt
               <p className="mt-1 text-sm text-[#514638]">Nutcracker Theatre, Christmas Jumper, Gingerbread House &amp; Winter Proscenium. {SHOP_COPY.christmasCutoffNote}</p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-3">
-              {LAUNCH_OFFER.enabled && <span className="border border-[#8b7355] bg-[#faf7f1] px-2.5 py-1 text-xs font-medium text-[#2f4170]">{LAUNCH_OFFER.badge}</span>}
               <button
                 type="button"
                 onClick={() => setCollection(collection === "festive" ? "all" : "festive")}

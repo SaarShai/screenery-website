@@ -85,7 +85,7 @@ export function validateCheckout(input: unknown): CheckoutCart {
       throw new CheckoutValidationError("Choose a quantity between 1 and 10 per item.");
     }
     const breed = cleanText(item.breed, 120);
-    if ((design.requiresBreed || breed) && !DOG_BREEDS.some((option) => option === breed)) {
+    if (design.requiresBreed ? !DOG_BREEDS.some((option) => option === breed) : Boolean(breed)) {
       throw new CheckoutValidationError("Choose a breed from the list.");
     }
     const personalised = item.personalised === true;
@@ -101,7 +101,7 @@ export function validateCheckout(input: unknown): CheckoutCart {
   if (items.reduce((count, item) => count + item.quantity, 0) > 20) {
     throw new CheckoutValidationError("You can order up to 20 surrounds per checkout.");
   }
-  const hasPersonalisedItems = items.some(({ personalised, breed }) => personalised || Boolean(breed));
+  const hasPersonalisedItems = items.some(({ personalised }) => personalised);
   const acceptedPersonalisedTerms = body.acceptedPersonalisedTerms === true;
   if (hasPersonalisedItems && !acceptedPersonalisedTerms) {
     throw new CheckoutValidationError("Please accept the personalised item terms to continue.");

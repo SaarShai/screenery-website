@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { CHRISTMAS_CUTOFF, RETURN_COLLECTION, COMPANY_INFO, PERSONALISATION_FEE_PENCE, PETS_SIZES, SHOP_COPY, formatGbp } from "@/data/pets-shop";
+import { CHRISTMAS_CUTOFF, RETURN_COLLECTION, STANDARD_RETURNS, COMPANY_INFO, PERSONALISATION_FEE_PENCE, PETS_SIZES, SHOP_COPY, formatGbp } from "@/data/pets-shop";
 import { PetsCookieSettings } from "@/components/pets-cookie-banner";
 import BedFitHelper from "./_components/bed-fit-helper";
 import ConstructionDiagram from "./_components/construction-diagram";
@@ -36,7 +36,7 @@ const materialSpecs = [
 const orderingNotes = [
   {
     title: "Made to order in Britain",
-    detail: ["Dispatched within 2–3 weeks.", SHOP_COPY.christmasCutoffNote].filter(Boolean).join(" "),
+    detail: ["We aim to dispatch within 2–3 weeks.", SHOP_COPY.christmasCutoffNote].filter(Boolean).join(" "),
   },
   {
     title: "Free tracked GB delivery",
@@ -44,7 +44,7 @@ const orderingNotes = [
   },
   {
     title: "14-day returns",
-    detail: "14-day returns on standard surrounds. Personalised names and custom breeds are exempt once production starts.",
+    detail: "14-day returns on standard surrounds. For printed names, cancel before production starts.",
   },
 ] as const;
 
@@ -60,10 +60,10 @@ const questions = [
   },
   {
     question: "How do 14-day returns work?",
-    answer: `For standard, unpersonalised surrounds, you can cancel your order for any reason within 14 calendar days starting the day after delivery. Keep the surround unused apart from reasonable inspection and send it back within 14 days of telling us. ${RETURN_COLLECTION} Your statutory rights for faulty or damaged goods under the Consumer Rights Act 2015 always apply.`,
+    answer: `${STANDARD_RETURNS} Keep the surround unused apart from reasonable inspection and send it back within 14 days of telling us unless we arrange collection. ${RETURN_COLLECTION} Your statutory rights for faulty or damaged goods under the Consumer Rights Act 2015 always apply.`,
   },
   {
-    question: "Can I print my pet’s name, or choose a custom breed?",
+    question: "Can I print my pet’s name, or choose a breed?",
     answer: `Yes. Select Add pet’s name (+${formatGbp(PERSONALISATION_FEE_PENCE)} inc. VAT) on any design and enter up to 18 characters, or choose your dog’s breed on Whole Dog — Breed Edition. ${personalisationTerms}`,
   },
   {

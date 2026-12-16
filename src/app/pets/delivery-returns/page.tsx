@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { COMPANY_INFO, DELIVERY_EXCLUSIONS, RETURN_COLLECTION, PERSONALISATION_FEE_PENCE, SHOP_COPY, formatGbp } from "@/data/pets-shop";
+import { COMPANY_INFO, DELIVERY_EXCLUSIONS, RETURN_COLLECTION, STANDARD_RETURNS, REFUND_TIMING, PERSONALISATION_FEE_PENCE, SHOP_COPY, formatGbp } from "@/data/pets-shop";
 import { gbShippingPence } from "@/lib/pets-shop/stripe";
 
 const title = "Delivery, Care & Returns — Screenery for Pets";
@@ -40,16 +40,17 @@ export default function PetsDeliveryReturns() {
             <p className="mt-3">Your surround arrives as one hinged piece in a protective carton and stands without tools or wall fixings. {SHOP_COPY.notIncludedNote} Keep the carton if you can, in case you need to send the surround back.</p>
           </section>
           <section id="returns">
-            <h2>14-day money-back guarantee &amp; returns</h2>
-            <h3>Standard, unpersonalised surrounds</h3>
+            <h2>Cancellations and returns</h2>
+            <h3>Standard surrounds</h3>
+            <p>{STANDARD_RETURNS}</p>
             <ol className="mt-2 list-decimal space-y-2 pl-5 marker:font-medium">
-              <li>Email <a href={support}>{COMPANY_INFO.supportEmail}</a> within 14 calendar days starting the day after delivery. Include your order reference and tell us which items you want to return. You can use our <Link href="/pets/terms#cancellation">optional cancellation form</Link>.</li>
+              <li>Email <a href={support}>{COMPANY_INFO.supportEmail}</a> to cancel. Please include your order reference and tell us which items you want to return. You can use our <Link href="/pets/terms#cancellation">optional cancellation form</Link>.</li>
               <li>Repack the surround securely, using the original protective carton if available. You can inspect it as you would in a shop. Please keep it unused beyond that inspection.</li>
-              <li>Return it within 14 days of telling us. {RETURN_COLLECTION} Email us to book collection or request the return address. Keep your proof of sending.</li>
+              <li>Unless we arrange collection, return it within 14 days of telling us. {RETURN_COLLECTION} Email us to book collection or request the return address. Keep your proof of sending.</li>
             </ol>
-            <p className="mt-3">We refund the returned items and the original standard delivery charge if you cancel the whole order.</p>
+            <p className="mt-3">We refund the returned items and the original standard delivery charge if you cancel the whole order. {REFUND_TIMING}</p>
             <h3>Personalised surrounds</h3>
-            <p className="mt-2">Pet-name printing is optional and costs {formatGbp(PERSONALISATION_FEE_PENCE)} per surround including VAT. Surrounds with a printed name, custom breed artwork or a bespoke specification are exempt from statutory change-of-mind cancellation under Regulation 28(1)(b) of the Consumer Contracts Regulations 2013. Email us with your order reference to cancel before production starts. Your rights for faulty or damaged goods under the Consumer Rights Act 2015 still apply.</p>
+            <p className="mt-2">Pet-name printing is optional and costs {formatGbp(PERSONALISATION_FEE_PENCE)} per surround including VAT. Surrounds with a printed name or a separately commissioned design are exempt from statutory change-of-mind cancellation under Regulation 28(1)(b) of the Consumer Contracts Regulations 2013. Email us with your order reference to cancel before production starts. Your rights for faulty or damaged goods under the Consumer Rights Act 2015 still apply.</p>
             <h3>Transit damage or a fault</h3>
             <p className="mt-2">If your surround arrives damaged, please email us within 48 hours if possible, with photos of the carton and the damage and your order reference. You retain your statutory rights after 48 hours. We’ll arrange the appropriate repair, replacement or refund and cover reasonable return costs.</p>
           </section>

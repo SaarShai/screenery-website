@@ -57,7 +57,7 @@ function readBag(snapshot: string | null): BagLine[] {
       const design = getDesignById(line.designId);
       const { quantity } = line;
       if (!design || !isSizeAvailableForDesign(design, line.sizeId) || typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > maxQuantity) return [];
-      const breed = DOG_BREEDS.find((option) => option === line.breed);
+      const breed = design.requiresBreed ? DOG_BREEDS.find((option) => option === line.breed) : undefined;
       if (design.requiresBreed && !breed) return [];
       const colorway = getColorway(design, line.colorway);
       if (line.colorway !== undefined && !colorway) return [];
@@ -145,7 +145,7 @@ export default function CartDrawer({ open, onClose, items }: {
   const subtotal = items.reduce((total, item) => total + PETS_SIZES[item.sizeId].pricePence * item.quantity, personalisationPence);
   const total = subtotal + SHIPPING_CONFIG.defaultGbShippingPence;
   const overLimit = items.reduce((count, item) => count + item.quantity, 0) > maxCheckoutQuantity;
-  const personalised = items.filter((item) => item.personalised || item.breed);
+  const personalised = items.filter((item) => item.personalised);
   const missingName = personalised.find((item) => item.personalised && !sanitizePetName(item.petName));
   const consentKey = JSON.stringify(personalised.map(({ id, quantity, petName, breed, note }) => [id, quantity, sanitizePetName(petName), breed, note]));
   const accepted = consentKey === acceptedTermsFor;
@@ -230,15 +230,10 @@ export default function CartDrawer({ open, onClose, items }: {
                       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
                         <h3 className="font-display text-[22px] leading-tight font-light">{design.name}</h3>
                         <p className="flex items-baseline gap-1.5 text-sm font-medium tabular-nums">
-                          {size.compareAtPence && (
-                            <span className="text-xs font-normal text-[#716a5e] line-through">
-                              RRP {formatGbp((size.compareAtPence + nameFee) * item.quantity)}
-                            </span>
-                          )}
                           <span>{formatGbp((size.pricePence + nameFee) * item.quantity)}</span>
                         </p>
                       </div>
-                      <p className="mt-1 text-sm text-[#5f5448]">{[size.name, colorway?.label, item.personalised ? "Pet-name personalisation" : item.breed ? "Custom breed" : "Standard"].filter(Boolean).join(" · ")}</p>
+                      <p className="mt-1 text-sm text-[#5f5448]">{[size.name, colorway?.label, item.personalised ? "Pet-name personalisation" : "Standard"].filter(Boolean).join(" · ")}</p>
                       {item.personalised && <p className="mt-1 text-xs text-[#5f5448]">Includes +{formatGbp(nameFee)} per surround</p>}
                       {item.breed && <p className="mt-1 text-sm break-words text-[#5f5448]">{item.breed === DOG_BREEDS.at(-1) ? "Other breed" : item.breed}{item.note ? ` · ${item.note}` : ""}</p>}
 
@@ -344,7 +339,7 @@ export default function CartDrawer({ open, onClose, items }: {
             <button disabled={loading || overLimit || Boolean(missingName) || (personalised.length > 0 && !accepted)} className={`${primaryButton} mt-2.5 w-full`} type="submit">
               {loading ? "Opening secure checkout…" : "Proceed to secure checkout"} <ArrowRight size={17} aria-hidden="true" />
             </button>
-            <p className="mt-2 text-center text-xs leading-relaxed text-[#5f5448]">Apple Pay, Google Pay &amp; all major cards via Stripe · Mainland Great Britain delivery</p>
+            <p className="mt-2 text-center text-xs leading-relaxed text-[#5f5448]">Stripe shows available payment methods at checkout.</p>
           </div>
         </form>
       )}

@@ -33,7 +33,7 @@ function sourceLoader() {
 
 const load = sourceLoader();
 const { cartItems, checkoutMode, encodeStripeForm, gbShippingPence, getStripeOrder, stripeCheckoutForm, validateCheckout, verifyStripeWebhookSignature } = load("lib/pets-shop/stripe");
-const { CHRISTMAS_CUTOFF, COLLECTIONS, getAvailableSizes, getColorway, getDesignById, getFormatImage, getSizeById, isSizeAvailableForDesign, LAUNCH_OFFER, PETS_SHOP_DESIGNS, PETS_SIZES, SHIPPING_CONFIG, SHOP_COPY, SIZE_ORDER } = load("data/pets-shop");
+const { CHRISTMAS_CUTOFF, COLLECTIONS, getAvailableSizes, getColorway, getDesignById, getFormatImage, getSizeById, isSizeAvailableForDesign, PETS_SHOP_DESIGNS, PETS_SIZES, SHIPPING_CONFIG, SHOP_COPY, SIZE_ORDER } = load("data/pets-shop");
 const { fulfillOrder } = load("lib/pets-shop/orders");
 const checkout = load("app/api/pets-checkout/route");
 const webhook = load("app/api/stripe-webhook/route");
@@ -97,22 +97,14 @@ await test("Stripe forms preserve bracketed indices, UTF-8, booleans, empty stri
 
 await test("all four formats use catalog prices and add £65 per printed name", async () => {
   const prices = { alcove: 24900, suite: 29500, pantry: 19500, threshold: 49500 };
-  const discounts = {
-    alcove: ["£249", 29500, "£295", "15% off"],
-    suite: ["£295", 35000, "£350", "15% off"],
-    pantry: ["£195", 23000, "£230", "15% off"],
-    threshold: ["£495", 62000, "£620", "20% off"],
-  };
   assert.equal(getSizeById("compact"), undefined);
   assert.deepEqual(SIZE_ORDER, Object.keys(prices));
   assert.deepEqual(SIZE_ORDER.map((id) => PETS_SIZES[id].name), ["The Alcove", "The Suite", "The Pantry", "The Divider"]);
   for (const [sizeId, basePrice] of Object.entries(prices)) {
     const spec = PETS_SIZES[sizeId];
     assert.equal(spec.pricePence, basePrice);
-    assert.deepEqual(
-      [spec.priceDisplay, spec.compareAtPence, spec.compareAtDisplay, spec.discountLabel],
-      discounts[sizeId],
-    );
+    assert.equal(spec.priceDisplay, `£${basePrice / 100}`);
+    for (const key of ["compareAtPence", "compareAtDisplay", "discountLabel"]) assert.equal(key in spec, false);
     const cart = validateCheckout({
       items: [{ ...patchworkItem, sizeId }, { ...patchworkItem, sizeId, quantity: 2, personalised: true, petName: "OTIS" }],
       acceptedPersonalisedTerms: true,
@@ -200,7 +192,6 @@ await test("catalog collections match their designs and every synced final JPEG 
   assert.equal(PETS_SIZES.alcove.heightCm, "up to 59.5 cm");
   assert.equal(PETS_SIZES.suite.heightCm, "up to 59.5 cm");
   assert.equal(SHIPPING_CONFIG.defaultGbShippingPence, 0);
-  assert.equal(LAUNCH_OFFER.enabled, true);
 });
 
 await test("Ornamental designs have Studio, Room and named Alcove photography", async () => {
@@ -351,7 +342,10 @@ await test("Whole Dog uses the selected breed photos and keeps the generic fallb
     assert.equal(getFormatImage(design, "pantry", false, breed), pantry);
     assert.equal(design.breedImages[breed].room, `${finalCatalog}/${stem}-room-alcove.jpg`);
     for (const [sizeId, image] of [["alcove", studio], ["suite", suite], ["pantry", pantry]]) {
-      const cart = validateCheckout({ items: [{ ...item, designId: design.id, sizeId, breed }], acceptedPersonalisedTerms: true });
+      const cart = validateCheckout({ items: [{ ...item, designId: design.id, sizeId, breed }] });
+      assert.equal(cart.hasPersonalisedItems, false);
+      assert.equal(cart.acceptedPersonalisedTerms, false);
+      assert.throws(() => validateCheckout({ items: [{ ...namedItem, designId: design.id, sizeId, breed }] }), /personalised item terms/);
       assert.equal(stripeCheckoutForm(cart, base, { ...delivery, postcode: "SW1A 1AA" }).get("line_items[0][price_data][product_data][images][0]"), `${base}${image}`);
     }
   }
@@ -748,6 +742,18 @@ try {
         assert.equal(message.to, "alicia@wanderland.london");
         assert.match(message.subject, /^\[TEST/);
         assert.match(message.html, /TEST ONLY/);
+      }
+      const breedLine = { ...order.items[0], breed: "Pug" };
+      const printedLine = { ...breedLine, personalised: true, petName: "Milo" };
+      for (const [suffix, items] of [["breed", [breedLine]], ["name", [printedLine]], ["mixed", [printedLine, breedLine]]]) {
+        await fulfillOrder({ ...order, sessionId: "cs_test_" + suffix, items, hasPersonalisedItems: suffix !== "breed" });
+        const customer = emailBatch[1].html;
+        assert.equal(customer.includes("Optional cancellation form"), suffix !== "name");
+        assert.equal(customer.includes("£29.95"), suffix !== "name");
+        assert.equal(customer.includes("when production begins"), suffix !== "breed");
+        assert.match(customer, /VAT invoice/);
+        assert.match(customer, /reasonable return costs/);
+        assert.doesNotMatch(customer, /RRP|% off|Personalised · Custom breed/);
       }
       process.env.VERCEL_ENV = "production";
       assert.equal(checkoutMode(), null);

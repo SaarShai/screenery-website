@@ -1,6 +1,6 @@
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { Resend } from "resend";
-import { COMPANY_INFO, RETURN_COLLECTION, SHOP_COPY, deliveryPostcodeError, formatGbp, type OrderSummaryResponse } from "@/data/pets-shop";
+import { COMPANY_INFO, RETURN_COLLECTION, STANDARD_RETURNS, REFUND_TIMING, VAT_INVOICE, SHOP_COPY, deliveryPostcodeError, formatGbp, type OrderSummaryResponse } from "@/data/pets-shop";
 import { isOrderPreview, PREVIEW_INBOX, SHOP_ORIGIN, type FulfilmentDetails } from "./stripe";
 
 const ORDER_FILE = ".data/pets-orders.jsonl";
@@ -61,7 +61,7 @@ function emailHtml(order: OrderSummaryResponse, details: FulfilmentDetails, refe
     address?.state, order.shippingPostcode, address?.country].filter(Boolean).map((part) => esc(part!)).join("<br>");
   const itemRows = order.items.map((item, index) => {
     const specifications = [
-      item.personalised ? `Personalised · Pet’s name to print: ${item.petName}` : item.breed ? "Personalised · Custom breed" : "Standard",
+      item.personalised ? `Personalised · Pet’s name to print: ${item.petName}` : "Standard",
       item.breed ? `Breed: ${item.breed}` : "",
       item.quantity > 1 ? `${formatGbp(item.unitAmountPence)} each` : "",
       details.itemNotes?.[index] ? `Item note: ${details.itemNotes[index]}` : "",
@@ -88,8 +88,10 @@ function emailHtml(order: OrderSummaryResponse, details: FulfilmentDetails, refe
         ? `<p><strong>Confirm this Stripe name update with the customer before printing:</strong> ${esc(details.petNameReview)}</p>`
         : "<p>We’ll contact you to confirm the pet-name update entered at checkout before printing.</p>" : ""}
       <p>${esc(SHOP_COPY.leadTimeNote)} ${esc(SHOP_COPY.notIncludedNote)}</p>
-      ${order.hasPersonalisedItems ? "<p>Change-of-mind cancellation ends for personalised surrounds when production begins. Your rights for faulty or damaged goods still apply.</p>" : ""}
-      ${order.items.some((item) => !item.personalised && !item.breed) ? `<p>For a standard surround, our 14-day money-back guarantee gives you 14 days starting the day after delivery to cancel for any reason. Email us with your order reference and send it back within 14 days of telling us. ${esc(RETURN_COLLECTION)}</p>` : ""}
+      ${order.items.some((item) => item.personalised) ? "<p>Change-of-mind cancellation ends for personalised surrounds when production begins. Your rights for faulty or damaged goods still apply.</p>" : ""}
+      ${order.items.some((item) => !item.personalised) ? `<p>${esc(STANDARD_RETURNS)} Email us to cancel and request a return address or collection. Unless we arrange collection, send the item back within 14 days of telling us. ${esc(RETURN_COLLECTION)}</p><p>${esc(REFUND_TIMING)} We may deduct any loss in value from handling beyond reasonable inspection.</p>
+        ${internal ? "" : `<p><strong>Optional cancellation form</strong><br>To ${esc(COMPANY_INFO.legalName)}, ${esc(COMPANY_INFO.registeredOffice)}, ${esc(COMPANY_INFO.supportEmail)}<br>I wish to cancel my order for [items]. Ordered on [date]. Received on [date]. Name and address [details]. Date [date]. Sign if posting.</p>`}` : ""}
+      ${internal ? "" : `<p>We cover reasonable return costs for faulty or damaged goods.</p><p>${esc(VAT_INVOICE)}</p>`}
       <p><a href="${SHOP_ORIGIN}/pets/terms">Terms of sale</a> · <a href="${SHOP_ORIGIN}/pets/delivery-returns">Delivery, care and returns</a></p>
       <p style="border-top:1px solid #d8d0c1;padding-top:16px;font-size:13px">${esc(COMPANY_INFO.legalName)} trading as ${esc(COMPANY_INFO.tradingName)}<br>
       ${esc(COMPANY_INFO.registeredOffice)}<br>Company No. ${esc(COMPANY_INFO.companyNumber)} · VAT ${esc(COMPANY_INFO.vatNumber)}<br>

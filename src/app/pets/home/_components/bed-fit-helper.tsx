@@ -90,16 +90,6 @@ export default function BedFitHelper() {
                   </div>
                   <p className="flex flex-wrap items-baseline gap-2 whitespace-nowrap">
                     <span className="font-display text-[22px] font-light tabular-nums">{size.priceDisplay}</span>
-                    {size.compareAtDisplay && (
-                      <span className="text-[13px] text-[#716a5e] line-through tabular-nums">
-                        RRP {size.compareAtDisplay}
-                      </span>
-                    )}
-                    {size.discountLabel && (
-                      <span className="border border-[#2f4170]/30 bg-[#eeedf1] px-1.5 py-0.5 text-[10px] font-medium tracking-[0.08em] text-[#2f4170] uppercase">
-                        {size.discountLabel}
-                      </span>
-                    )}
                   </p>
                 </div>
                 <p className="mt-4 text-[15px] leading-[1.7] text-[#47423a]">{size.tagline}</p>

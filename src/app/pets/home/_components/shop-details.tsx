@@ -1,4 +1,4 @@
-import { RETURN_COLLECTION, formatGbp, SHIPPING_CONFIG } from "@/data/pets-shop";
+import { RETURN_COLLECTION, STANDARD_RETURNS, formatGbp, SHIPPING_CONFIG } from "@/data/pets-shop";
 
 export const shell = "mx-auto max-w-[85rem] px-5 sm:px-8 lg:px-12";
 export const heading = "font-display text-4xl leading-[1.03] font-light tracking-[-0.03em] sm:text-5xl lg:text-6xl";
@@ -17,7 +17,7 @@ export const careBullets = [
   "Do not soak, machine wash, or dry clean.",
   "Keep away from open flames and heaters.",
 ] as const;
-export const personalisationTerms = `For standard surrounds, you have 14 days to cancel, starting the day after delivery. ${RETURN_COLLECTION} For printed names and custom breed artwork, you can cancel for a change of mind until production starts. Your rights for faulty or damaged goods always apply.`;
+export const personalisationTerms = `${STANDARD_RETURNS} ${RETURN_COLLECTION} For printed names, you can cancel for a change of mind until production starts. Your rights for faulty or damaged goods always apply.`;
 
 export function PriceNotes() {
   return <p className="text-xs leading-relaxed text-[#5f5448]">UK VAT included · {shippingSurcharge}.</p>;

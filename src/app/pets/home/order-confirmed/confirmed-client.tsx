@@ -91,7 +91,7 @@ export default function ConfirmedClient({ sessionId }: { sessionId: string }) {
                 <div>
                   <p className="font-display text-2xl leading-tight">{item.designName ?? item.description}</p>
                   <p className="mt-1 text-sm text-[#514638]">{[item.sizeName, item.colorwayLabel, `Qty ${item.quantity}`].filter(Boolean).join(" · ")}</p>
-                  <p className="text-sm text-[#514638]">{item.personalised ? `Personalised · Pet’s name to print: ${item.petName}` : item.breed ? "Personalised · Custom breed" : "Standard"}</p>
+                  <p className="text-sm text-[#514638]">{item.personalised ? `Personalised · Pet’s name to print: ${item.petName}` : "Standard"}</p>
                   {item.breed && <p className="text-sm text-[#514638]">Breed: {item.breed === DOG_BREEDS.at(-1) ? "Other breed" : item.breed}</p>}
                 </div>
                 <div className="text-right text-sm tabular-nums">

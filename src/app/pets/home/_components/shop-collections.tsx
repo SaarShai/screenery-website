@@ -387,11 +387,6 @@ function CollectionRow({
   const selectedColorway = getColorway(design, sel.colorway);
   const roomSrc = getRoomImage(design, activeSize, sel.breed, selectedColorway?.id);
   const unitPrice = spec.pricePence + (sel.personalised ? PERSONALISATION_FEE_PENCE : 0);
-  const compareAtUnit = spec.compareAtPence
-    ? formatGbp(spec.compareAtPence + (sel.personalised ? PERSONALISATION_FEE_PENCE : 0))
-    : !sel.personalised
-      ? spec.compareAtDisplay
-      : undefined;
 
   function handleAdd(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -676,16 +671,6 @@ function CollectionRow({
             <div aria-live="polite" className="min-w-0">
               <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                 <span className="font-display text-[24px] leading-tight font-light tabular-nums">{formatGbp(unitPrice)}</span>
-                {compareAtUnit && (
-                  <span className="text-[13px] text-[#716a5e] line-through tabular-nums">
-                    RRP {compareAtUnit}
-                  </span>
-                )}
-                {!sel.personalised && spec.discountLabel && (
-                  <span className="border border-[#2f4170]/30 bg-[#eeedf1] px-1.5 py-0.5 text-[10px] font-medium tracking-[0.08em] text-[#2f4170] uppercase">
-                    {spec.discountLabel}
-                  </span>
-                )}
                 {sel.personalised && <span className="text-[11px] text-[#514638]">inc. {nameFee} name</span>}
               </p>
               <p className="mt-0.5 text-[11px] text-[#6a6054]">inc. VAT · Free mainland GB delivery</p>

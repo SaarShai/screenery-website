@@ -19,9 +19,6 @@ export interface SizeSpec {
   tagline: string;
   pricePence: number;
   priceDisplay: string;
-  compareAtPence?: number;
-  compareAtDisplay?: string;
-  discountLabel?: string;
   widthCm: string;
   depthCm?: string;
   heightCm: string;
@@ -90,24 +87,20 @@ export const SHOP_COPY = {
   vatIncludedNote: "UK VAT included. Optional pet-name personalisation +£65.",
   notIncludedNote: "Bed, bowls and toys are not included.",
   visualisationNote: "Product visualisations. Colours and grain vary slightly on natural PET felt.",
-  leadTimeNote: "Made to order in Britain · Dispatched within 2–3 weeks.",
+  leadTimeNote: "Made to order in Britain · We aim to dispatch within 2–3 weeks.",
   christmasCutoffNote: CHRISTMAS_CUTOFF.enabled
     ? `Order by ${cutoffLabel(CHRISTMAS_CUTOFF)} for estimated pre-Christmas mainland Great Britain delivery.`
     : "",
   shippingRegionNote: "Free tracked courier delivery across mainland Great Britain on every order.",
-  guaranteeNote: "14-day money-back guarantee on standard surrounds.",
+  guaranteeNote: "14-day cancellation period for standard surrounds.",
   bespokePriceDisplay: "From £895",
-} as const;
-
-export const LAUNCH_OFFER = {
-  enabled: true,
-  badge: "Introductory launch pricing",
-  headline: "Founding owner launch pricing + free mainland GB tracked delivery",
-  detail: "Introductory launch prices include 20% UK VAT and free tracked mainland Great Britain delivery on every order.",
 } as const;
 
 export const PERSONALISATION_FEE_PENCE = 6500;
 
+export const STANDARD_RETURNS = "You can cancel standard items from the day you order until 14 days after delivery. This includes breed choices without a printed name.";
+export const REFUND_TIMING = "We refund your original payment method. If we offer collection or have not sent the goods, we refund within 14 days of cancellation. Otherwise, we refund within 14 days of receiving the goods or proof of posting, whichever comes first.";
+export const VAT_INVOICE = "For a VAT invoice, email us with your order reference, billing name and billing address.";
 export const RETURN_COLLECTION = "For a change of mind, we can collect your return for £29.95 including VAT per collection. You can also arrange your own courier at your expense.";
 export const DELIVERY_EXCLUSIONS = "We do not deliver to Northern Ireland, the Channel Islands, the Isle of Man or offshore islands. Excluded postcodes include BT, GY, HS, IM, JE, ZE, IV41–49, IV51, IV55–56, KA27–28, KW15–17, PA20, PA41–49, PA60–78, PH42–44, PO30–41 and TR21–25.";
 
@@ -130,9 +123,6 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
     tagline: "Frames the bed.",
     pricePence: 24900,
     priceDisplay: "£249",
-    compareAtPence: 29500,
-    compareAtDisplay: "£295",
-    discountLabel: "15% off",
     widthCm: "approx. 115 cm",
     depthCm: "approx. 64 cm",
     heightCm: "up to 59.5 cm",
@@ -147,9 +137,6 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
     tagline: "Frames the bed, two bowls and a toy.",
     pricePence: 29500,
     priceDisplay: "£295",
-    compareAtPence: 35000,
-    compareAtDisplay: "£350",
-    discountLabel: "15% off",
     widthCm: "approx. 163 cm",
     depthCm: "approx. 51 cm",
     heightCm: "up to 59.5 cm",
@@ -163,9 +150,6 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
     tagline: "Feeding-corner surround with splayed wings and a pill-shaped lifting cutout for one hand.",
     pricePence: 19500,
     priceDisplay: "£195",
-    compareAtPence: 23000,
-    compareAtDisplay: "£230",
-    discountLabel: "15% off",
     widthCm: "approx. 74 cm",
     depthCm: "approx. 35 cm",
     heightCm: "34 cm",
@@ -178,9 +162,6 @@ export const PETS_SIZES: Record<SizeId, SizeSpec> = {
     tagline: "Four-leaf freestanding concertina divider with three alternating V-groove hinges. No drilling or wall fixings.",
     pricePence: 49500,
     priceDisplay: "£495",
-    compareAtPence: 62000,
-    compareAtDisplay: "£620",
-    discountLabel: "20% off",
     widthCm: "225 cm",
     heightCm: "95 cm",
     fit: "Freestanding room divider",
@@ -850,7 +831,7 @@ export interface CreateCheckoutRequest {
   delivery: DeliveryAddress;
   deliveryPostcode: string;
   items: CheckoutItemInput[];
-  /** Customer acknowledged the cancellation terms for printed names or breed customisation. */
+  /** Customer acknowledged the cancellation terms for printed names. */
   acceptedPersonalisedTerms: boolean;
   /** Optional gift/delivery note for the whole order. */
   orderNote?: string;

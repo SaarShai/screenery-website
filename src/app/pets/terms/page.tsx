@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { COMPANY_INFO, RETURN_COLLECTION, PERSONALISATION_FEE_PENCE, PETS_SIZES, SHOP_COPY, formatGbp } from "@/data/pets-shop";
+import { COMPANY_INFO, RETURN_COLLECTION, STANDARD_RETURNS, REFUND_TIMING, VAT_INVOICE, PERSONALISATION_FEE_PENCE, PETS_SIZES, SHOP_COPY, formatGbp } from "@/data/pets-shop";
 
 const title = "Terms of Sale — Screenery for Pets";
 const description = "Terms for ordering a Screenery pet surround, including payment, delivery and cancellation rights.";
@@ -33,16 +33,17 @@ export default function PetsTerms() {
           <section>
             <h2>Prices and payment</h2>
             <p>Prices are in pounds sterling and include UK VAT at 20%. Optional pet-name personalisation costs {formatGbp(PERSONALISATION_FEE_PENCE)} per surround and is added to the format price. Tracked courier delivery across mainland Great Britain is free on every order, and the full total is shown before you pay. Stripe processes payment securely and shows eligible methods, which can include cards, Apple Pay and Google Pay.</p>
+            <p className="mt-3">{VAT_INVOICE} Contact <a href={support}>{COMPANY_INFO.supportEmail}</a>.</p>
           </section>
           <section>
             <h2>Delivery</h2>
-            <p>We deliver free by tracked courier to mainland Great Britain on every order at launch. We aim to dispatch your surround within two to three weeks. See <Link href="/pets/delivery-returns">Delivery, Care &amp; Returns</Link> for courier and unpacking details.</p>
+            <p>We deliver free by tracked courier to mainland Great Britain on every order. We aim to dispatch your surround within two to three weeks. See <Link href="/pets/delivery-returns">Delivery, Care &amp; Returns</Link> for courier and unpacking details.</p>
           </section>
           <section id="cancellation">
-            <h2>14-day money-back guarantee (standard orders)</h2>
-            <p>For a standard, unpersonalised surround, you can cancel for any reason within 14 calendar days starting the day after delivery. Email <a href={support}>{COMPANY_INFO.supportEmail}</a> or write to the registered office below. A clear statement that you wish to cancel is sufficient.</p>
-            <p className="mt-3">Send the surround back within 14 days of telling us. Please keep it unused apart from reasonable inspection, and reuse the original protective carton if available. {RETURN_COLLECTION} We may deduct loss in value caused by handling beyond what is needed to inspect it.</p>
-            <p className="mt-3">We refund the cancelled goods and, if you cancel the whole order, the original standard delivery charge. We refund within 14 days of receiving the goods back or receiving evidence you sent them, whichever comes first.</p>
+            <h2>Cancelling a standard order</h2>
+            <p>{STANDARD_RETURNS} Email <a href={support}>{COMPANY_INFO.supportEmail}</a> or write to the registered office below. A clear statement that you wish to cancel is sufficient.</p>
+            <p className="mt-3">Unless we arrange collection, send the surround back within 14 days of telling us. Please keep it unused apart from reasonable inspection, and reuse the original protective carton if available. {RETURN_COLLECTION} We may deduct loss in value caused by handling beyond what is needed to inspect it.</p>
+            <p className="mt-3">We refund the cancelled goods and, if you cancel the whole order, the original standard delivery charge. {REFUND_TIMING}</p>
             <details className="mt-4 border-y border-[#d8d0c1] py-3">
               <summary className="cursor-pointer font-medium focus-visible:outline-2 focus-visible:outline-offset-4">Optional cancellation form</summary>
               <div className="mt-3 space-y-2">
@@ -54,7 +55,7 @@ export default function PetsTerms() {
           </section>
           <section>
             <h2>Cancelling a personalised order</h2>
-            <p>Surrounds printed with your pet’s name, made with custom breed artwork or commissioned to your specifications are exempt from the statutory change-of-mind cancellation right under <a href="https://www.legislation.gov.uk/uksi/2013/3134/regulation/28">Regulation 28(1)(b) of the Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013</a>. If you change your mind, contact us before production starts and we’ll cancel the personalised item. Once production starts, the item can no longer be cancelled for a change of mind.</p>
+            <p>Surrounds printed with your pet’s name or made to a separate bespoke commission are exempt from the statutory change-of-mind cancellation right under <a href="https://www.legislation.gov.uk/uksi/2013/3134/regulation/28">Regulation 28(1)(b) of the Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013</a>. If you change your mind, contact us before production starts and we’ll cancel the personalised item. Once production starts, the item can no longer be cancelled for a change of mind.</p>
           </section>
           <section>
             <h2>Faulty or damaged goods</h2>
