@@ -508,6 +508,16 @@ try {
     const { url, sessionId, mode } = await result.json();
     assert.equal(mode, "demo");
     assert.equal(url, `${base}/pets/home/order-confirmed?session_id=${sessionId}`);
+    // Next can normalise 127.0.0.1 to localhost. Keep the same browser storage origin.
+    for (const [origin, expected] of [
+      ["http://127.0.0.1:3000", "http://127.0.0.1:3000"],
+      ["http://127.0.0.1:8888", base],
+      ["https://example.test", base],
+    ]) {
+      const response = await checkout.POST(post("pets-checkout", { items: [item], deliveryPostcode: "M1 1AE" },
+        { origin, "x-forwarded-for": "192.0.2.52" }));
+      assert.equal(new URL((await response.json()).url).origin, expected);
+    }
     const persisted = await lookup(sessionId, sourceLoader()("app/api/pets-checkout/route"));
     assert.equal(persisted.status, 200);
     assert.equal(persisted.headers.get("cache-control"), "no-store");

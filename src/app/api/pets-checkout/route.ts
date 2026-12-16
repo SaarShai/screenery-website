@@ -38,7 +38,14 @@ function checkoutOrigin(request: Request) {
   const hostname = process.env.VERCEL_URL;
   if (process.env.VERCEL && hostname && /^[\w.-]+$/.test(hostname)) return `https://${hostname}`;
   const url = new URL(request.url);
-  return url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]" ? url.origin : SHOP_ORIGIN;
+  const loopback = ["localhost", "127.0.0.1", "[::1]"];
+  if (!loopback.includes(url.hostname)) return SHOP_ORIGIN;
+  // Next normalises loopback hosts. Return to the same browser storage as the shopping bag.
+  const origin = request.headers.get("origin");
+  if (origin && loopback.some((host) => origin === `${url.protocol}//${host}${url.port ? ":" + url.port : ""}`)) {
+    return origin;
+  }
+  return url.origin;
 }
 
 export async function POST(request: Request) {
