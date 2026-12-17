@@ -146,7 +146,7 @@ await test("catalog collections match their designs and every synced final JPEG 
   for (const city of ["london", "paris", "berlin", "sydney", "new-york", "zurich"]) {
     const design = getDesignById(city);
     assert.deepEqual(getAvailableSizes(design), ["alcove"]);
-    assert.equal(getFormatImage(design, "alcove"), `/pets/cities/${city}.webp`);
+    assert.equal(getFormatImage(design, "alcove"), `/pets/cities/skyline/${city}.webp`);
   }
   assert.deepEqual(PETS_SHOP_DESIGNS.filter(({ collection }) => collection === "novelties").map(({ id }) => id).sort(), [
     "dogs-at-the-seaside", "lounging-hound", "out-of-office", "pick-and-mix",
