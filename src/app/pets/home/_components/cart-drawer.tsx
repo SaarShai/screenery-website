@@ -149,8 +149,18 @@ export default function CartDrawer({ open, onClose, items }: {
   const overLimit = items.reduce((count, item) => count + item.quantity, 0) > maxCheckoutQuantity;
   const personalised = items.filter((item) => item.personalised);
   const missingName = personalised.find((item) => item.personalised && !sanitizePetName(item.petName));
-  const consentKey = JSON.stringify(personalised.map(({ id, quantity, petName, breed, note }) => [id, quantity, sanitizePetName(petName), breed, note]));
+  const lineKey = ({ id, designId, sizeId, colorway, breed, personalised, note }: BagLine) =>
+    JSON.stringify([id, designId, sizeId, colorway, breed, personalised, note]);
+  const consentKey = JSON.stringify(personalised.map((line) => [lineKey(line), line.quantity, sanitizePetName(line.petName)]));
   const accepted = consentKey === acceptedTermsFor;
+  const [previousItems, setPreviousItems] = useState(items);
+  if (items !== previousItems) {
+    setPreviousItems(items);
+    const previousKeys = new Set(previousItems.map(lineKey));
+    const continues = items.some((line) => previousKeys.has(lineKey(line)));
+    if (!continues) setOrderNote("");
+    if (!continues || !accepted) setAcceptedTermsFor(null);
+  }
 
   // Checkout begins when the buyer enters delivery details. Waiting until
   // Stripe redirects can discard batched analytics. Never read field values here.
