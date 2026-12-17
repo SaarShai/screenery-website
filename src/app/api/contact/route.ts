@@ -1,5 +1,7 @@
 import { Resend } from "resend";
 import { NextResponse } from "next/server";
+import { isIP } from "node:net";
+import { contentReason } from "./signals";
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -12,27 +14,28 @@ const WINDOW = 10 * 60 * 1000;
 const LIMIT = 5;
 const recent = new Map<string, number[]>();
 function tooMany(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || request.headers.get("x-real-ip") || "unknown";
+  const ip = request.headers.get("x-vercel-forwarded-for");
+  if (!ip || !isIP(ip)) return false;
   const now = Date.now();
   const times = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW);
   if (times.length >= LIMIT) return true;
   times.push(now);
+  if (!recent.has(ip) && recent.size >= 5000) recent.delete(recent.keys().next().value!);
   recent.set(ip, times);
-  if (recent.size > 5000) for (const [k, v] of recent) if (now - v[v.length - 1] >= WINDOW) recent.delete(k);
   return false;
 }
 
+function discard(reason: string) {
+  console.warn(reason);
+  return NextResponse.json({ success: true });
+}
+
 export async function POST(request: Request) {
-  if (tooMany(request)) {
-    return NextResponse.json(
-      { error: "Too many enquiries in a short time. Please wait a few minutes, or email alicia@wanderland.london." },
-      { status: 429 }
-    );
-  }
   try {
     const body = await request.json();
     // Honeypot: real visitors never see or fill this field.
-    if (clean(body.website, 200)) return NextResponse.json({ success: true });
+    if (body.website) return discard("honeypot");
+    if (!Number.isSafeInteger(body.fillMs) || body.fillMs < 3000) return discard("fill_time");
 
     const name = clean(body.name, 200);
     const company = clean(body.company, 200);
@@ -43,6 +46,10 @@ export async function POST(request: Request) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
     }
+
+    const reason = contentReason([name, company, message, ...designs].join("\n"));
+    if (reason) return discard(reason);
+    if (tooMany(request)) return discard("rate_limit");
 
     // RESEND_FROM_EMAIL should be set in Vercel env vars to: Screenery <hello@screenery.design>
     const fromAddress = process.env.RESEND_FROM_EMAIL || "Screenery <hello@screenery.design>";

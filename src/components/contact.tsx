@@ -14,6 +14,7 @@ export default function Contact({
   companyPlaceholder?: string;
 } = {}) {
   const ref = useRef(null);
+  const [started] = useState(() => performance.now());
   const heading = useRef<HTMLHeadingElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
   const [submitted, setSubmitted] = useState(false);
@@ -61,6 +62,7 @@ export default function Contact({
     const form = e.currentTarget;
     const formData = new FormData(form);
     const data = {
+      fillMs: Math.floor(performance.now() - started),
       name: formData.get("name") as string,
       company: formData.get("company") as string,
       email: formData.get("email") as string,

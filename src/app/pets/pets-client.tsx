@@ -50,6 +50,7 @@ export function EnquiryForm() {
   const [loaded, setLoaded] = useState(false);
   const [flash, setFlash] = useState("");
   const [sending, setSending] = useState(false);
+  const [started] = useState(() => performance.now());
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -119,6 +120,7 @@ export function EnquiryForm() {
     const f = fields;
     // The shared API mails the design labels; with none, this line marks the email as from the pets page.
     const body = {
+      fillMs: Math.floor(performance.now() - started),
       name: f.name ?? "",
       company: f.hotel ?? "",
       email: f.email ?? "",
