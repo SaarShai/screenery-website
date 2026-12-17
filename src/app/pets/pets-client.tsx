@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BED_SIZE_EVENT, BED_SIZE_PREFIX, enquire, loadDraft, saveDraft } from "@/lib/enquiry";
+import { BED_SIZE_EVENT, BED_SIZE_PREFIX, contactFillTime, enquire, loadDraft, saveDraft } from "@/lib/enquiry";
 import data from "@/data/pets-hotel.json";
 import { collections, quoteDesignName } from "./pets-catalog";
 
@@ -120,7 +120,6 @@ export function EnquiryForm() {
     const f = fields;
     // The shared API mails the design labels; with none, this line marks the email as from the pets page.
     const body = {
-      fillMs: Math.floor(performance.now() - started),
       name: f.name ?? "",
       company: f.hotel ?? "",
       email: f.email ?? "",
@@ -129,7 +128,11 @@ export function EnquiryForm() {
       designs,
     };
     try {
-      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...body, fillMs: await contactFillTime(started) }),
+      });
       if (!res.ok) throw new Error();
       setDone(true);
       setDesigns([]);

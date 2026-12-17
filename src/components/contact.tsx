@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { loadDraft, saveDraft } from "@/lib/enquiry";
+import { contactFillTime, loadDraft, saveDraft } from "@/lib/enquiry";
 
 export default function Contact({
   headingSuffix = "your hotel",
@@ -62,7 +62,6 @@ export default function Contact({
     const form = e.currentTarget;
     const formData = new FormData(form);
     const data = {
-      fillMs: Math.floor(performance.now() - started),
       name: formData.get("name") as string,
       company: formData.get("company") as string,
       email: formData.get("email") as string,
@@ -75,7 +74,7 @@ export default function Contact({
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, fillMs: await contactFillTime(started) }),
       });
 
       if (!res.ok) {

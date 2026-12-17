@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import test from "node:test";
+import { contactFillTime } from "../src/lib/enquiry.ts";
 
 registerHooks({
   resolve(specifier, context, next) {
@@ -44,6 +45,7 @@ test("contact drops and delivery (offline)", async (t) => {
     ["one.example two.example three.example", "too_many_links"],
   ]) await check({ message }, reason);
   for (const fields of [
+    { message: "Хотим купить перегородки оптом, есть ли скидки?" },
     { message: "Предлагаем сотрудничество — наш отель хочет купить Screenery для детского клуба" },
     { message: "Закажите, пожалуйста, расчёт для отеля на 120 номеров, интересует скидка" },
     { message: "Мы агентство мероприятий, предлагаем сотрудничество. Хотим купить детский уголок: https://agency.example" },
@@ -58,6 +60,8 @@ test("contact drops and delivery (offline)", async (t) => {
   ]) await check(fields);
   await check({ website: "bot" }, "honeypot");
   await check({ fillMs: 2999 }, "fill_time");
+  const restored = contactFillTime(performance.now());
+  await check({ message: "Restored quote request", fillMs: await restored });
   await check({ fillMs: null }, "fill_time");
   await check({ fillMs: undefined, message: "Какая цена для отеля?" });
   await check({ fillMs: undefined, message: "Предлагаем раскрутку сайта" }, "promo");
