@@ -850,3 +850,24 @@ test("measurement frame only permits GA collect, excluding the Ads beacon that r
     assert.deepEqual(sources, ["https://*.google-analytics.com/g/collect", "https://*.analytics.google.com/g/collect"]);
   }
 });
+
+test("city styles remain distinct and historical orders retain the original poster", () => {
+  const old = process.env.NEXT_PUBLIC_PETS_CITY_STYLES;
+  process.env.NEXT_PUBLIC_PETS_CITY_STYLES = "preview";
+  try {
+    const read = sourceLoader();
+    const shop = read("data/pets-shop");
+    const stripe = read("lib/pets-shop/stripe");
+    for (const design of shop.PETS_SHOP_DESIGNS.filter(d => d.collection === "cities")) {
+      const line = { ...item, designId: design.id };
+      const items = [line, ...design.colorways.map(c => ({ ...line, colorway: c.id }))];
+      const cart = stripe.validateCheckout({ items });
+      assert.deepEqual(stripe.cartItems(cart).map(i => i.colorwayLabel), [undefined, "Storybook", "Geometric", "After Rain", "Screenprint"]);
+      assert.equal(new Set(items.map(i => shop.getFormatImage(design, "alcove", false, "", i.colorway))).size, 5);
+      assert.throws(() => stripe.validateCheckout({ items: [{ ...line, colorway: "missing" }] }));
+    }
+  } finally {
+    if (old === undefined) delete process.env.NEXT_PUBLIC_PETS_CITY_STYLES;
+    else process.env.NEXT_PUBLIC_PETS_CITY_STYLES = old;
+  }
+});

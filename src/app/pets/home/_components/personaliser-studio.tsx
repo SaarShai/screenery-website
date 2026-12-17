@@ -1,5 +1,6 @@
 "use client";
 
+import { StyleSelector } from "../../style-selector";
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 import Image from "next/image";
 import { ArrowDown, ArrowRight, ShoppingBag } from "lucide-react";
@@ -52,6 +53,7 @@ function ColorwaySwatches({ label = "Colourway", options, selected, onChange }: 
   onChange: (id: string) => void;
 }) {
   const group = useId();
+  if (label === "Style") return <StyleSelector options={options} value={selected.id} onSelect={(option) => onChange(option.id)} />;
   return (
     <fieldset className="min-w-0">
       <legend className="text-sm font-medium">{label} <span className="font-normal text-[#5f5448]">· {selected.label}</span></legend>

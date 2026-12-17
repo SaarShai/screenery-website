@@ -1,3 +1,4 @@
+import { cityStyles } from "./city-styles";
 /**
  * Single source of truth for the Screenery Pets for Pet Owners e-commerce store:
  * catalog, sizes, GB VAT-inclusive pricing, personalisation rules, shipping,
@@ -29,6 +30,7 @@ export interface SizeSpec {
 }
 
 export interface ShopColorway {
+  thumbnail?: string;
   id: string;
   label: string;
   swatchHex: string;
@@ -191,7 +193,13 @@ export function getColorway(design: ShopDesign, id?: string): ShopColorway | und
   return id === undefined ? design.colorways?.[0] : design.colorways?.find((colorway) => colorway.id === id);
 }
 
+// City lines saved before the selector belong to the original Travel Poster edition.
+export function getOrderColorway(design: ShopDesign, id?: string) {
+  return design.collection === "cities" && id === undefined ? undefined : getColorway(design, id);
+}
+
 export function getFormatImage(design: ShopDesign, size: SizeId, personalised = false, breed = "", colorwayId?: string): string {
+  if (design.collection === "cities" && colorwayId === undefined) return design.images.alcove;
   const defaultColorway = getColorway(design);
   const colorway = colorwayId === undefined ? defaultColorway : getColorway(design, colorwayId) ?? defaultColorway;
   if (colorway && colorway !== defaultColorway) return colorway.studioAlcove;
@@ -651,6 +659,8 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     summary: "Tower Bridge, Big Ben, the Shard and the London Eye along the Thames.",
     atmosphere: "Townhouses, studies and classic city flats.",
     palette: "1950s travel-poster ochre, Thames teal & vermilion",
+    colorwayLabel: "Style",
+    colorways: cityStyles("london"),
     images: { alcove: "/pets/cities/skyline/london.webp" },
     excludedSizes: ["suite", "pantry", "threshold"],
     inkHex: "#832d2c",
@@ -665,6 +675,8 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     summary: "Notre-Dame, the Eiffel Tower, the Grand Palais and Sacré-Cœur above the Seine.",
     atmosphere: "Drawing rooms, apartments and sunlit studies.",
     palette: "1950s travel-poster limestone, sage & Seine teal",
+    colorwayLabel: "Style",
+    colorways: cityStyles("paris"),
     images: { alcove: "/pets/cities/skyline/paris.webp" },
     excludedSizes: ["suite", "pantry", "threshold"],
     inkHex: "#24495c",
@@ -679,6 +691,8 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     summary: "Brandenburg Gate, the Reichstag dome, Fernsehturm and Berlin Cathedral along the Spree.",
     atmosphere: "Contemporary lofts, libraries and warm timber rooms.",
     palette: "1950s travel-poster terracotta, verdigris & mustard",
+    colorwayLabel: "Style",
+    colorways: cityStyles("berlin"),
     images: { alcove: "/pets/cities/skyline/berlin.webp" },
     excludedSizes: ["suite", "pantry", "threshold"],
     inkHex: "#6f2f23",
@@ -693,6 +707,8 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     summary: "Sydney Harbour Bridge, the Opera House and Sydney Tower above jacaranda gardens.",
     atmosphere: "Bright living spaces, garden rooms and coastal homes.",
     palette: "1950s travel-poster sandstone, jacaranda lilac & harbour teal",
+    colorwayLabel: "Style",
+    colorways: cityStyles("sydney"),
     images: { alcove: "/pets/cities/skyline/sydney.webp" },
     excludedSizes: ["suite", "pantry", "threshold"],
     inkHex: "#244d59",
@@ -707,6 +723,8 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     summary: "Brooklyn Bridge, Empire State Building, Chrysler Building and Statue of Liberty.",
     atmosphere: "Lofts, studies and city apartments.",
     palette: "1950s travel-poster brownstone, copper verdigris & amber",
+    colorwayLabel: "Style",
+    colorways: cityStyles("new-york"),
     images: { alcove: "/pets/cities/skyline/new-york.webp" },
     excludedSizes: ["suite", "pantry", "threshold"],
     inkHex: "#1f4252",
@@ -721,6 +739,8 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     summary: "Grossmünster, Fraumünster and St. Peter’s clock tower along the Limmat.",
     atmosphere: "Quiet bedrooms, oak floors and understated living rooms.",
     palette: "1950s travel-poster sandstone, pine green & river blue",
+    colorwayLabel: "Style",
+    colorways: cityStyles("zurich"),
     images: { alcove: "/pets/cities/skyline/zurich.webp" },
     excludedSizes: ["suite", "pantry", "threshold"],
     inkHex: "#274759",

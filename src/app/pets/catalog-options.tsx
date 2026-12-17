@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
+import { StyleSelector } from "./style-selector";
 import { Check, ChevronRight } from "lucide-react";
 import data from "@/data/pets-hotel.json";
 import { collections, designDetail, designImages, designPreview, formats, quoteDesignName, type Design, type DesignChoice } from "./pets-catalog";
@@ -13,11 +14,20 @@ const plainPill = "border-[#c9bfae] text-[#47423a] hover:border-[#2f4170] hover:
 
 export function useDesignChoices() {
   const [choices, setChoices] = useState<Record<string, DesignChoice>>({});
+  const [styleId, setStyleId] = useState<string>();
   return {
-    choiceFor: (design: Design): DesignChoice => choices[design.id] ?? {
-      model: "alcove", colorway: design.colorways?.[0], breed: design.breeds?.[0],
+    choiceFor: (design: Design): DesignChoice => {
+      const choice: DesignChoice = choices[design.id] ?? {
+        model: "alcove", colorway: design.colorways?.[0], breed: design.breeds?.[0],
+      };
+      if (design.colorwayLabel !== "Style") return choice;
+      const colorway = design.colorways?.find((option) => option.id === styleId) ?? design.colorways?.[0];
+      return { ...choice, colorway };
     },
-    choose: (design: Design, choice: DesignChoice) => setChoices((current) => ({ ...current, [design.id]: choice })),
+    choose: (design: Design, choice: DesignChoice) => {
+      if (design.colorwayLabel === "Style") setStyleId(choice.colorway?.id);
+      setChoices((current) => ({ ...current, [design.id]: choice }));
+    },
   };
 }
 
@@ -100,7 +110,10 @@ export function DesignOptions({ design, choice, onChoose, quoteItems, onQuote, t
               </button>
             ))}
           </div>
-          {design.colorways && (
+          {design.colorways && design.colorwayLabel === "Style" ? (
+            <StyleSelector options={design.colorways} value={colorway?.id}
+              onSelect={(option) => onChoose({ ...choice, colorway: option })} />
+          ) : design.colorways && (
             <div role="group" aria-label={design.colorwayLabel ?? "Colourway"} className="mt-3">
               <p aria-live="polite" className="text-[13px] font-light text-[#47423a]">{design.colorwayLabel ?? "Colourway"} · {colorway?.name}</p>
               <div className="-ml-1.5 mt-0.5 flex flex-wrap">

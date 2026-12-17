@@ -13,7 +13,7 @@ export const PETS_QUOTE_CHANGE = "pets:quote-change";
 
 const quoteFormats = new Set(Object.values(data.models).map(({ shortLabel }) => shortLabel));
 const quoteDesigns = new Map(collections.flatMap(({ designs }) => designs.flatMap((design) => [
-  [design.name, quoteDesignName(design, design.colorways?.[0] ?? design.breeds?.[0])] as const,
+  [design.name, design.colorwayLabel === "Style" ? design.name : quoteDesignName(design, design.colorways?.[0] ?? design.breeds?.[0])] as const,
   ...(design.colorways ?? design.breeds ?? []).map((option) => {
     const name = quoteDesignName(design, option);
     return [name, name] as const;

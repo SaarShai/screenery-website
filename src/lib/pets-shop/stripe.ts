@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   deliveryPostcodeError, DOG_BREEDS, MAX_PET_NAME_LENGTH, PERSONALISATION_FEE_PENCE, SHIPPING_CONFIG, SHOP_COPY,
-  formatGbp, getColorway, getDesignById, getFormatImage, getSizeById, isSizeAvailableForDesign, sanitizePetName,
+  formatGbp, getOrderColorway, getDesignById, getFormatImage, getSizeById, isSizeAvailableForDesign, sanitizePetName,
   type CheckoutItemInput, type DeliveryAddress, type CreateCheckoutRequest, type CreateCheckoutResponse,
   type OrderSummaryItem, type OrderSummaryResponse, type ShopDesign, type SizeSpec,
 } from "@/data/pets-shop";
@@ -79,7 +79,7 @@ export function validateCheckout(input: unknown): CheckoutCart {
     if (!design || !size?.availableForOrder || !isSizeAvailableForDesign(design, size.id)) {
       throw new CheckoutValidationError("Choose an available design and size.");
     }
-    const colorway = getColorway(design, item.colorway);
+    const colorway = getOrderColorway(design, item.colorway);
     if (item.colorway !== undefined && !colorway) throw new CheckoutValidationError("Choose an available colourway for this design.");
     if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 10) {
       throw new CheckoutValidationError("Choose a quantity between 1 and 10 per item.");
@@ -146,7 +146,7 @@ function productName(designName: string, sizeName: string, colorwayLabel?: strin
 
 export function cartItems(cart: CheckoutCart): OrderSummaryItem[] {
   return cart.items.map(({ design, size, quantity, personalised, unitAmountPence, petName, breed, colorway }) => {
-    const colorwayLabel = getColorway(design, colorway)?.label;
+    const colorwayLabel = getOrderColorway(design, colorway)?.label;
     return {
       description: productName(design.name, size.name, colorwayLabel), designName: design.name, sizeName: size.name,
       quantity, unitAmountPence, amountTotalPence: unitAmountPence * quantity, personalised, petName, breed, colorway, colorwayLabel,
@@ -221,7 +221,7 @@ export function stripeCheckoutForm(cart: CheckoutCart, origin: string, delivery:
       text: { maximum_length: 40, default_value: multipleNames ? undefined : namedItems[0].petName },
     }] }),
     line_items: cart.items.map(({ design, size, quantity, personalised, unitAmountPence, petName, breed, note, colorway }, index) => {
-      const colorwayLabel = getColorway(design, colorway)?.label;
+      const colorwayLabel = getOrderColorway(design, colorway)?.label;
       const imagePath = getFormatImage(design, size.id, false, breed, colorway);
       const images = /^(https:\/\/|http:\/\/localhost(?::\d+)?$)/.test(origin) ? [`${origin}${imagePath}`] : undefined;
       return {
@@ -231,7 +231,7 @@ export function stripeCheckoutForm(cart: CheckoutCart, origin: string, delivery:
           product_data: {
             name: `${multipleNames && personalised ? `Item ${index + 1} · ` : ""}${productName(design.name, size.name)}${personalised ? ` · ${petName}` : ""}`,
             description: [
-              colorwayLabel ? `Colourway: ${colorwayLabel}.` : "",
+              colorwayLabel ? `${design.colorwayLabel ?? "Colourway"}: ${colorwayLabel}.` : "",
               personalised ? `Pet name: ${petName} (includes ${formatGbp(PERSONALISATION_FEE_PENCE)} personalisation).` : "",
               breed ? `Breed: ${breed}.` : "",
               "24 mm printed PET felt (UK VAT included).", SHOP_COPY.notIncludedNote,
@@ -340,7 +340,7 @@ function describeLine(line: StripeLine | undefined, compact: CompactItem | undef
   const design = getDesignById(designId);
   const designName = design?.name ?? retiredDesignNames.get(designId);
   const colorwayId = meta?.colorway || savedColorway;
-  const colorway = design && getColorway(design, colorwayId);
+  const colorway = design && getOrderColorway(design, colorwayId);
   const retiredLabel = design?.id === "patchwork" && colorwayId ? retiredPatchworkColorways.get(colorwayId) : undefined;
   const colorwayLabel = colorway?.label ?? retiredLabel;
   const sizeName = getSizeById(meta?.size_id || sizeId || "")?.name;

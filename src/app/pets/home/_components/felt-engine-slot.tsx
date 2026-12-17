@@ -156,7 +156,7 @@ export default function FeltEngineSlot({ design, size, personalised, petName = "
   const roomReference = alcoveRoomImage
     ? `Alcove room reference shown for ${formatName}. `
     : roomImage ? "Room reference. Surround sizes may vary. "
-    : colorway ? "Alcove studio view shown. A room view for this colourway is coming. "
+    : colorway ? `Alcove studio view shown. A room view for this ${design.colorwayLabel === "Style" ? "style" : "colourway"} is coming. `
     : "Toile de Jouy room reference. This design’s room view is coming. ";
   const nameImage = design.id === "chinoiserie" ? "/pets/home/name-chinoiserie.jpg" : "/pets/hotel/name-toppers-toile.jpg";
   const showNamedPhoto = dedicated && (view === "studio" || view === "name");

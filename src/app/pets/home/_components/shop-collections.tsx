@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
 import Image, { getImageProps } from "next/image";
+import { StyleSelector } from "../../style-selector";
 import { ShoppingBag } from "lucide-react";
 import {
   COLLECTIONS,
@@ -178,7 +179,12 @@ function CollectionRow({
   const railId = `${collection.id}-slides`;
   const [readyForLayers, setReadyForLayers] = useState(false);
 
-  const choiceFor = (design: ShopDesign): DesignSelection => choices[design.id] ?? defaultSelection(design);
+  const [styleId, setStyleId] = useState<string>();
+  const choiceFor = (design: ShopDesign): DesignSelection => {
+    const choice = choices[design.id] ?? defaultSelection(design);
+    if (design.colorwayLabel !== "Style") return choice;
+    return { ...choice, colorway: getColorway(design, styleId)?.id ?? design.colorways?.[0]?.id };
+  };
   const updateChoice = (design: ShopDesign, patch: Partial<DesignSelection>) =>
     setChoices((prev) => ({ ...prev, [design.id]: { ...(prev[design.id] ?? defaultSelection(design)), ...patch } }));
 
@@ -474,7 +480,8 @@ function CollectionRow({
             const previewName = sanitizePetName(slideChoice.petName) || slide.samplePetName;
             const isActive = !isClone && realIndex === active;
             const depth = Math.min(2, Math.abs(domIndex - (pad + active)));
-            const alt = `${slide.name} · ${PETS_SIZES[slideSize].name} ${showRoom ? "in a room" : "studio visualisation"}`;
+            const previewTitle = slide.colorwayLabel === "Style" && slideColorway ? `${slide.name} · ${slideColorway.label}` : slide.name;
+            const alt = `${previewTitle} · ${PETS_SIZES[slideSize].name} ${showRoom ? "in a room" : "studio visualisation"}`;
             const layerSrcs = readyForLayers && !isClone && realIndex === active
               ? Array.from(new Set([src, ...designCandidateSrcs(slide)]))
               : [src];
@@ -572,7 +579,9 @@ function CollectionRow({
           ))}
         </div>
 
-        {design.colorways && selectedColorway && (
+        {design.colorways && design.colorwayLabel === "Style" ? (
+          <StyleSelector options={design.colorways} value={selectedColorway?.id} onSelect={(option) => setStyleId(option.id)} />
+        ) : design.colorways && selectedColorway && (
           <div role="group" aria-label={design.colorwayLabel ?? "Colourway"} className="mt-3">
             <p aria-live="polite" className="text-[13px] font-light text-[#47423a]">
               {design.colorwayLabel ?? "Colourway"} · {selectedColorway.label}

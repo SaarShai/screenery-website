@@ -1,7 +1,8 @@
+import { cityStyles } from "@/data/city-styles";
 import data from "@/data/pets-hotel.json";
 
 export type Model = keyof typeof data.models;
-export type Colorway = { id: string; name: string; colors: readonly string[]; image: string; detail?: string };
+export type Colorway = { thumbnail?: string; id: string; name: string; colors: readonly string[]; image: string; detail?: string };
 type DesignImages = { alcove: string } & Partial<Record<Model, string>>;
 type Breed = { id: string; name: string; images: DesignImages; detail?: string };
 export type Design = {
@@ -18,7 +19,19 @@ export type Design = {
 export type DesignCollection = { id: string; name: string; designs: Design[] };
 export type DesignChoice = { model: Model; colorway?: Colorway; breed?: Breed };
 
-export const collections: DesignCollection[] = data.collections;
+export const collections: DesignCollection[] = data.collections.map((collection: DesignCollection) => {
+  if (collection.id !== "cities") return collection;
+  return {
+    ...collection,
+    designs: collection.designs.map((design) => design.breeds ? design : ({
+      ...design,
+      colorwayLabel: "Style",
+      colorways: cityStyles(design.id)?.map(({ id, label, studioAlcove, thumbnail, swatchHex }) => ({
+        id, name: label, colors: [swatchHex], image: studioAlcove, thumbnail,
+      })),
+    })),
+  };
+});
 export const formats = Object.keys(data.models) as Model[];
 
 export function quoteDesignName(design: Design, option?: Colorway | Breed) {
