@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     // Honeypot: real visitors never see or fill this field.
     if (body.website) return discard("honeypot");
-    if (!Number.isSafeInteger(body.fillMs) || body.fillMs < 3000) return discard("fill_time");
+    if (body.fillMs !== undefined && (!Number.isSafeInteger(body.fillMs) || body.fillMs < 3000)) return discard("fill_time");
 
     const name = clean(body.name, 200);
     const company = clean(body.company, 200);

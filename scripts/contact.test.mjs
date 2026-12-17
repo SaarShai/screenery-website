@@ -58,7 +58,11 @@ test("contact drops and delivery (offline)", async (t) => {
   ]) await check(fields);
   await check({ website: "bot" }, "honeypot");
   await check({ fillMs: 2999 }, "fill_time");
-  await check({ fillMs: undefined }, "fill_time");
+  await check({ fillMs: null }, "fill_time");
+  await check({ fillMs: undefined, message: "Какая цена для отеля?" });
+  await check({ fillMs: undefined, message: "Предлагаем раскрутку сайта" }, "promo");
+  await check({ fillMs: undefined, message: "akvil.net" }, "blocked_link");
+  await check({ fillMs: undefined, website: "bot" }, "honeypot");
   const headers = { "x-vercel-forwarded-for": "192.0.2.1" };
   for (let i = 0; i < 6; i++) await check({}, i === 5 ? "rate_limit" : undefined, headers);
 });
