@@ -6,6 +6,15 @@ export type Draft = { designs: string[]; fields: Record<string, string> };
 
 const KEY = "screenery-enquiry";
 
+export async function contactFillTime(started: number) {
+  let elapsed = Math.floor(performance.now() - started);
+  while (elapsed < 3000) {
+    await new Promise((resolve) => setTimeout(resolve, 3000 - elapsed));
+    elapsed = Math.floor(performance.now() - started);
+  }
+  return elapsed;
+}
+
 export function loadDraft(): Draft {
   try {
     const d = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
