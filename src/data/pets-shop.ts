@@ -331,6 +331,16 @@ function ornamentalPhotography(
   };
 }
 
+// Add a format only after checking both photographs together.
+const pairedFormats = new Set<string>([
+  "17-marine-pantry",
+  "15-cabana-club-pantry",
+  "17-marine-divider",
+  "17-marine-suite",
+  "15-cabana-club-divider",
+  "15-cabana-club-suite",
+]);
+
 function finalAlcovePhotography(stem: string, {
   alcove = `${stem}-alcove`,
   roomAlcove = `${stem}-room-alcove`,
@@ -341,7 +351,13 @@ function finalAlcovePhotography(stem: string, {
   const roomImages: NonNullable<ShopDesign["roomImages"]> = { alcove: `${finalCatalog}/${roomAlcove}.jpg` };
   for (const [size, format] of [["suite", "suite"], ["pantry", "pantry"], ["threshold", "divider"]] as const) {
     if (excludeSizes.includes(size)) continue;
-    const studio = `${stem}-${format}.jpg`;
+    const pair = `${stem}-${format}`;
+    if (pairedFormats.has(pair)) {
+      images[size] = `/pets/rooms/${pair}-studio${stem === "17-marine" ? "-v2" : ""}.webp`;
+      roomImages[size] = `/pets/rooms/${pair}-home${pair === "17-marine-divider" ? "-v2" : ""}.webp`;
+      continue;
+    }
+    const studio = `${pair}.jpg`;
     const room = `${stem}-room-${format}.jpg`;
     if (OPTIONAL_CATALOG_PHOTOS.includes(studio)) images[size] = `${finalCatalog}/${studio}`;
     if (OPTIONAL_CATALOG_PHOTOS.includes(room)) roomImages[size] = `${finalCatalog}/${room}`;

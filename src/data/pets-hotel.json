@@ -313,8 +313,7 @@
               "images": {
                 "alcove": "/pets/hotel/ornamental/03-whole-hound-v4.jpg",
                 "suite": "/pets/hotel/ornamental/03-whole-hound-suite.jpg",
-                "pantry": "/pets/hotel/ornamental/03-whole-hound-pantry.jpg",
-                "threshold": "/pets/hotel/ornamental/03-whole-hound-divider.jpg"
+                "pantry": "/pets/hotel/ornamental/03-whole-hound-pantry.jpg"
               },
               "detail": "/pets/hotel/details/whole-dog-lounging-hound.jpg"
             },
@@ -324,8 +323,7 @@
               "images": {
                 "alcove": "/pets/hotel/ornamental/04-whole-pug-v4.jpg",
                 "suite": "/pets/hotel/ornamental/04-whole-pug-suite.jpg",
-                "pantry": "/pets/hotel/ornamental/04-whole-pug-pantry.jpg",
-                "threshold": "/pets/hotel/ornamental/04-whole-pug-divider.jpg"
+                "pantry": "/pets/hotel/ornamental/04-whole-pug-pantry.jpg"
               },
               "detail": "/pets/hotel/details/whole-dog-pug.jpg"
             },
@@ -335,8 +333,7 @@
               "images": {
                 "alcove": "/pets/hotel/ornamental/05-whole-retriever-v4.jpg",
                 "suite": "/pets/hotel/ornamental/05-whole-retriever-suite.jpg",
-                "pantry": "/pets/hotel/ornamental/05-whole-retriever-pantry.jpg",
-                "threshold": "/pets/hotel/ornamental/05-whole-retriever-divider.jpg"
+                "pantry": "/pets/hotel/ornamental/05-whole-retriever-pantry.jpg"
               },
               "detail": "/pets/hotel/details/whole-dog-golden-retriever.jpg"
             },
@@ -346,8 +343,7 @@
               "images": {
                 "alcove": "/pets/hotel/ornamental/06-whole-collie-v4.jpg",
                 "suite": "/pets/hotel/ornamental/06-whole-collie-suite.jpg",
-                "pantry": "/pets/hotel/ornamental/06-whole-collie-pantry.jpg",
-                "threshold": "/pets/hotel/ornamental/06-whole-collie-divider.jpg"
+                "pantry": "/pets/hotel/ornamental/06-whole-collie-pantry.jpg"
               },
               "detail": "/pets/hotel/details/whole-dog-border-collie.jpg"
             }

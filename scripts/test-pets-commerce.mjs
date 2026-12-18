@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { createHash, createHmac } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -319,11 +319,26 @@ await test("new Alcove and Wave 12 Studio and Room photos are wired to the right
       const studio = size === "suite" && id === "lounging-hound" ? "03-whole-hound-suite.jpg"
         : (size === "alcove" && upgradedAlcoves[id]) || `${stem}-${format}.jpg`;
       const room = (size === "alcove" && upgradedRoomAlcoves[id]) || `${stem}-room-${format}.jpg`;
+      if (size !== "alcove" && ["marine", "cabana-club"].includes(id)) {
+        assert.ok(allowed);
+        assert.equal(getFormatImage(design, size), design.images[size]);
+        assert.ok(design.roomImages[size]);
+        continue;
+      }
       const required = allowed && (size === "alcove" || Object.hasOwn(wave12, id));
       assert.equal(design.images[size], allowed && (required || files.has(studio)) ? `${finalCatalog}/${studio}` : undefined, studio);
       assert.equal(design.roomImages[size], allowed && (required || files.has(room)) ? `${finalCatalog}/${room}` : undefined, room);
       if (required) assert.equal(getFormatImage(design, size), `${finalCatalog}/${studio}`);
     }
+  }
+});
+
+await test("Hotels offers Whole Dog in Alcove, Suite and Pantry only for every breed", () => {
+  const hotel = JSON.parse(readFileSync(join(root, "src/data/pets-hotel.json"), "utf8"));
+  const dogs = hotel.collections.flatMap(({ designs }) => designs).find(({ id }) => id === "whole-dog");
+  assert.ok(dogs.breeds.length > 0);
+  for (const breed of dogs.breeds) {
+    assert.deepEqual(Object.keys(breed.images).sort(), ["alcove", "pantry", "suite"], breed.name);
   }
 });
 
@@ -852,22 +867,57 @@ test("measurement frame only permits GA collect, excluding the Ads beacon that r
 });
 
 test("city styles remain distinct and historical orders retain the original poster", () => {
-  const old = process.env.NEXT_PUBLIC_PETS_CITY_STYLES;
-  process.env.NEXT_PUBLIC_PETS_CITY_STYLES = "preview";
-  try {
-    const read = sourceLoader();
-    const shop = read("data/pets-shop");
-    const stripe = read("lib/pets-shop/stripe");
-    for (const design of shop.PETS_SHOP_DESIGNS.filter(d => d.collection === "cities")) {
-      const line = { ...item, designId: design.id };
-      const items = [line, ...design.colorways.map(c => ({ ...line, colorway: c.id }))];
-      const cart = stripe.validateCheckout({ items });
-      assert.deepEqual(stripe.cartItems(cart).map(i => i.colorwayLabel), [undefined, "Storybook", "Geometric", "After Rain", "Screenprint"]);
-      assert.equal(new Set(items.map(i => shop.getFormatImage(design, "alcove", false, "", i.colorway))).size, 5);
-      assert.throws(() => stripe.validateCheckout({ items: [{ ...line, colorway: "missing" }] }));
-    }
-  } finally {
-    if (old === undefined) delete process.env.NEXT_PUBLIC_PETS_CITY_STYLES;
-    else process.env.NEXT_PUBLIC_PETS_CITY_STYLES = old;
+  const read = sourceLoader();
+  const shop = read("data/pets-shop");
+  const stripe = read("lib/pets-shop/stripe");
+  for (const design of shop.PETS_SHOP_DESIGNS.filter(d => d.collection === "cities")) {
+    const line = { ...item, designId: design.id };
+    const items = [line, ...design.colorways.map(c => ({ ...line, colorway: c.id }))];
+    const cart = stripe.validateCheckout({ items });
+    assert.deepEqual(stripe.cartItems(cart).map(i => i.colorwayLabel), [undefined, "Storybook", "Geometric", "After Rain", "Screenprint"]);
+    assert.equal(new Set(items.map(i => shop.getFormatImage(design, "alcove", false, "", i.colorway))).size, 5);
+    assert.throws(() => stripe.validateCheckout({ items: [{ ...line, colorway: "missing" }] }));
   }
+});
+
+test("room views match the selected format, breed and skyline in both catalogues", () => {
+  const { roomImage } = sourceLoader()("data/pets-rooms");
+  for (const setting of ["home", "hotel"]) {
+    const check = (studio, base) => {
+      const src = roomImage(studio, setting);
+      const latest = existsSync(join(root, "public", base + "-v2.webp")) ? "-v2" : "";
+      assert.equal(src, base + latest + ".webp");
+      assert.ok(readFileSync(join(root, "public", src)).length > 0);
+    };
+    for (const city of ["london", "paris", "berlin", "new-york", "sydney", "zurich"]) {
+      for (const style of ["storybook", "geometric", "after-rain", "screenprint"]) {
+        check(`/pets/cities/styles/${city}/${style}.webp`, `/pets/rooms/${city}/${style}-${setting}`);
+      }
+    }
+    for (const stem of ["16-out-of-office-divider", "04-whole-pug-suite", "05-whole-retriever-pantry", "34-garden-pavilion-alcove", "26-patchwork-claret-rose", "03-whole-hound-suite"]) {
+      check(`/pets/${stem}.jpg`, `/pets/rooms/${stem}-${setting}`);
+    }
+    assert.equal(roomImage("/pets/04-whole-pug-divider.jpg", setting), undefined);
+  }
+});
+
+test("Marine and Cabana Club match each room to its studio without replacing existing Alcoves", () => {
+  const shop = sourceLoader()("data/pets-shop");
+  const seen = new Set();
+  for (const [id, stem] of [["marine", "17-marine"], ["cabana-club", "15-cabana-club"]]) {
+    const design = shop.getDesignById(id);
+    assert.equal(design.images.alcove, `${finalCatalog}/${stem}-alcove.jpg`);
+    assert.equal(design.roomImages.alcove, `${finalCatalog}/${stem}-room-alcove.jpg`);
+    for (const [size, format] of [["suite", "suite"], ["pantry", "pantry"], ["threshold", "divider"]]) {
+      const base = `/pets/rooms/${stem}-${format}`;
+      assert.equal(shop.getFormatImage(design, size), `${base}-studio${id === "marine" ? "-v2" : ""}.webp`);
+      assert.equal(design.roomImages[size], `${base}-home${id === "marine" && format === "divider" ? "-v2" : ""}.webp`);
+      for (const src of [design.images[size], design.roomImages[size]]) {
+        const file = readFileSync(join(root, "public", src));
+        assert.equal(file.toString("ascii", 8, 12), "WEBP");
+        seen.add(createHash("sha256").update(file).digest("hex"));
+      }
+    }
+  }
+  assert.equal(seen.size, 12);
 });

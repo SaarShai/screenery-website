@@ -7,6 +7,8 @@ import { usePrefersStill } from "@/lib/use-prefers-still";
 import { controlFocus, DesignOptions, useDesignChoices } from "./catalog-options";
 import { collections, designCandidateSrcs, designImages, designPreview, formats, type DesignCollection } from "./pets-catalog";
 import { PETS_QUOTE_CHANGE } from "./pets-client";
+import { roomImage } from "@/data/pets-rooms";
+import { PhotoCard } from "./photo-card";
 import styles from "./collection-carousel.module.css";
 
 const CAROUSEL_IMAGE_SIZES = "(min-width: 1280px) 460px, (min-width: 640px) 52vw, 64vw";
@@ -81,7 +83,7 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
   const railId = `${collection.id}-slides`;
   const [readyForLayers, setReadyForLayers] = useState(false);
   const choicesRef = useRef(choices);
-  choicesRef.current = choices;
+  useLayoutEffect(() => { choicesRef.current = choices; }, [choices]);
 
   useEffect(() => {
     let timer = 0;
@@ -294,12 +296,17 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
           }}>
           {slides.map(({ slide, realIndex, domIndex, isClone }) => {
             const slideChoice = choices.choiceFor(slide);
-            const { src, alt, fit } = designPreview(slide, slideChoice);
+            const studio = designPreview(slide, slideChoice);
+            const room = roomImage(studio.src, "hotel");
+            const inRoom = !slideChoice.studio && room;
+            const src = inRoom || studio.src;
+            const alt = inRoom ? studio.alt.replace("studio visualisation", "in a hotel room") : studio.alt;
+            const fit = inRoom ? "cover" : studio.fit;
             const isActive = !isClone && realIndex === active;
             const depth = Math.min(2, Math.abs(domIndex - (pad + active)));
             const layerSrcs = readyForLayers && realIndex === active
               ? Array.from(new Set([
-                  src,
+                  studio.src, ...(room ? [room] : []),
                   ...formats.map((format) => designImages(slide, slideChoice.breed)[format]).filter((u): u is string => !!u),
                   ...(slide.colorways ?? []).map((cw) => cw.image),
                 ]))
@@ -325,12 +332,11 @@ export function SlideTray({ collection, still, showHeading = false, active, onSe
             );
             return (
               <li key={`${slide.id}-${domIndex}`} aria-hidden={isClone || undefined} className={styles.slide} data-active={isActive} data-depth={depth}>
-                {hasMultiple ? (
-                  <button type="button" tabIndex={-1} aria-label={isClone ? undefined : `Centre ${slide.name}`} aria-current={isActive || undefined}
-                    onClick={() => goDom(domIndex)} className={styles.card}>
-                    {frame}
-                  </button>
-                ) : frame}
+                <PhotoCard name={slide.name} active={isActive} clone={isClone} inRoom={Boolean(inRoom)}
+                  centre={() => goDom(domIndex)} className={styles.card}
+                  flip={room ? () => choices.choose(slide, { ...slideChoice, studio: Boolean(inRoom) }) : undefined}>
+                  {frame}
+                </PhotoCard>
               </li>
             );
           })}

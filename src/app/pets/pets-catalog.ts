@@ -17,7 +17,7 @@ export type Design = {
   | { breeds: Breed[]; images?: never; colorways?: never }
 );
 export type DesignCollection = { id: string; name: string; designs: Design[] };
-export type DesignChoice = { model: Model; colorway?: Colorway; breed?: Breed };
+export type DesignChoice = { studio?: boolean; model: Model; colorway?: Colorway; breed?: Breed };
 
 export const collections: DesignCollection[] = data.collections.map((collection: DesignCollection) => {
   if (collection.id !== "cities") return collection;

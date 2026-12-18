@@ -2,11 +2,14 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type KeyboardEvent, type PointerEvent } from "react";
 import Image, { getImageProps } from "next/image";
+import { PhotoCard } from "../../photo-card";
+import { roomImage } from "@/data/pets-rooms";
 import { StyleSelector } from "../../style-selector";
 import { ShoppingBag } from "lucide-react";
 import {
   COLLECTIONS,
   DOG_BREEDS,
+  FORMAT_REFERENCE_IMAGES,
   MAX_PET_NAME_LENGTH,
   PERSONALISATION_FEE_PENCE,
   PETS_SHOP_DESIGNS,
@@ -109,7 +112,7 @@ const SHOP_COLLECTIONS = COLLECTIONS.filter((c): c is { id: CollectionId; label:
 function defaultSelection(design: ShopDesign): DesignSelection {
   return {
     size: getAvailableSizes(design)[0],
-    view: "studio",
+    view: "room",
     colorway: design.colorways?.[0]?.id,
     personalised: false,
     petName: "",
@@ -118,13 +121,28 @@ function defaultSelection(design: ShopDesign): DesignSelection {
   };
 }
 
+function photoNote(design: ShopDesign, size: SizeId, breed: string, colorwayId?: string) {
+  if (design.requiresBreed && breed && breed !== DOG_BREEDS[0] && !design.breedImages?.[breed]) {
+    return "Whippet shown as a breed example.";
+  }
+  if (size === "alcove") return;
+  const studio = getFormatImage(design, size, false, breed, colorwayId);
+  if (studio === FORMAT_REFERENCE_IMAGES[size]) return "Format example only. Artwork varies by design.";
+  if (studio === getFormatImage(design, "alcove", false, breed, colorwayId)) {
+    return "Artwork shown on the Alcove.";
+  }
+}
+
 function getRoomImage(design: ShopDesign, size: SizeId, breed: string, colorwayId?: string): string | undefined {
   const defaultColorway = getColorway(design);
   const colorway = colorwayId === undefined ? defaultColorway : getColorway(design, colorwayId) ?? defaultColorway;
   const isDefault = !colorway || colorway === defaultColorway;
+  const studio = getFormatImage(design, size, false, breed, colorway?.id);
+  const room = roomImage(studio, "home");
+  if (room) return room;
+  if (size !== "alcove") return isDefault ? design.roomImages?.[size] : undefined;
   const breedRoom = design.breedImages?.[breed]?.room;
-  const alcoveRoom = colorway?.roomAlcove ?? breedRoom ?? (isDefault ? design.roomImages?.alcove : undefined);
-  return size === "alcove" ? alcoveRoom : (isDefault ? design.roomImages?.[size] : undefined) ?? alcoveRoom;
+  return colorway?.roomAlcove ?? breedRoom ?? (isDefault ? design.roomImages?.alcove : undefined);
 }
 
 function slidePositions(rail: HTMLUListElement) {
@@ -199,7 +217,7 @@ function CollectionRow({
     const personalised = panel.open;
     setChoices((prev) => ({
       ...prev,
-      [initial.id]: { ...(prev[initial.id] ?? defaultSelection(initial)), personalised, petName },
+      [initial.id]: { ...(prev[initial.id] ?? defaultSelection(initial)), personalised, petName, view: "studio" },
     }));
   }, [designs]);
 
@@ -393,7 +411,7 @@ function CollectionRow({
   const activeSize = isSizeAvailableForDesign(design, sel.size) ? sel.size : availableSizes[0];
   const spec = PETS_SIZES[activeSize];
   const selectedColorway = getColorway(design, sel.colorway);
-  const roomSrc = getRoomImage(design, activeSize, sel.breed, selectedColorway?.id);
+  const note = photoNote(design, activeSize, sel.breed, selectedColorway?.id);
   const unitPrice = spec.pricePence + (sel.personalised ? PERSONALISATION_FEE_PENCE : 0);
 
   function handleAdd(event: FormEvent<HTMLFormElement>) {
@@ -481,9 +499,10 @@ function CollectionRow({
             const isActive = !isClone && realIndex === active;
             const depth = Math.min(2, Math.abs(domIndex - (pad + active)));
             const previewTitle = slide.colorwayLabel === "Style" && slideColorway ? `${slide.name} · ${slideColorway.label}` : slide.name;
-            const alt = `${previewTitle} · ${PETS_SIZES[slideSize].name} ${showRoom ? "in a room" : "studio visualisation"}`;
+            const example = photoNote(slide, slideSize, slideChoice.breed, slideColorway?.id);
+            const alt = `${previewTitle} · ${example ?? PETS_SIZES[slideSize].name} ${showRoom ? "in a room" : "studio visualisation"}`;
             const layerSrcs = readyForLayers && !isClone && realIndex === active
-              ? Array.from(new Set([src, ...designCandidateSrcs(slide)]))
+              ? Array.from(new Set([src, ...(slideRoom ? [slideRoom] : []), ...designCandidateSrcs(slide)]))
               : [src];
             const frame = (
               <span className={styles.frame}>
@@ -517,18 +536,11 @@ function CollectionRow({
             );
             return (
               <li key={`${slide.id}-${domIndex}`} aria-hidden={isClone || undefined} className={styles.slide} data-active={isActive} data-depth={depth}>
-                {hasMultiple ? (
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    aria-label={isClone ? undefined : `Centre ${slide.name}`}
-                    aria-current={isActive || undefined}
-                    onClick={() => goDom(domIndex)}
-                    className={styles.card}
-                  >
-                    {frame}
-                  </button>
-                ) : frame}
+                <PhotoCard name={slide.name} active={isActive} clone={isClone} inRoom={showRoom}
+                  centre={() => goDom(domIndex)} className={styles.card}
+                  flip={slideRoom ? () => updateChoice(slide, { view: showRoom ? "studio" : "room" }) : undefined}>
+                  {frame}
+                </PhotoCard>
               </li>
             );
           })}
@@ -541,28 +553,6 @@ function CollectionRow({
             <h4 className="font-display text-[26px] leading-tight font-light tracking-[-0.02em] md:text-[30px]">{design.name}</h4>
             <p className="mt-1 text-[14px] leading-snug text-[#47423a]">{design.summary}</p>
           </div>
-          {roomSrc && (
-            <div role="group" aria-label={`Photo view for ${design.name}`} className="inline-flex shrink-0 items-center gap-3.5 text-[12px]">
-              {(["studio", "room"] as const).map((mode) => {
-                const activeMode = sel.view === mode;
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    aria-pressed={activeMode}
-                    onClick={() => updateChoice(design, { view: mode })}
-                    className={`min-h-9 border-b pb-0.5 transition-colors motion-reduce:transition-none ${focusRing} ${
-                      activeMode
-                        ? "border-[#2f4170] font-medium text-[#2f4170]"
-                        : "border-transparent font-light text-[#6a6054] hover:text-[#1b1915]"
-                    }`}
-                  >
-                    {mode === "studio" ? "Studio" : "In a room"}
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
 
         <div role="group" aria-label={`Formats for ${design.name}`} className="mt-3 flex flex-wrap gap-1.5 md:gap-2">
@@ -578,6 +568,8 @@ function CollectionRow({
             </button>
           ))}
         </div>
+
+        {note && <p className="mt-2 text-xs text-[#514638]" role="status">{note}</p>}
 
         {design.colorways && design.colorwayLabel === "Style" ? (
           <StyleSelector options={design.colorways} value={selectedColorway?.id} onSelect={(option) => setStyleId(option.id)} />
@@ -651,7 +643,7 @@ function CollectionRow({
           suppressHydrationWarning
           onToggle={(event) => {
             const personalised = event.currentTarget.open;
-            if (personalised !== sel.personalised) updateChoice(design, { personalised });
+            if (personalised !== sel.personalised) updateChoice(design, { personalised, view: personalised ? "studio" : "room" });
           }}
           className="group/name mt-2.5 open:mt-3 open:border-t open:border-[#d8d0c1] open:pt-3"
         >
@@ -668,7 +660,7 @@ function CollectionRow({
           <input
             maxLength={MAX_PET_NAME_LENGTH}
             value={sel.petName}
-            onChange={(event) => updateChoice(design, { petName: event.target.value })}
+            onChange={(event) => updateChoice(design, { petName: event.target.value, view: "studio" })}
             className={`${field} mt-2`}
             placeholder={`Pet's name (e.g. ${design.samplePetName}) — or enter in bag`}
             aria-label={`Pet's name for ${design.name}`}

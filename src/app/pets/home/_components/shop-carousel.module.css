@@ -65,6 +65,10 @@
   cursor: inherit;
 }
 
+.rail:not([data-dragging]) .slide[data-active="true"] .card {
+  cursor: pointer;
+}
+
 .frame {
   position: relative;
   display: block;
@@ -92,7 +96,7 @@
 }
 
 .slide[data-active="true"] .frame::after {
-  opacity: var(--fade, 0);
+  opacity: 0;
 }
 
 .photoBox {
