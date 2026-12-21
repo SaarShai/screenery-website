@@ -114,6 +114,20 @@ const existingRooms: Record<string, string> = {
   "43D-fireplace-cottage-oak-beam.jpg": "/pets/rooms/43-fireplace-room-alcove.webp",
 };
 
+// Keep legacy room photos available to Hotels. These replacements are for Owners only.
+const residentialStudios = new Set<string>([
+  "01-pet-shop-non-named-v3.jpg",
+  "03-lounging-hound-pantry.jpg",
+  "03-whole-hound-v4.jpg",
+  "04-whole-pug-v4.jpg",
+  "05-whole-retriever-v4.jpg",
+  "06-whole-collie-v4.jpg",
+  "16-beach-wave-clean-v2.jpg",
+  "18-dogs-at-the-seaside-pantry.jpg",
+  "18-dogs-at-the-seaside-suite.jpg",
+  "18-dogs-seaside-alcove.jpg",
+]);
+
 const hotelOverrides: Record<string, string> = {
   "20-toile-alcove.jpg": "/pets/hotel/hero/01-mayfair-toile-alcove.jpg",
   "21-chinoiserie-pantry.jpg": "/pets/hotel/hero/03-paris-chinoiserie-pantry.jpg",
@@ -135,6 +149,9 @@ export function roomImage(studioSrc: string, setting: "home" | "hotel"): string 
   }
   const key = studioSrc.split("/").pop();
   if (!key || !key.endsWith(".jpg")) return undefined;
+  if (setting === "home" && residentialStudios.has(key)) {
+    return `/pets/home/novelty/${key.slice(0, -4)}-home.webp`;
+  }
   if (pairedStudios.has(key)) {
     const stem = `${key.slice(0, -4)}-${setting}`;
     return `/pets/rooms/${stem}${revisedSettings.has(stem) ? "-v2" : ""}.webp`;

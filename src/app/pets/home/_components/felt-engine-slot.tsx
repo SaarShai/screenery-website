@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import Image from "next/image";
+import { roomImage as findRoom } from "@/data/pets-rooms";
 import { FORMAT_REFERENCE_IMAGES, PETS_SIZES, SHOP_COPY, getColorway, getFormatImage, type ShopColorway, type ShopDesign, type SizeId } from "@/data/pets-shop";
 import { field, smallLabel } from "./shop-details";
 
@@ -150,7 +151,10 @@ export default function FeltEngineSlot({ design, size, personalised, petName = "
   const defaultColorway = !colorway || colorway === getColorway(design);
   const breedPhotos = design.breedImages?.[breed];
   const alcoveRoomImage = colorway?.roomAlcove ?? breedPhotos?.room ?? (defaultColorway ? design.roomImages?.alcove : undefined);
-  const formatRoomImage = size === "alcove" ? alcoveRoomImage : defaultColorway ? design.roomImages?.[size] : undefined;
+  const residential = design.collection === "novelties"
+    ? findRoom(getFormatImage(design, size, false, breed), "home")
+    : undefined;
+  const formatRoomImage = residential ?? (size === "alcove" ? alcoveRoomImage : defaultColorway ? design.roomImages?.[size] : undefined);
   const roomImage = formatRoomImage ?? alcoveRoomImage ?? design.images.room;
   const formatName = PETS_SIZES[size].name;
   const roomReference = alcoveRoomImage

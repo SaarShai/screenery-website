@@ -130,8 +130,8 @@ const formats = { alcove: "alcove", suite: "suite", pantry: "pantry", threshold:
 
 await test("catalog collections match their designs and every synced final JPEG has a catalog role", async () => {
   assert.deepEqual(COLLECTIONS.map(({ id, label }) => [id, label]), [
-    ["all", "All designs"], ["festive", "Festive"], ["ornamental", "Ornamental"], ["illustrated", "Illustrated"],
-    ["cities", "Cities"], ["novelties", "Novelties"],
+    ["all", "All designs"], ["festive", "Festive"], ["ornamental", "Ornamental"], ["novelties", "Novelty"],
+    ["illustrated", "Illustrated"], ["cities", "Cities"],
   ]);
   const collections = new Map(COLLECTIONS.map(({ id, label }) => [id, label]));
   for (const design of PETS_SHOP_DESIGNS) assert.equal(design.collectionLabel, collections.get(design.collection), design.id);
@@ -149,8 +149,17 @@ await test("catalog collections match their designs and every synced final JPEG 
     assert.equal(getFormatImage(design, "alcove"), `/pets/cities/skyline/${city}.webp`);
   }
   assert.deepEqual(PETS_SHOP_DESIGNS.filter(({ collection }) => collection === "novelties").map(({ id }) => id).sort(), [
-    "dogs-at-the-seaside", "lounging-hound", "out-of-office", "pick-and-mix",
+    "dogs-at-the-seaside", "lounging-hound", "out-of-office", "pick-and-mix", "reservoir-dogs", "the-last-sausage",
   ]);
+  const hotel = readFileSync(join(root, "src/data/pets-hotel.json"), "utf8");
+  for (const id of ["reservoir-dogs", "the-last-sausage"]) {
+    const design = getDesignById(id);
+    assert.deepEqual(getAvailableSizes(design), ["alcove"]);
+    assert.ok(!hotel.includes(id));
+    for (const src of [design.images.alcove, design.artworkPair, design.roomImages.alcove]) {
+      assert.ok(src.startsWith("/pets/home/novelty/") && existsSync(join(root, "public", src)), src);
+    }
+  }
   assert.equal(getDesignById("patchwork").collection, "ornamental");
   for (const id of ["woodblock", "travelposter", "garden-pavilion", "library-cat", "night-train", "cottage-hearth"]) {
     assert.equal(getDesignById(id).collection, "illustrated", id);
@@ -878,6 +887,25 @@ test("city styles remain distinct and historical orders retain the original post
     assert.equal(new Set(items.map(i => shop.getFormatImage(design, "alcove", false, "", i.colorway))).size, 5);
     assert.throws(() => stripe.validateCheckout({ items: [{ ...line, colorway: "missing" }] }));
   }
+});
+
+test("Novelty uses a distinct home photograph for every shared format and breed", () => {
+  const { roomImage } = load("data/pets-rooms");
+  const homes = new Set();
+  for (const design of PETS_SHOP_DESIGNS.filter(d => d.collection === "novelties" && !d.artworkPair)) {
+    for (const breed of ["", ...Object.keys(design.breedImages ?? {})]) {
+      for (const size of getAvailableSizes(design)) {
+        const studio = getFormatImage(design, size, false, breed);
+        const home = roomImage(studio, "home");
+        assert.ok(home && home !== roomImage(studio, "hotel"), studio);
+        assert.match(home, /-home(-v2)?\.webp$/);
+        assert.ok(readFileSync(join(root, "public", home)).length > 0);
+        assert.ok(!homes.has(home), home);
+        homes.add(home);
+      }
+    }
+  }
+  assert.equal(homes.size, 24);
 });
 
 test("room views match the selected format, breed and skyline in both catalogues", () => {

@@ -48,6 +48,7 @@ export interface ShopDesign {
   atmosphere: string;
   palette: string;
   images: Record<"alcove", string> & Partial<Record<SizeId | "room", string>>;
+  artworkPair?: string;
   roomImages?: Partial<Record<SizeId, string>>;
   samplePetName: string;
   personalisedImages?: Partial<Record<SizeId, string>>;
@@ -247,6 +248,11 @@ export const COLLECTIONS: { id: "all" | CollectionId; label: string; description
     description: "Decorative traditions drawn to sit quietly with period and contemporary rooms.",
   },
   {
+    id: "novelties",
+    label: "Novelty",
+    description: "Canine takes on art and cinema, playful scenes and breed portraits.",
+  },
+  {
     id: "illustrated",
     label: "Illustrated",
     description: "Prints and illustrated scenes inspired by gardens, travel and interiors.",
@@ -255,11 +261,6 @@ export const COLLECTIONS: { id: "all" | CollectionId; label: string; description
     id: "cities",
     label: "Cities",
     description: "Cityscapes and familiar landmarks.",
-  },
-  {
-    id: "novelties",
-    label: "Novelties",
-    description: "Playful scenes and breed-selectable dog portraits.",
   },
 ];
 
@@ -564,11 +565,43 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     plaqueBgHex: "#f5ebd8",
   },
   {
+    id: "reservoir-dogs",
+    samplePetName: "Harvey",
+    name: "Reservoir Dogs",
+    collection: "novelties",
+    collectionLabel: "Novelty",
+    summary: "Six dogs in black suits stride towards you. On the reverse, they walk past a turquoise pickup.",
+    atmosphere: "Lofts, film rooms and reading corners.",
+    palette: "Brick red, black & turquoise",
+    images: { alcove: "/pets/home/novelty/reservoir-dogs-v3.webp" },
+    artworkPair: "/pets/home/novelty/reservoir-dogs-sides-v3.webp",
+    roomImages: { alcove: "/pets/home/novelty/reservoir-dogs-home.webp" },
+    excludedSizes: ["suite", "pantry", "threshold"],
+    inkHex: "#a52015",
+    plaqueBgHex: "#faf7f1",
+  },
+  {
+    id: "the-last-sausage",
+    samplePetName: "Leo",
+    name: "The Last Sausage",
+    collection: "novelties",
+    collectionLabel: "Novelty",
+    summary: "Thirteen dogs, one sausage. The reverse shows the same dinner party from behind, tails and all.",
+    atmosphere: "Kitchens, dining rooms and snug corners.",
+    palette: "Burnished gold, rust & ultramarine",
+    images: { alcove: "/pets/home/novelty/the-last-sausage-v2.webp" },
+    artworkPair: "/pets/home/novelty/the-last-sausage-sides-v2.webp",
+    roomImages: { alcove: "/pets/home/novelty/the-last-sausage-home.webp" },
+    excludedSizes: ["suite", "pantry", "threshold"],
+    inkHex: "#743d26",
+    plaqueBgHex: "#f5ebd8",
+  },
+  {
     id: "pick-and-mix",
     samplePetName: "PIP",
     name: "Pet Shop",
     collection: "novelties",
-    collectionLabel: "Novelties",
+    collectionLabel: "Novelty",
     summary: "Striped awning, biscuit jars and checkerboard wings — a corner sweet-shop for pets.",
     atmosphere: "Playful family kitchens, boot rooms and colourful flats.",
     palette: "Vermilion, powder blue & cream",
@@ -582,7 +615,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     samplePetName: "Hugo",
     name: "Whole Dog — Breed Edition",
     collection: "novelties",
-    collectionLabel: "Novelties",
+    collectionLabel: "Novelty",
     summary: "Warm walnut and maple marquetry-inspired silhouette curved around the bed. Made in your dog's breed.",
     atmosphere: "Timber-lined living rooms, studies and mid-century interiors.",
     palette: "Walnut, honey oak & natural felt",
@@ -606,7 +639,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     samplePetName: "Ruby",
     name: "Beach Wave",
     collection: "novelties",
-    collectionLabel: "Novelties",
+    collectionLabel: "Novelty",
     summary: "Sunlit beach parasols, sea breeze and holiday calm all year round.",
     atmosphere: "Bright living spaces, conservatories and coastal homes.",
     palette: "Sunset coral, seafoam & sand",
@@ -632,7 +665,7 @@ export const PETS_SHOP_DESIGNS: ShopDesign[] = [
     samplePetName: "Willow",
     name: "Dogs at the Seaside",
     collection: "novelties",
-    collectionLabel: "Novelties",
+    collectionLabel: "Novelty",
     summary: "Striped bathing huts, gulls and promenading hounds along the shore.",
     atmosphere: "Family homes, coastal cottages and cheerful guest rooms.",
     palette: "Harbour blue, deckchair red & sand",

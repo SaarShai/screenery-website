@@ -66,9 +66,12 @@ function designCandidateSrcs(design: ShopDesign): string[] {
   const add = (src?: string) => {
     if (src) seen.add(src);
   };
-  for (const size of getAvailableSizes(design)) add(getFormatImage(design, size));
+  add(design.artworkPair);
+  for (const size of getAvailableSizes(design)) {
+    add(getFormatImage(design, size));
+    add(getRoomImage(design, size, ""));
+  }
   for (const src of Object.values(design.images)) add(src);
-  for (const src of Object.values(design.roomImages ?? {})) add(src);
   for (const src of Object.values(design.personalisedImages ?? {})) add(src);
   for (const cw of design.colorways ?? []) {
     add(cw.studioAlcove);
@@ -79,7 +82,7 @@ function designCandidateSrcs(design: ShopDesign): string[] {
     add(breed.alcove);
     add(breed.suite);
     add(breed.pantry);
-    add(breed.room);
+    add(roomImage(breed.alcove, "home") ?? breed.room);
   }
   return [...seen];
 }
@@ -87,7 +90,7 @@ function designCandidateSrcs(design: ShopDesign): string[] {
 type Drag = { id: number; x: number; left: number; moved: boolean };
 type DesignSelection = {
   size: SizeId;
-  view: "studio" | "room";
+  view: "studio" | "room" | "artwork";
   colorway?: string;
   personalised: boolean;
   petName: string;
@@ -411,6 +414,10 @@ function CollectionRow({
   const activeSize = isSizeAvailableForDesign(design, sel.size) ? sel.size : availableSizes[0];
   const spec = PETS_SIZES[activeSize];
   const selectedColorway = getColorway(design, sel.colorway);
+  const hasHomePhoto = Boolean(design.roomImages?.[activeSize]);
+  const nextView = sel.view === "artwork" ? (hasHomePhoto ? "room" : "studio")
+    : sel.view === "room" && hasHomePhoto ? "studio" : "artwork";
+  const nextLabel = { artwork: "both sides", studio: "the studio view", room: "the home view" }[nextView];
   const note = photoNote(design, activeSize, sel.breed, selectedColorway?.id);
   const unitPrice = spec.pricePence + (sel.personalised ? PERSONALISATION_FEE_PENCE : 0);
 
@@ -493,14 +500,15 @@ function CollectionRow({
             const slideRoom = getRoomImage(slide, slideSize, slideChoice.breed, slideColorway?.id);
             const showRoom = slideChoice.view === "room" && Boolean(slideRoom);
             const studioSrc = getFormatImage(slide, slideSize, slideChoice.personalised && !sanitizePetName(slideChoice.petName), slideChoice.breed, slideColorway?.id);
-            const src = showRoom ? slideRoom! : studioSrc;
+            const artwork = slideChoice.view === "artwork" && slide.artworkPair;
+            const src = artwork || (showRoom ? slideRoom! : studioSrc);
             const dedicatedNamed = !showRoom && slideChoice.personalised && studioSrc === slide.personalisedImages?.[slideSize];
             const previewName = sanitizePetName(slideChoice.petName) || slide.samplePetName;
             const isActive = !isClone && realIndex === active;
             const depth = Math.min(2, Math.abs(domIndex - (pad + active)));
             const previewTitle = slide.colorwayLabel === "Style" && slideColorway ? `${slide.name} · ${slideColorway.label}` : slide.name;
             const example = photoNote(slide, slideSize, slideChoice.breed, slideColorway?.id);
-            const alt = `${previewTitle} · ${example ?? PETS_SIZES[slideSize].name} ${showRoom ? "in a room" : "studio visualisation"}`;
+            const alt = artwork ? `${previewTitle} · front and reverse artwork` : `${previewTitle} · ${example ?? PETS_SIZES[slideSize].name} ${showRoom ? "in a room" : "studio visualisation"}`;
             const layerSrcs = readyForLayers && !isClone && realIndex === active
               ? Array.from(new Set([src, ...(slideRoom ? [slideRoom] : []), ...designCandidateSrcs(slide)]))
               : [src];
@@ -526,7 +534,7 @@ function CollectionRow({
                       />
                     );
                   })}
-                  {slideChoice.personalised && !showRoom && !dedicatedNamed && (
+                  {slideChoice.personalised && !artwork && !showRoom && !dedicatedNamed && (
                     <span className="pointer-events-none absolute inset-x-3 top-[42%] z-[2] -translate-y-1/2 text-center">
                       <NamePlaque design={slide} name={previewName} />
                     </span>
@@ -536,11 +544,22 @@ function CollectionRow({
             );
             return (
               <li key={`${slide.id}-${domIndex}`} aria-hidden={isClone || undefined} className={styles.slide} data-active={isActive} data-depth={depth}>
-                <PhotoCard name={slide.name} active={isActive} clone={isClone} inRoom={showRoom}
-                  centre={() => goDom(domIndex)} className={styles.card}
-                  flip={slideRoom ? () => updateChoice(slide, { view: showRoom ? "studio" : "room" }) : undefined}>
-                  {frame}
-                </PhotoCard>
+                {slide.artworkPair && isActive ? (
+                  <button
+                    type="button"
+                    className={`${styles.card} ${focusRing}`}
+                    aria-label={`Show ${nextLabel} of ${slide.name}`}
+                    onClick={() => updateChoice(slide, { view: nextView })}
+                  >
+                    {frame}
+                  </button>
+                ) : (
+                  <PhotoCard name={slide.name} active={isActive} clone={isClone} inRoom={showRoom}
+                    centre={() => goDom(domIndex)} className={styles.card}
+                    flip={slideRoom ? () => updateChoice(slide, { view: showRoom ? "studio" : "room" }) : undefined}>
+                    {frame}
+                  </PhotoCard>
+                )}
               </li>
             );
           })}
@@ -552,6 +571,11 @@ function CollectionRow({
           <div aria-live="polite" aria-atomic="true" className="min-w-0 flex-1">
             <h4 className="font-display text-[26px] leading-tight font-light tracking-[-0.02em] md:text-[30px]">{design.name}</h4>
             <p className="mt-1 text-[14px] leading-snug text-[#47423a]">{design.summary}</p>
+            {design.artworkPair && (
+              <p className="mt-1 text-[13px] text-[#2f4170]">
+                Tap the image to see {nextLabel}.
+              </p>
+            )}
           </div>
         </div>
 
