@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Award, Hand, Recycle } from "lucide-react";
+import { Hand, Recycle } from "lucide-react";
 import FadeInWhenVisible from "./fade-in-when-visible";
 import BoxDiagram from "./box-diagram";
 import { certs } from "@/data/details";
@@ -10,7 +10,7 @@ import { certs } from "@/data/details";
 const brief = [
   { h: "Installation", p: ["5 to 15 minutes to set up or take apart. No tools needed. Modular, so it stores easily."] },
   { h: "Product properties", p: ["Lightweight, below tipping-risk thresholds, soft to the touch and safe for children."] },
-  { h: "Material properties", p: ["Robust and shockproof, as used in nurseries, hospitals and pools. Fire test reports for the felt on request."] },
+  { h: "Material properties", p: ["Robust and shockproof, as used in nurseries, hospitals and pools. Felt suppliers' fire test reports on request. They cover plain sheets on a backing board, not finished Screenery pieces."] },
   { h: "Environment", p: ["100% recyclable PET, over 80% recycled content. eco-1 rated and Cradle to Cradle Bronze certified."] },
   { h: "Cleaning & care", p: ["Damp cloth, spray disinfectant or vacuum. Isopropyl alcohol lifts stains without harming the print; an iron at about 160 °C smooths dents."] },
   { h: "Durability & re-usability", p: ["Lasts for years, unlike cardboard or foam. Weatherproof and waterproof; the print does not fade."] },
@@ -41,7 +41,6 @@ const OFFICIAL = ["cert-cradle-to-cradle", "cert-eco-1"];
 const PROMISES = [
   { Icon: Hand, label: "Hand-made" },
   { Icon: UnionJack, label: "Made in Britain" },
-  { Icon: Award, label: "Patented" },
   { Icon: Recycle, label: "Sustainable" },
 ];
 
@@ -176,7 +175,7 @@ export default function Specs() {
           </div>
         </div>
 
-        {/* Certified: the official marks as issued. Ours: four promises in the site's own line icons. */}
+        {/* Certified: the official marks as issued. Ours: promises in the site's own line icons. */}
         <FadeInWhenVisible delay={0.2}>
           <div className="mt-12 md:mt-16 grid gap-px border border-[#e5e2dc] bg-[#e5e2dc] md:grid-cols-12">
             <div className="bg-[#f6f1e8] p-6 md:col-span-7 md:p-8">
@@ -198,7 +197,7 @@ export default function Specs() {
             </div>
             <ul className="grid grid-cols-2 gap-px bg-[#e5e2dc] md:col-span-5">
               {PROMISES.map(({ Icon, label }) => (
-                <li key={label} className="flex items-center gap-3 bg-[#f6f1e8] p-5 md:p-6">
+                <li key={label} className="last:odd:col-span-2 flex items-center gap-3 bg-[#f6f1e8] p-5 md:p-6">
                   <Icon aria-hidden className="h-6 w-6 shrink-0 text-[#6f5a41]" strokeWidth={1.25} />
                   <span className="text-[13px] font-medium">{label}</span>
                 </li>
