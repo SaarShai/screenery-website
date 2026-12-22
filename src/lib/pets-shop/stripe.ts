@@ -324,6 +324,8 @@ function productMetadata(line: StripeLine | undefined) {
 const retiredDesignNames = new Map([
   ["tinned-fish", "Tinned Fish"],
   ["raked-sand", "Zen Garden · Raked Sand"],
+  ["christmas-jumper", "Christmas Jumper"],
+  ["nutcracker-theatre", "Nutcracker Theatre"],
   ["gingerbread", "Gingerbread House"],
   ["winter-proscenium", "Winter Proscenium"],
 ]);

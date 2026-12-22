@@ -4,7 +4,7 @@
 Run after `npx next build`:
     python3 scripts/e2e-pets-home.py [--port 3293] [--out review-launch-audit]
 
-Starts `next start` in demo checkout mode, checks the product ladder, Festive editions,
+Starts `next start` in demo checkout mode, checks the product ladder, Novelty editions,
 the +£65 name option, bag maths, checkout validation, share tags and the 390×844 first view,
 saves full-resolution screenshots, then stops the server.
 """
@@ -27,10 +27,10 @@ LADDER = {"Alcove": "£249", "Suite": "£295", "Pantry": "£195", "Divider": "£
 CUTOFF = "Order by Monday 14 December, 4pm UK time"
 
 
-def festive_names():
-    """Festive design names, read from the catalog so the test follows the data file."""
+def novelty_names():
+    """Novelty design names, read from the catalog so the test follows the data file."""
     source = (ROOT / "src/data/pets-shop.ts").read_text()
-    return re.findall(r'name: "([^"]+)",\s*collection: "festive"', source)
+    return re.findall(r'name: "([^"]+)",\s*collection: "novelties"', source)
 
 
 def cutoff_enabled():
@@ -105,7 +105,7 @@ def first_name_interaction(browser, base, mobile, out):
     page.route("**/*.js*", lambda route: held.append(route))
     try:
         page.goto(f"{base}/pets/home", wait_until="commit")
-        form = page.locator("#festive-collection-panel form")
+        form = page.locator("#novelties-collection-panel form")
         toggle = form.get_by_role("button", name="Add pet’s name (+£65)")
         toggle.evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
         assert held, "Test must start before shop scripts run"
@@ -146,7 +146,7 @@ def run(base, out):
         for mobile in (False, True):
             first_name_interaction(browser, base, mobile, out)
 
-        # ---------- Desktop: share tags, ladder, Festive, name option, bag maths, checkout ----------
+        # ---------- Desktop: share tags, ladder, Novelty, name option, bag maths, checkout ----------
         desktop = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2, locale="en-GB")
         page = desktop.new_page()
         page.goto(f"{base}/pets/home", wait_until="networkidle")
@@ -158,23 +158,24 @@ def run(base, out):
         page.screenshot(path=str(out / "01-desktop-hero.png"))
         page.get_by_role("button", name="Essential only").click()
 
-        festive = page.locator("#festive-collection-panel")
-        festive.scroll_into_view_if_needed()
-        expect(festive.get_by_role("heading", name="Festive")).to_be_visible()
+        expect(page.locator("#festive-collection-panel")).to_have_count(0)
+        novelty = page.locator("#novelties-collection-panel")
+        novelty.scroll_into_view_if_needed()
+        expect(novelty.get_by_role("heading", name="Novelty")).to_be_visible()
         has_cutoff = cutoff_enabled()
         if has_cutoff:
-            expect(festive.get_by_text(CUTOFF)).to_be_visible()
+            expect(page.get_by_text(CUTOFF).first).to_be_visible()
         else:
             expect(page.get_by_text(CUTOFF)).to_have_count(0)
             expect(page.get_by_text("will it arrive for Christmas")).to_have_count(0)
-        names = festive_names()
+        names = novelty_names()
         if len(names) < 1:
-            failures.append("No Festive designs in the catalog")
+            failures.append("No Novelty designs in the catalog")
         for name in names:
-            expect(festive.get_by_role("button", name=f"Show {name}", exact=True)).to_have_count(1 if len(names) > 1 else 0)
-        festive_form = festive.locator("form")
-        expect(festive_form.get_by_role("group", name=re.compile("^Formats for")).get_by_role("button")).to_have_count(1)
-        expect(price(festive_form)).to_have_text("£249")
+            expect(novelty.get_by_role("button", name=f"Show {name}", exact=True)).to_have_count(1 if len(names) > 1 else 0)
+        novelty_form = novelty.locator("form")
+        expect(novelty_form.get_by_role("group", name=re.compile("^Formats for")).get_by_role("button")).to_have_count(1)
+        expect(price(novelty_form)).to_have_text("£249")
         page.set_viewport_size({"width": 1440, "height": 1200})
         page.wait_for_load_state("networkidle")
         sizes = page.locator("#sizes")
@@ -182,8 +183,10 @@ def run(base, out):
         sizes.locator("article").first.scroll_into_view_if_needed()
         sizes.evaluate("el => Promise.all([...el.querySelectorAll('img')].map(img => {img.loading='eager'; return img.decode()}))")
         sizes.screenshot(path=str(out / "29-desktop-formats.png"), animations="disabled")
-        festive.screenshot(path=str(out / "02-desktop-festive.png"))
-        festive_form.get_by_role("button", name="Add to bag").click()
+        novelty.get_by_role("button", name="Show Reservoir Dogs", exact=True).click()
+        expect(novelty_form.get_by_role("group", name="Formats for Reservoir Dogs")).to_be_visible()
+        novelty.screenshot(path=str(out / "02-desktop-novelty.png"))
+        novelty_form.get_by_role("button", name="Add to bag").click()
         bag = page.get_by_role("dialog", name="Your shopping bag")
         expect(bag).to_be_visible()
         bag.get_by_role("button", name="Close panel").click()
@@ -225,7 +228,7 @@ def run(base, out):
         form.get_by_role("button", name="Add to bag").click()
         expect(bag).to_be_visible()
 
-        # Bag: Festive Alcove £249 + named Pantry × 2 (£260 each) + Divider £495 = £1,264.
+        # Bag: Novelty Alcove £249 + named Pantry × 2 (£260 each) + Divider £495 = £1,264.
         bag.get_by_role("button", name="Increase quantity").nth(1).click()
         expect(bag.get_by_text("Items subtotal (inc. 20% UK VAT)").locator("xpath=..")).to_contain_text("£1,264")
         expect(bag.get_by_text("Pet-name personalisation included above").locator("xpath=..")).to_contain_text("+£130")
@@ -271,7 +274,7 @@ def run(base, out):
             items = body.get("items", [])
             summary = sorted((i["designId"], i["sizeId"], i["quantity"], i["personalised"], i["petName"]) for i in items)
             expected = sorted([
-                ("christmas-jumper", "alcove", 1, False, ""),
+                ("reservoir-dogs", "alcove", 1, False, ""),
                 ("toile", "pantry", 2, True, "Biscuit"),
                 ("toile", "threshold", 1, False, ""),
             ])
@@ -295,7 +298,7 @@ def run(base, out):
             ("malformed JSON", None, "{", 400, "could not be read"),
             ("excluded postcode", {"items": [toile], "deliveryPostcode": "BT1 1AA"}, None, 400, "mainland"),
             ("empty bag", {"items": []}, None, 400, "between 1 and 20"),
-            ("Festive as Suite", {"items": [{**toile, "designId": "christmas-jumper", "sizeId": "suite"}]}, None, 400, "available design and size"),
+            ("Retired seasonal design", {"items": [{**toile, "designId": "christmas-jumper", "sizeId": "alcove"}]}, None, 400, "available design and size"),
             ("retired design", {"items": [{**toile, "designId": "gingerbread"}]}, None, 400, "available design and size"),
             ("name without terms", {"items": [{**toile, "personalised": True, "petName": "Milo"}]}, None, 400, "personalised item terms"),
             ("quantity 11", {"items": [{**toile, "quantity": 11}]}, None, 400, "between 1 and 10"),
@@ -326,18 +329,18 @@ def run(base, out):
         page = mobile.new_page()
         page.goto(f"{base}/pets/home", wait_until="networkidle")
         page.screenshot(path=str(out / "07-mobile-first-view-with-cookie-banner.png"))
-        cta = page.get_by_role("link", name="Shop Festive")
+        cta = page.get_by_role("link", name="Shop all designs")
         box = cta.bounding_box()
         if not box or box["y"] + box["height"] > 844:
-            failures.append(f"Mobile Shop Festive CTA is below the fold: {box}")
+            failures.append(f"Mobile Shop all designs CTA is below the fold: {box}")
         covered = page.evaluate("""() => {
-            const cta = [...document.querySelectorAll('a')].find((a) => a.textContent.trim() === 'Shop Festive');
+            const cta = [...document.querySelectorAll('a')].find((a) => a.textContent.trim() === 'Shop all designs');
             const r = cta.getBoundingClientRect();
             const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
             return !(hit && (hit === cta || cta.contains(hit)));
         }""")
         if covered:
-            failures.append("Mobile Shop Festive CTA is covered on first view (cookie banner or overlay)")
+            failures.append("Mobile Shop all designs CTA is covered on first view (cookie banner or overlay)")
         expect(page.get_by_role("heading", level=1)).to_be_in_viewport()
         expect(page.get_by_role("button", name=re.compile(r"^Bag \(\d+\)$"))).to_be_in_viewport()
         page.get_by_role("button", name="Essential only").click()
@@ -351,19 +354,20 @@ def run(base, out):
         sizes.evaluate("el => Promise.all([...el.querySelectorAll('img')].map(img => {img.loading='eager'; return img.decode()}))")
         sizes.screenshot(path=str(out / "30-mobile-formats.png"), animations="disabled")
         cta.tap()
-        festive = page.locator("#festive-collection-panel")
+        expect(page.locator("#festive-collection-panel")).to_have_count(0)
+        novelty = page.locator("#novelties-collection-panel")
         if has_cutoff:
-            expect(festive.get_by_text(CUTOFF)).to_be_visible()
+            expect(page.get_by_text(CUTOFF).first).to_be_visible()
         else:
-            expect(festive.get_by_text(CUTOFF)).to_have_count(0)
-        festive_form = festive.locator("form")
-        festive_form.scroll_into_view_if_needed()
-        festive_form.get_by_role("button", name="Add pet’s name (+£65)").click()
-        expect(price(festive_form)).to_have_text("£314")
-        festive_form.get_by_role("textbox", name=re.compile("^Pet's name for")).fill("Pippin")
+            expect(page.get_by_text(CUTOFF).first).to_have_count(0)
+        novelty_form = novelty.locator("form")
+        novelty_form.scroll_into_view_if_needed()
+        novelty_form.get_by_role("button", name="Add pet’s name (+£65)").click()
+        expect(price(novelty_form)).to_have_text("£314")
+        novelty_form.get_by_role("textbox", name=re.compile("^Pet's name for")).fill("Pippin")
         expect(page.locator("body")).not_to_contain_text(re.compile(r"\bRRP\b|\d+% off|introductory launch", re.I))
-        festive_form.screenshot(path=str(out / "09-mobile-festive-name.png"))
-        festive_form.get_by_role("button", name="Add to bag").click()
+        novelty_form.screenshot(path=str(out / "09-mobile-novelty-name.png"))
+        novelty_form.get_by_role("button", name="Add to bag").click()
         bag = page.get_by_role("dialog", name="Your shopping bag")
         expect(bag.get_by_text("Total (inc. VAT)").locator("xpath=..")).to_contain_text("£314")
         fill_delivery(bag, "Manchester")
@@ -395,7 +399,7 @@ def run(base, out):
         for number, (width, height) in enumerate([(320, 568), (1280, 720)], 19):
             page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2)
             page.goto(f"{base}/pets/home", wait_until="networkidle")
-            cta = page.get_by_role("link", name="Shop Festive")
+            cta = page.get_by_role("link", name="Shop all designs")
             if not cta.evaluate("""a => {
                 const r = a.getBoundingClientRect();
                 return a.contains(document.elementFromPoint(r.left + 8, r.bottom - 2));

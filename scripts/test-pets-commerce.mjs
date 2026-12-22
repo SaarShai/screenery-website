@@ -130,14 +130,15 @@ const formats = { alcove: "alcove", suite: "suite", pantry: "pantry", threshold:
 
 await test("catalog collections match their designs and every synced final JPEG has a catalog role", async () => {
   assert.deepEqual(COLLECTIONS.map(({ id, label }) => [id, label]), [
-    ["all", "All designs"], ["festive", "Festive"], ["ornamental", "Ornamental"], ["novelties", "Novelty"],
+    ["all", "All designs"], ["ornamental", "Ornamental"], ["novelties", "Novelty"],
     ["illustrated", "Illustrated"], ["cities", "Cities"],
   ]);
   const collections = new Map(COLLECTIONS.map(({ id, label }) => [id, label]));
   for (const design of PETS_SHOP_DESIGNS) assert.equal(design.collectionLabel, collections.get(design.collection), design.id);
-  assert.deepEqual(PETS_SHOP_DESIGNS.filter(({ collection }) => collection === "festive").map(({ id }) => id), [
-    "christmas-jumper", "nutcracker-theatre",
-  ]);
+  for (const id of ["christmas-jumper", "nutcracker-theatre"]) {
+    assert.equal(getDesignById(id), undefined);
+    assert.throws(() => validateCheckout({ items: [{ ...item, designId: id }] }), /available design and size/);
+  }
   assert.equal(getDesignById("gingerbread"), undefined);
   assert.equal(getDesignById("winter-proscenium"), undefined);
   assert.deepEqual(PETS_SHOP_DESIGNS.filter(({ collection }) => collection === "cities").map(({ id }) => id), [
@@ -188,6 +189,10 @@ await test("catalog collections match their designs and every synced final JPEG 
     images.add(previousPath);
   }
   for (const retired of [
+    "09-nutcracker-theatre-alcove.jpg",
+    "09-nutcracker-theatre-room-alcove.jpg",
+    "10-christmas-jumper-alcove.jpg",
+    "10-christmas-jumper-room-alcove.jpg",
     "06-winter-proscenium-alcove.jpg",
     "11-gingerbread-alcove-alcove.jpg",
     "11-gingerbread-alcove-room-alcove.jpg",
@@ -273,7 +278,7 @@ await test("Patchwork has four patch-free sashiko colourways and reserves the OT
   }
 });
 
-await test("Zen Garden 3-scene switcher and Festive designs respect format availability and checkout validation", () => {
+await test("Zen Garden 3-scene switcher and Alcove-only designs respect format availability and checkout validation", () => {
   const zen = getDesignById("woodblock");
   assert.equal(zen.name, "Zen Garden");
   assert.equal(zen.colorwayLabel, "Scene");
@@ -285,7 +290,7 @@ await test("Zen Garden 3-scene switcher and Festive designs respect format avail
     assert.ok(roomAlcove.endsWith(".jpg"));
     assert.equal(getFormatImage(zen, "alcove", false, "", id), studioAlcove);
   }
-  for (const id of ["christmas-jumper", "nutcracker-theatre", "cottage-hearth"]) {
+  for (const id of ["reservoir-dogs", "the-last-sausage", "cottage-hearth"]) {
     const design = getDesignById(id);
     assert.deepEqual(getAvailableSizes(design), ["alcove"]);
     assert.throws(() => validateCheckout({ items: [{ ...item, designId: id, sizeId: "suite" }] }), /available design and size/);

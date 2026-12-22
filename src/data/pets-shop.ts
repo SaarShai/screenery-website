@@ -12,7 +12,7 @@ import { cityStyles } from "./city-styles";
 import { OPTIONAL_CATALOG_PHOTOS } from "./pets-shop-fanout";
 
 export type SizeId = "alcove" | "suite" | "pantry" | "threshold";
-export type CollectionId = "festive" | "ornamental" | "illustrated" | "cities" | "novelties";
+export type CollectionId = "ornamental" | "illustrated" | "cities" | "novelties";
 
 export interface SizeSpec {
   id: SizeId;
@@ -238,11 +238,6 @@ export const COLLECTIONS: { id: "all" | CollectionId; label: string; description
     description: "Browse the full catalogue.",
   },
   {
-    id: "festive",
-    label: "Festive",
-    description: "Seasonal Christmas and winter scenes, made to order for their corner.",
-  },
-  {
     id: "ornamental",
     label: "Ornamental",
     description: "Decorative traditions drawn to sit quietly with period and contemporary rooms.",
@@ -377,36 +372,6 @@ function breedPhotography(stem: string, studioStem: string) {
 }
 
 export const PETS_SHOP_DESIGNS: ShopDesign[] = [
-  {
-    id: "christmas-jumper",
-    samplePetName: "Biscuit",
-    name: "Christmas Jumper",
-    collection: "festive",
-    collectionLabel: "Festive",
-    summary: "Fair Isle knitted stripes with dogs, cats and winter stars in festive red, pine green and cream.",
-    atmosphere: "Cosy family kitchens, snugs and winter retreats.",
-    palette: "Cranberry red, forest green & natural cream",
-    images: { alcove: `${finalCatalog}/10-christmas-jumper-alcove.jpg` },
-    roomImages: { alcove: `${finalCatalog}/10-christmas-jumper-room-alcove.jpg` },
-    excludedSizes: ["suite", "pantry", "threshold"],
-    inkHex: "#7b2421",
-    plaqueBgHex: "#f4ead8",
-  },
-  {
-    id: "nutcracker-theatre",
-    samplePetName: "Pippin",
-    name: "Nutcracker Theatre",
-    collection: "festive",
-    collectionLabel: "Festive",
-    summary: "A bulldog nutcracker and dancing cat beneath crimson theatre curtains and a lit Christmas tree.",
-    atmosphere: "Drawing rooms, sitting rooms and festive bedrooms.",
-    palette: "Crimson velvet, midnight navy & gold",
-    images: { alcove: `${finalCatalog}/09-nutcracker-theatre-alcove.jpg` },
-    roomImages: { alcove: `${finalCatalog}/09-nutcracker-theatre-room-alcove.jpg` },
-    excludedSizes: ["suite", "pantry", "threshold"],
-    inkHex: "#7b1e23",
-    plaqueBgHex: "#f4e7d2",
-  },
   {
     id: "toile",
     samplePetName: "Milo",

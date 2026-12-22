@@ -43,15 +43,6 @@ const SLIDES = [
     width: 1536,
     height: 1024,
   },
-  {
-    name: "Christmas Jumper · Festive Alcove",
-    pos: "44% 62%",
-    portraitPos: "44% 58%",
-    src: "/pets/home/catalog/final/10-christmas-jumper-room-alcove.jpg",
-    alt: "Beagle asleep inside a knitted-print Christmas Jumper Alcove surround in a warm timber bedroom",
-    width: 1600,
-    height: 1067,
-  },
 ] as const;
 
 const HOLD_MS = 2800;
@@ -176,8 +167,7 @@ export default function ShopHero() {
             Printed PET felt surrounds and dividers. Freestanding, no fixings.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3 md:gap-4">
-            <a href="#festive-collection-panel" className={`inline-flex min-h-11 items-center whitespace-nowrap bg-[#f5f0e7] px-4 text-[12px] font-medium tracking-[0.12em] text-[#1b1915] uppercase transition-colors hover:bg-white motion-reduce:transition-none md:px-5 ${focus}`}>Shop Festive</a>
-            <a href="#collection" className={`inline-flex min-h-11 items-center whitespace-nowrap border border-[#f5f0e7]/60 px-4 text-[12px] font-medium tracking-[0.12em] text-[#f7f3eb] uppercase transition-colors hover:border-[#f5f0e7] hover:bg-[#f5f0e7]/10 motion-reduce:transition-none md:px-5 ${focus}`}>All designs</a>
+            <a href="#collection" className={`inline-flex min-h-11 items-center whitespace-nowrap bg-[#f5f0e7] px-4 text-[12px] font-medium tracking-[0.12em] text-[#1b1915] uppercase transition-colors hover:bg-white motion-reduce:transition-none md:px-5 ${focus}`}>Shop all designs</a>
             <p className="text-[13px] tracking-[0.04em] text-[#f7f3eb]/85 md:ml-1">
               From {PETS_SIZES.pantry.priceDisplay} inc. VAT
             </p>

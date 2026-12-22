@@ -446,9 +446,6 @@ function CollectionRow({
         <h3 id={`${collection.id}-collection-title`} className="font-display text-[29px] leading-tight font-light tracking-[-0.02em] md:text-[39px]">
           {collection.label}
         </h3>
-        {collection.id === "festive" && SHOP_COPY.christmasCutoffNote && (
-          <p className="text-xs text-[#514638] sm:text-sm">{SHOP_COPY.christmasCutoffNote}</p>
-        )}
       </div>
       {hasMultiple && (
         <div role="group" aria-label={`Jump to an image in ${collection.label}`} className="flex justify-center">

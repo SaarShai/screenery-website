@@ -119,22 +119,7 @@ export default function PersonaliserStudio({ onAdd }: { onAdd: (item: CheckoutIt
         <div className={shell}>
           <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr] lg:items-end">
             <h2 className={heading}>Choose their <em className="text-[#2f4170]">surround.</em></h2>
-            <p className="max-w-md leading-relaxed text-[#5f5448]">Festive Christmas editions, country-house prints, illustrated worlds and portraits of your dog’s breed.</p>
-          </div>
-          <div className="mt-6 flex flex-col justify-between gap-4 border border-[#c6b9a7] bg-[#ece5d8] p-4 sm:flex-row sm:items-center sm:px-6 sm:py-5">
-            <div>
-              <p className="font-display text-2xl leading-tight font-light">Festive editions for Christmas</p>
-              <p className="mt-1 text-sm text-[#514638]">Nutcracker Theatre, Christmas Jumper, Gingerbread House &amp; Winter Proscenium. {SHOP_COPY.christmasCutoffNote}</p>
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setCollection(collection === "festive" ? "all" : "festive")}
-                className="min-h-11 border border-[#2f4170] bg-[#2f4170] px-4 py-2 text-xs font-medium tracking-[0.12em] text-[#faf7f1] uppercase hover:bg-[#233353]"
-              >
-                {collection === "festive" ? "Show all designs" : "View Festive (4)"}
-              </button>
-            </div>
+            <p className="max-w-md leading-relaxed text-[#5f5448]">Country-house prints, city skylines, illustrated worlds and portraits of your dog’s breed.</p>
           </div>
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1 border-y border-[#d8d0c1] sm:gap-x-8" role="group" aria-label="Filter designs by collection">
             {COLLECTIONS.map(({ id, label }) => (
