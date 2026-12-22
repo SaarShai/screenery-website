@@ -75,7 +75,7 @@ function designCandidateSrcs(design: ShopDesign): string[] {
   for (const src of Object.values(design.personalisedImages ?? {})) add(src);
   for (const cw of design.colorways ?? []) {
     add(cw.studioAlcove);
-    add(cw.roomAlcove);
+    add((cw.studioAlcove && roomImage(cw.studioAlcove, "home")) ?? cw.roomAlcove);
   }
   for (const breed of Object.values(design.breedImages ?? {})) {
     if (!breed) continue;
