@@ -9,7 +9,7 @@ export const details: { h: string; p: string[] }[] = [
     h: "Material properties",
     p: [
       "Extremely robust and shockproof. Material used in nurseries, hospitals and swimming pool environments. Very high colour fastness of the all-round textile surface.",
-      "Ask us for the felt suppliers' fire test reports.",
+      "Felt suppliers' fire test reports on request. They cover plain sheets on a backing board, not finished Screenery pieces.",
     ],
   },
   {
@@ -35,6 +35,5 @@ export const certs = [
   ["cert-eco-1", "eco-1"],
   ["cert-sustainable", "Sustainable"],
   ["cert-made-in-britain", "Made in Britain"],
-  ["cert-patented", "Patented"],
   ["cert-hand-made", "Hand made"],
 ];

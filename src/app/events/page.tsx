@@ -353,12 +353,11 @@ const eventDetails: { h: string; p: string }[] = [
   { h: "Transport & storage", p: "Packs flat in minutes into sturdy Wanderland storage boxes with integrated carry handles — easy to load in a car or van and store neatly between events." },
   { h: "Pricing & trade orders", p: "All prices include bespoke artwork & up to 2 proof rounds (extra rounds £95), ex-shipping. Trade pricing available for event agencies & multi-piece orders." },
   { h: "Lead times & shipping", p: "Production and delivery worldwide in 4–6 weeks, once design approved." },
-  { h: "Samples & venue docs", p: "Printed PET-felt sample packs and supplier material/fire test reports are available on request for hotel and estate operations teams." },
+  { h: "Samples & venue docs", p: "Printed PET-felt sample packs and felt suppliers' fire test reports are available on request. The reports cover plain sheets on a backing board, not finished Screenery pieces." },
 ];
 
 const eventCerts = [
   ["cert-made-in-britain", "Made in Britain"],
-  ["cert-patented", "Patented"],
   ["cert-hand-made", "Hand crafted"],
 ];
 
