@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BED_SIZE_EVENT, BED_SIZE_PREFIX, enquire, loadDraft, saveDraft } from "@/lib/enquiry";
+import { BED_SIZE_EVENT, BED_SIZE_PREFIX, contactFillTime, enquire, loadDraft, saveDraft } from "@/lib/enquiry";
 import data from "@/data/pets-hotel.json";
 import { collections, quoteDesignName } from "./pets-catalog";
 
@@ -50,6 +50,7 @@ export function EnquiryForm() {
   const [loaded, setLoaded] = useState(false);
   const [flash, setFlash] = useState("");
   const [sending, setSending] = useState(false);
+  const [started] = useState(() => performance.now());
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -127,7 +128,11 @@ export function EnquiryForm() {
       designs,
     };
     try {
-      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...body, fillMs: await contactFillTime(started) }),
+      });
       if (!res.ok) throw new Error();
       setDone(true);
       setDesigns([]);

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { loadDraft, saveDraft } from "@/lib/enquiry";
+import { contactFillTime, loadDraft, saveDraft } from "@/lib/enquiry";
 
 export default function Contact({
   headingSuffix = "your hotel",
@@ -14,6 +14,7 @@ export default function Contact({
   companyPlaceholder?: string;
 } = {}) {
   const ref = useRef(null);
+  const [started] = useState(() => performance.now());
   const heading = useRef<HTMLHeadingElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
   const [submitted, setSubmitted] = useState(false);
@@ -73,7 +74,7 @@ export default function Contact({
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, fillMs: await contactFillTime(started) }),
       });
 
       if (!res.ok) {
