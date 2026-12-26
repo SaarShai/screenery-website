@@ -150,15 +150,28 @@ const residentialStudios = new Set<string>([
   "29-japanese-woodblock-alcove.jpg",
   "29-japanese-woodblock-suite.jpg",
   "30-grand-tour-alcove.jpg",
-  "30-grand-tour-divider.jpg",
   "30-grand-tour-pantry.jpg",
   "30-grand-tour-suite.jpg",
   "35-library-cat-suite.jpg",
   "36-night-train-alcove.jpg",
-  "36-night-train-divider.jpg",
   "36-night-train-pantry.jpg",
   "36-night-train-suite.jpg",
   "43D-fireplace-cottage-oak-beam.jpg",
+]);
+
+const homeDividers = new Set([
+  "20-toile-divider.jpg",
+  "21-chinoiserie-divider.jpg",
+  "22-linocut-divider.jpg",
+  "24-modern-graphic-divider.jpg",
+  "25-botanical-divider.jpg",
+  "26-patchwork-divider.jpg",
+  "27-azulejo-divider.jpg",
+  "28-cane-divider.jpg",
+  "29-japanese-woodblock-divider.jpg",
+  "30-grand-tour-divider.jpg",
+  "35-library-cat-divider.jpg",
+  "36-night-train-divider.jpg",
 ]);
 
 const hotelOverrides: Record<string, string> = {
@@ -182,6 +195,9 @@ export function roomImage(studioSrc: string, setting: "home" | "hotel"): string 
   }
   const key = studioSrc.split("/").pop();
   if (!key || !key.endsWith(".jpg")) return undefined;
+  if (setting === "home" && homeDividers.has(key)) {
+    return `/pets/home/dividers/${key.slice(0, -4)}-home.webp`;
+  }
   if (setting === "home" && residentialStudios.has(key)) {
     return `/pets/home/novelty/${key.slice(0, -4)}-home.webp`;
   }
